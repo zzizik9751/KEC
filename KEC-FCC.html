@@ -648,6 +648,281 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
   .trcap-tbl th{font-size:12px!important}
   .trcap-tbl tr.dp-grp-hdr td{height:31px;font-size:12.5px!important}
   .sec-title{font-size:13px;font-weight:700;margin:12px 2px 6px;padding-left:8px;border-left:4px solid var(--accent-dark,#1a73e8);line-height:1.2}
+/* ═══ 분기(일반) G0 결합 CSS (#g0 범위) ═══ */
+#g0{
+  --app:#1c2024; --app2:#22272c; --app3:#2a3036; --app-line:#363d44; --app-line2:#4a535c;
+  --app-text:#cdd3d8; --app-muted:#7f8992;
+  --bg:#ffffff; --paper:#f7f8f6; --surface:#fcfdfb; --surface2:#eef1ee;
+  --border:#cfd6df; --border2:#9aa5b1; --frame:#2b3137;
+  --text:#1b1f23; --ink2:#454e57; --muted:#6b757e;
+  --accent:#c9780c; --accent-dark:#9a5a06; --accent-light:#f5ead8;
+  --ok:#2e7d4f; --ok-bg:#e5efe8; --warn:#8f6512; --warn-bg:#f3ecdc; --err:#b33a3a; --err-bg:#f4e2e0;
+  --sans:'Pretendard','Nanum Gothic','Malgun Gothic',sans-serif;
+  --tbl-head:#2b3137; --tbl-row:#fcfdfb; --tbl-row-alt:#f5f7f4; --tbl-hover:#f3ede1;
+  --num:'Arial Narrow','Liberation Sans Narrow','Pretendard','Nanum Gothic','Malgun Gothic',sans-serif;
+}
+#g0,#g0 *{box-sizing:border-box;margin:0;padding:0;border-radius:0!important;}
+#g0{font-family:var(--sans);color:var(--text);font-size:12px;line-height:1.45;letter-spacing:-0.01em;-webkit-font-smoothing:antialiased;}
+#g0 input,#g0 select,#g0 button{font-family:inherit;letter-spacing:inherit;}
+#g0 table,#g0 table th,#g0 table td,#g0 table input,#g0 table select,#g0 table button{font-family:var(--num)!important;}
+#g0 input,#g0 select,#g0 td{font-variant-numeric:tabular-nums;}
+#g0 .btn{font-size:11.5px;font-weight:500;padding:5px 12px;border:1px solid transparent;cursor:pointer;display:inline-flex;align-items:center;gap:6px;line-height:1.2;white-space:nowrap;}
+#g0 .btn-secondary{background:var(--surface);color:var(--text);border:1px solid var(--border2);}
+#g0 .btn-secondary:hover{background:#fff;border-color:var(--frame);}
+#g0 .btn-secondary.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+#g0 .btn-sm{font-size:11px;padding:3px 9px;}
+#g0 .card{background:var(--surface);border:1px solid var(--frame);}
+#g0 .card-header{display:flex;align-items:center;gap:10px;min-height:34px;padding:0 14px 0 0;background:var(--surface2);border-bottom:1px solid var(--frame);}
+#g0 .card-header h3{font-size:12.5px;font-weight:700;padding:7px 0;}
+#g0 .card-header small{font-weight:400;color:var(--muted);font-size:10.5px;}
+#g0 .card-dot{align-self:stretch;width:34px;border-right:1px solid var(--frame);position:relative;flex:0 0 auto;}
+#g0 .card-dot::before{content:'';position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-5px 0 0 -5px;border:1.5px solid var(--accent);background:var(--accent-light);}
+#g0 .card-header .sp{flex:1;}
+#g0 .top-grid{display:grid;grid-template-columns:minmax(300px,0.9fr) minmax(380px,1.1fr);gap:16px;}
+#g0 .card.cmn{border-left:3px solid #3d6f9e;}
+#g0 .card.add{border-left:3px solid var(--accent);}
+#g0 .cmn-src{font-size:10.5px;padding:5px 16px;border-bottom:1px dashed var(--border);color:var(--muted);}
+#g0 .cmn-src b{color:#3d6f9e;}
+#g0 .cmn-src.warn b{color:var(--warn);}
+#g0 .fgrid{display:grid;gap:10px 16px;padding:14px 16px;}
+#g0 .fgrid.c3{grid-template-columns:repeat(3,1fr);}
+#g0 .fgrid.c4{grid-template-columns:repeat(4,1fr);}
+#g0 .field{display:flex;flex-direction:column;gap:4px;min-width:0;}
+#g0 .field label{font-size:11px;font-weight:500;color:var(--ink2);white-space:nowrap;}
+#g0 .field input,#g0 .field select,#g0 .field .ro{font-size:12.5px;border:1px solid var(--border2);padding:5px 8px;background:var(--bg);color:var(--text);outline:none;height:30px;width:100%;}
+#g0 .field input.num{font-family:var(--num);text-align:right;}
+#g0 .field input:focus,#g0 .field select:focus{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);}
+#g0 .field .ro{background:var(--surface2);border-color:var(--border);font-family:var(--num);display:flex;align-items:center;justify-content:flex-end;color:var(--accent-dark);font-weight:700;}
+#g0 .field .unit{font-size:10px;color:var(--muted);}
+#g0 .field.ref label::after{content:' (참고)';color:var(--muted);font-weight:400;}
+#g0 .sub-title{grid-column:1/-1;font-size:11px;font-weight:700;color:var(--ink2);border-bottom:1px solid var(--border);padding-bottom:3px;margin-top:2px;}
+#g0 .toolbar{background:var(--surface2);border-bottom:1px solid var(--frame);padding:6px 14px;display:flex;align-items:center;gap:8px;min-height:38px;}
+#g0 .toolbar .info{font-size:11.5px;color:var(--ink2);font-weight:600;font-family:var(--num);}
+#g0 .toolbar .sp{flex:1;}
+#g0 .legend{font-size:10.5px;color:var(--muted);}
+#g0 .legend i{display:inline-block;width:10px;height:10px;border:1px solid var(--border2);vertical-align:-1px;margin:0 3px 0 8px;}
+#g0 .table-wrap{overflow:auto;max-height:calc(100vh - 140px);background:var(--surface);}
+#g0 .g0-tbl{border-collapse:collapse;width:100%;font-size:11px;color:var(--text);}
+#g0 .g0-tbl thead{position:sticky;top:0;z-index:10;}
+#g0 .g0-tbl th{background:var(--tbl-head);color:#eef1f3;border:1px solid #485058;text-align:center;vertical-align:middle;padding:4px 5px;line-height:1.25;font-weight:500;font-size:10.5px;white-space:nowrap;print-color-adjust:exact;-webkit-print-color-adjust:exact;}
+#g0 .g0-tbl td{border:1px solid var(--border);padding:2px 4px;vertical-align:middle;background:var(--tbl-row);line-height:1.3;text-align:center;white-space:nowrap;height:25px;}
+#g0 .g0-tbl tbody tr.cg-alt td{background:var(--tbl-row-alt);}
+#g0 .g0-tbl tbody tr:hover td{background:var(--tbl-hover);}
+#g0 .g0-tbl td input,#g0 .g0-tbl td select{font-size:11px;min-height:22px;border:1px solid transparent;padding:1px 3px;background:transparent;color:var(--text);outline:none;width:100%;text-align:center;text-align-last:center;}
+#g0 .g0-tbl td input.tl{text-align:left;text-align-last:left;}
+#g0 .g0-tbl td select{width:auto;min-width:100%;padding-right:0;}
+#g0 .g0-tbl td input:hover,#g0 .g0-tbl td select:hover{border-color:var(--border);}
+#g0 .g0-tbl td input:focus,#g0 .g0-tbl td select:focus{background:#fffaf1;border-color:var(--accent);}
+#g0 .g0-tbl td.in{background:#fff;}
+#g0 .g0-tbl tbody tr.cg-alt td.in{background:#fbfbf8;}
+#g0 .g0-tbl td.r{text-align:right;}
+#g0 .g0-tbl td.res{color:#1b3a5c;}
+#g0 .g0-tbl td.key{font-weight:700;color:var(--accent-dark);}
+#g0 .g0-tbl td.ok{color:var(--ok);font-weight:600;}
+#g0 .g0-tbl td.chk{color:#fff;background:var(--err)!important;font-weight:700;}
+#g0 .g0-tbl td.over{color:var(--err);font-weight:700;}
+#g0 .g0-tbl td.ph{color:#c03030;}
+#g0 .g0-tbl td.cno input{font-weight:700;}
+#g0 .g0-tbl tr.c-first td{border-top:1.5px solid var(--border2);}
+#g0 .g0-tbl tr.lo td{color:var(--muted);}
+#g0 .g0-tbl .ebtn{font-size:10px;padding:0 4px;margin:0 1px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;line-height:16px;}
+#g0 .g0-tbl .ebtn:hover{border-color:var(--accent);color:var(--accent-dark);}
+#g0 .g0-tbl .ebtn.del:hover{border-color:var(--err);color:var(--err);}
+#g0 #sec-main:not(.editing) .ed{display:none!important;}
+#g0 .g0-tbl td.dist input::placeholder{color:#9aa5b1;}
+#g0 .g0-tbl td.sqo select{color:var(--accent-dark);font-weight:700;}
+#g0 .bot-grid{display:grid;grid-template-columns:minmax(420px,1.3fr) minmax(360px,1fr);gap:16px;align-items:start;}
+#g0 .sum-tbl{border-collapse:collapse;width:100%;font-size:11.5px;}
+#g0 .sum-tbl th,#g0 .sum-tbl td{border:1px solid var(--border);padding:5px 8px;text-align:center;white-space:nowrap;font-family:var(--num);}
+#g0 .sum-tbl thead th{background:var(--tbl-head);color:#eef1f3;border-color:#485058;font-weight:500;print-color-adjust:exact;-webkit-print-color-adjust:exact;}
+#g0 .sum-tbl tbody th{background:var(--surface2);font-weight:600;text-align:left;font-family:var(--sans);}
+#g0 .sum-tbl td.tot{font-weight:700;color:var(--accent-dark);}
+#g0 .sum-tbl td.max{color:var(--err);font-weight:700;}
+#g0 .kv{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border);margin:14px 16px;}
+#g0 .kv > div{background:var(--surface);padding:8px 11px;}
+#g0 .kv .k{font-size:10.5px;color:var(--muted);}
+#g0 .kv .v{font-size:16px;font-weight:600;font-family:var(--num);}
+#g0 .kv .v small{font-size:10px;color:var(--muted);margin-left:3px;font-weight:400;}
+#g0 .kv .hl{box-shadow:inset 0 -2px 0 var(--accent);}
+#g0 .kv .hl .v{color:var(--accent-dark);}
+#g0 .kv input{width:70px;font-size:15px;font-family:var(--num);font-weight:600;border:1px solid var(--border2);padding:1px 4px;text-align:right;}
+#g0 .notes{padding:10px 16px 14px;font-size:11.5px;line-height:1.8;color:var(--ink2);}
+#g0 .notes li{margin-left:18px;}
+#g0 .notes .w{color:var(--err);}
+#g0 .notes .ok{color:var(--ok);}
+#g0 details.basis{border-top:1px solid var(--border);}
+#g0 details.basis summary{cursor:pointer;padding:7px 16px;font-size:11.5px;font-weight:600;color:var(--ink2);background:var(--surface2);}
+#g0 details.basis .notes{font-size:11px;}
+#g0 .view{display:none;}
+#g0 .view.on{display:flex;flex-direction:column;gap:16px;}
+#g0 .std-tbl{border-collapse:collapse;width:100%;font-size:11.5px;}
+#g0 .std-tbl th,#g0 .std-tbl td{border:1px solid var(--border);padding:3px 6px;text-align:center;}
+#g0 .std-tbl th{background:var(--tbl-head);color:#eef1f3;border-color:#485058;font-weight:500;}
+#g0 .std-tbl input,#g0 .std-tbl select{width:100%;border:1px solid transparent;background:transparent;padding:2px 4px;font-size:11.5px;text-align:center;font-family:var(--num);}
+#g0 .std-tbl input:focus,#g0 .std-tbl select:focus{border-color:var(--accent);background:#fffaf1;outline:none;}
+#g0 .std-note{font-size:10.5px;color:var(--muted);padding:6px 16px 12px;line-height:1.6;}
+#g0 .dp-tools{display:flex;gap:6px;}
+#g0 .g0-tbl th.c-no{min-width:0;width:38px;padding:4px 2px;}
+#g0 .g0-tbl td.cno{width:38px;padding:2px 1px;}
+#g0 .g0-tbl td.cno input{padding:1px 0;}
+#g0 .g0-tbl td.ld{cursor:pointer;text-align:left;white-space:normal;line-height:1.35;padding:3px 6px;}
+#g0 .g0-tbl td.ld:hover{background:#fff4e2!important;box-shadow:inset 0 0 0 1px var(--accent);}
+#g0 .g0-tbl td.ld.nm{font-weight:600;white-space:nowrap;}
+#g0 .g0-tbl td.ld.cn{font-size:10.5px;color:var(--ink2);min-width:170px;max-width:260px;}
+#g0 .g0-tbl td.ld .ph0{color:#9aa5b1;font-weight:400;}
+#g0 .lm-back{position:fixed;inset:0;background:rgba(20,24,28,.55);z-index:9000;display:none;align-items:flex-start;justify-content:center;padding:50px 16px;overflow:auto;}
+#g0 .lm-back.open{display:flex;}
+#g0 .lm-box{background:var(--surface);border:1px solid var(--frame);width:min(1100px,100%);box-shadow:0 10px 40px rgba(0,0,0,.35);}
+#g0 .lm-body{display:grid;grid-template-columns:330px 1fr;min-height:420px;}
+#g0 .lm-lib{border-right:1px solid var(--border);display:flex;flex-direction:column;background:var(--surface2);}
+#g0 .lm-lib-top{display:flex;gap:6px;padding:10px;}
+#g0 .lm-lib-top input,#g0 .lm-lib-top select{height:28px;border:1px solid var(--border2);padding:2px 6px;font-size:12px;background:#fff;}
+#g0 .lm-lib-top input{flex:1;min-width:0;}
+#g0 .lm-lib-list{flex:1;overflow:auto;max-height:440px;border-top:1px solid var(--border);}
+#g0 .lm-lib-list .cat{font-size:10.5px;font-weight:700;color:var(--muted);padding:6px 10px 2px;background:var(--surface2);position:sticky;top:0;}
+#g0 .lm-lib-list .it{display:flex;gap:6px;align-items:center;padding:4px 10px;cursor:pointer;border-bottom:1px solid #e3e7e3;background:#fff;font-size:11.5px;}
+#g0 .lm-lib-list .it:hover{background:var(--accent-light);}
+#g0 .lm-lib-list .it b{font-weight:600;flex:1;}
+#g0 .lm-lib-list .it .sp1{font-family:var(--num);color:var(--accent-dark);}
+#g0 .lm-lib-list .it .nt{font-size:10px;color:var(--muted);}
+#g0 .lm-hint{font-size:10.5px;color:var(--muted);padding:6px 10px;}
+#g0 .lm-sel{padding:12px 16px;}
+#g0 .lm-row1{display:flex;gap:12px;margin-bottom:10px;}
+#g0 .lm-tbl td input{text-align:center;}
+#g0 .lm-tbl td input.tl{text-align:left;}
+#g0 .lm-prev{border:1px dashed var(--border2);background:#fff;padding:7px 9px;min-height:34px;font-size:12px;line-height:1.5;}
+#g0 .lm-foot{display:flex;justify-content:flex-end;gap:8px;padding:10px 16px;border-top:1px solid var(--frame);background:var(--surface2);}
+#g0 .lm-apply{background:var(--accent);border-color:var(--accent);color:#fff;padding:5px 22px;}
+#g0 .lm-apply:hover{background:var(--accent-dark);}
+#g0 .lm-lib-list .it{align-items:flex-start;}
+#g0 .lm-lib-list .it .no{font-family:var(--num);color:var(--muted);width:20px;flex:0 0 auto;text-align:right;}
+#g0 .lm-lib-list .it .sl{font-family:var(--num);color:var(--accent-dark);font-size:11px;white-space:normal;}
+#g0 .dp-strip{padding:0;margin-bottom:10px;}
+#g0 .ds-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:5px 10px;}
+#g0 .ds-row + .ds-row{border-top:1px dashed var(--border);background:var(--surface2);}
+#g0 .ds-row label{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--ink2);white-space:nowrap;}
+#g0 .ds-row label.ref{color:var(--muted);}
+#g0 .ds-row input,#g0 .ds-row select{height:24px;border:1px solid var(--border2);padding:1px 5px;font-size:12px;background:#fff;color:var(--text);outline:none;}
+#g0 .ds-row input.num{text-align:right;font-family:var(--num);}
+#g0 .ds-row input:focus,#g0 .ds-row select:focus{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);}
+#g0 .ds-row b{font-family:var(--num);color:var(--accent-dark);font-size:12px;}
+#g0 .ds-tag,#g0 .ds-tag2{font-size:9px;font-weight:700;padding:2px 5px;border:1px solid var(--accent);color:var(--accent-dark);background:var(--accent-light);}
+#g0 .ds-tag2{border-color:var(--border2);color:var(--ink2);background:#fff;}
+#g0 .ds-ro{font-size:11px;color:var(--muted);}
+#g0 .ds-row .sp{flex:1;}
+#g0 #view-dp.on{gap:10px;}
+#g0 .g0-tbl td.man{background:#fff3c4!important;}
+#g0 .g0-tbl td.man select{color:#8a5a00;}
+#g0 .g0-tbl td.ext{color:#1f5fa8;font-weight:700;}
+#g0 .g0-tbl td.dist input{padding:1px 0;}
+#g0 .g0-tbl tfoot td{background:var(--surface2)!important;border:1px solid var(--border);padding:2px 6px;height:24px;font-size:11px;white-space:nowrap;}
+#g0 .g0-tbl tfoot tr.f1 td{border-top:2px solid var(--frame);}
+#g0 .g0-tbl tfoot td.fl{text-align:left;font-weight:700;font-family:var(--sans)!important;}
+#g0 .g0-tbl tfoot td.tot{font-weight:700;color:var(--accent-dark);}
+#g0 .g0-tbl tfoot td.max{color:var(--err);font-weight:700;}
+#g0 .g0-tbl tfoot td.fk{background:#e2e7e2!important;font-weight:700;font-family:var(--sans)!important;}
+#g0 .g0-tbl tfoot td.fv{font-weight:700;color:var(--accent-dark);font-size:12px;}
+#g0 .g0-tbl tfoot td.l{text-align:left;}
+#g0 .g0-tbl tfoot .fs{font-size:10px;color:var(--muted);font-weight:400;text-align:left;}
+#g0 .g0-tbl tfoot td.fw{color:var(--err);}
+#g0 .g0-tbl tfoot td.fo{color:var(--ok);}
+#g0 .g0-tbl td.dfc input{padding:1px 0;}
+#g0 .table-wrap{max-height:none;}
+#g0 .note-bar{display:flex;gap:10px;align-items:flex-start;padding:6px 12px;}
+#g0 .note-bar > b{font-size:11px;padding-top:2px;}
+#g0 .note-bar .notes{padding:0;font-size:11px;line-height:1.6;flex:1;}
+#g0 #sec-main{margin-bottom:0;}
+#g0 .g0-tbl input[type=number]::-webkit-inner-spin-button,#g0 .g0-tbl input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
+#g0 .g0-tbl input[type=number]{-moz-appearance:textfield;appearance:textfield;}
+#g0 .g0-tbl td.ld.cn{min-width:200px;max-width:280px;}
+#g0 .g0-tbl tfoot tr.f-gap td{background:transparent!important;border:none!important;height:25px;padding:0;}
+#g0 .g0-tbl tfoot tr.f-gap + tr td{border-top:2px solid var(--frame);}
+#g0 .g0-tbl th.c-df,#g0 .g0-tbl th.c-dist{min-width:0;width:30px;padding:4px 1px;}
+#g0 .g0-tbl td.dfc,#g0 .g0-tbl td.dist{width:30px;padding:2px 0;}
+#g0 .g0-tbl td.dfc input,#g0 .g0-tbl td.dist input{padding:1px 0;font-size:10.5px;}
+#g0 .g0-tbl td.ld.nm{min-width:160px;}
+#g0 .g0-tbl tr.blank td{height:25px;}
+#g0 .g0-tbl tr.blank td.ld:hover::after{content:'＋ 회로 추가';color:var(--accent-dark);font-size:10.5px;}
+#g0 .ds-row label.kec input{border-style:dashed;background:#f6f9fc;}
+#g0 .ds-row .kec-note{font-size:10px;color:#3d6f9e;}
+#g0 .g0-tbl .rd-h{cursor:grab;color:var(--accent);font-size:13px;margin-right:3px;user-select:none;}
+#g0 .g0-tbl tr.rd-top td{box-shadow:inset 0 2px 0 var(--accent);}
+#g0 .g0-tbl tr.rd-bot td{box-shadow:inset 0 -2px 0 var(--accent);}
+#g0 .g0-tbl tr.rd-src{opacity:.45;}
+#g0 .g0-tbl td.phx{color:var(--ink2);font-weight:600;}
+#g0 .g0-tbl td.nt{white-space:nowrap;}
+#g0 .g0-tbl td.nt .tag{font-weight:700;color:var(--text);margin-right:4px;font-size:11px;}
+#g0 .g0-tbl td.nt input{width:auto;min-width:40px;display:inline-block;}
+#g0 #sec-main.marking #cbody tr[data-ci]{cursor:pointer;}
+#g0 #sec-main.marking #cbody tr[data-ci] td{opacity:.75;}
+#g0 #sec-main.marking #cbody tr[data-ci]:hover td{background:#fff4e2!important;opacity:1;}
+#g0 #sec-main.marking #cbody tr.mk-on td{background:#fff3c4!important;opacity:1;}
+#g0 .mark-hint{font-size:11px;color:var(--accent-dark);font-weight:600;}
+#g0 .g0-tbl tfoot .fs b.fo{color:var(--ok);}
+#g0 .g0-tbl tfoot .fs b.fw{color:var(--err);}
+#g0 .g0-tbl td.note-cn{text-align:left;font-weight:700;color:var(--text);white-space:nowrap;padding:3px 6px;}
+#g0 .std-tbl .ebtn{font-size:10px;padding:0 5px;border:1px solid var(--border);background:var(--surface);cursor:pointer;line-height:16px;}
+#g0 .std-tbl .ebtn:hover{border-color:var(--err);color:var(--err);}
+#g0 .lm-tbl .ebtn{font-size:10px;padding:0 4px;margin:0 1px;border:1px solid var(--border);background:var(--surface);cursor:pointer;line-height:16px;}
+@media print{
+#g0 .lm-back,#g0 details.basis{display:none!important;}
+#g0 #view-dp.on{gap:6px;}
+#g0 .dp-strip{margin-bottom:0;}
+#g0 .ds-row select{appearance:none;-webkit-appearance:none;border-color:transparent;}
+#g0 .ds-row input{border-color:transparent;}
+#g0 .g0-tbl td{height:19px;padding:0 3px;line-height:1.2;}
+#g0 .g0-tbl tfoot td{height:19px;}
+#g0 .g0-tbl tfoot tr.f-gap td{height:14px;}
+#g0 .g0-tbl thead th{padding:2px 4px;}
+#g0 .g0-tbl td input,#g0 .g0-tbl td select{min-height:0!important;height:16px;padding:0 1px;line-height:16px;}
+#g0 .g0-tbl td.ld{padding:1px 4px;line-height:1.15;}
+#g0 .g0-tbl td.ld.cn{font-size:10px;}
+#g0 .ds-row{padding:3px 10px;}
+#g0 .note-bar{padding:2px 10px;}
+#g0 .note-bar .notes{font-size:10px;line-height:1.45;}
+#g0 .ph0,#g0 .note-bar.empty,#g0 #sec-bot:has(.note-bar.empty),#g0 #sec-main .card-header small,#g0 .kec-note{display:none!important;}
+#g0 .no-print,#g0 .ed,#g0 .toolbar .btn{display:none!important;}
+#g0 .table-wrap{max-height:none;overflow:visible;}
+#g0 .card{break-inside:avoid;}
+#g0 #sec-main{break-inside:auto;}
+#g0 .g0-tbl td input,#g0 .g0-tbl td select{border:none!important;appearance:none;-webkit-appearance:none;}
+}
+
+/* ── Tab7 분기(일반) 결합용 ── */
+#g0{background:var(--paper);min-height:calc(100vh - 95px);}
+#g0 .g0-main{padding:14px 22px 28px;}
+#g0 .view.on{display:flex;}
+#g0 .g0-bar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;padding:7px 22px;background:var(--surface2);border-bottom:1px solid var(--frame);position:sticky;top:0;z-index:20;}
+#g0 .g0-k{font-size:12px;font-weight:700;color:var(--text);margin-right:6px;}
+#g0 .g0-bar .sp{flex:1;}
+#g0 .g0-bar select{height:26px;border:1px solid var(--border2);font-size:11.5px;padding:1px 4px;background:#fff;max-width:220px;}
+#g0 .g0-bar .btn.on,#g0 .g0-chip.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+#g0 .g0-chips{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;}
+#g0 .g0-grp{font-size:10.5px;color:var(--muted);margin-left:8px;}
+#g0 .g0-chip{font-size:11px;padding:2px 8px;border:1px solid var(--border2);background:#fff;cursor:pointer;font-family:var(--num);white-space:nowrap;}
+#g0 .g0-chip:hover{border-color:var(--accent);}
+#g0 .g0-chip.w{color:var(--err);}
+#g0 .g0-chip.on.w{color:#fff;box-shadow:inset 0 -2px 0 var(--err);}
+#g0 .g0-chip.nl{border-style:dashed;}
+#g0 .ds-row label.lk input,#g0 .ds-row label.lk select{background:#eef3f8;border-style:dashed;color:#1b3a5c;}
+#g0 .ds-row select:disabled,#g0 .ds-row input:read-only{opacity:1;}
+#g0 .g0-ltag{font-size:10px;font-weight:700;padding:2px 6px;border:1px solid #3d6f9e;color:#3d6f9e;background:#eef3f8;white-space:nowrap;}
+#g0 .g0-ltag.no{border-color:var(--warn);color:var(--warn);background:var(--warn-bg);}
+#g0 .g0-ltag button{font-size:10px;margin-left:6px;padding:0 6px;border:1px solid var(--warn);background:#fff;color:var(--warn);cursor:pointer;}
+#g0 .std-tbl td.lk{color:#3d6f9e;font-weight:600;}
+#g0 .std-tbl td.no{color:var(--warn);}
+#g0 .std-tbl td.w{color:var(--err);font-weight:700;}
+#g0 .std-tbl td a{color:inherit;cursor:pointer;text-decoration:underline;}
+#g0 .field input:disabled,#g0 .field select:disabled{background:var(--surface2);color:var(--text);opacity:1;}
+/* KEC-FCC 좌측 트리: 분기(일반) 노드 */
+.tree-node.g0-tn{padding-left:40px;font-size:11px;color:#a9d3b3;}
+.tree-dp > .tree-node.g0-tn{padding-left:40px;}
+.tree-node.g0-tn .tn-icon::before,.tree-dp > .tree-node.g0-tn .tn-icon::before{content:'일반';color:#8fd19e;border-color:#4f7d5a;}
+.tree-node.g0-tn.warn .tn-meta{color:#e57373;}
+.tree-node.g0-tn.nl .tn-label{font-style:italic;}
+/* 간선 입력 DATA: 분기(일반)에서 자동 반영되는 칸 */
+#feeder-body input.g0-lk{background:#eef7ef!important;color:#2e6b3c!important;font-weight:600;}
+
 </style>
 </head>
 <body>
@@ -682,7 +957,7 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
     <button class="btn btn-secondary btn-sm" onclick="navTo(1)" title="전기실: 전원조건·변압기·저압반">전기실</button>
     <button class="btn btn-secondary btn-sm" onclick="navTo(2)" title="간선 계산">간선</button>
     <button class="btn btn-secondary btn-sm" onclick="navTo(3)" title="분기회로(동력) 계산">분기(동력)</button>
-    <button class="btn btn-secondary btn-sm" disabled title="분기(일반) 계산서 — 준비 중" style="opacity:.45;cursor:not-allowed">분기(일반)</button>
+    <button class="btn btn-secondary btn-sm" onclick="navTo(7)" title="분기(일반) — 일반부하 분전반 계산서">분기(일반)</button>
   </div>
   <div class="act-grp"><span class="act-k">TREE</span>
     <button class="btn btn-secondary btn-sm" onclick="treeExpandAll(true)" title="트리 전체 펼치기">▾ 펼치기</button>
@@ -1029,6 +1304,184 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
 
 
 <!-- ═══ Tab5: 설계기준(기본설정) ═══ -->
+<!-- ═════════════ Tab7: 분기(일반) — 일반부하 분전반 계산서 (G0 결합 2026-11-26) ═════════════ -->
+<div class="tab-panel" id="tab7">
+<div id="g0">
+  <div class="g0-bar no-print">
+    <span class="g0-k">분기(일반)</span>
+    <button class="btn btn-secondary btn-sm" data-g0go="std" onclick="G0.go('std')" title="일반부하 설계기준 · 간선 연동 현황">설계기준(일반)</button>
+    <span id="g0-chips" class="g0-chips"></span>
+    <span class="sp"></span>
+    <select id="g0-add-sel" title="추가할 분전반: 간선(PNL. NAME) 중 아직 계산서가 없는 것"></select>
+    <button class="btn btn-secondary btn-sm" onclick="G0.addPanelPick()">＋ 분전반</button>
+    <button class="btn btn-secondary btn-sm" onclick="G0.printPanels(true)" title="모든 분전반 계산서 인쇄 (A3 가로, 분전반별 1장)">🖨 전체 분전반</button>
+    <button class="btn btn-secondary btn-sm" onclick="document.getElementById('g0-file-in').click()" title="분기(일반) 단독 파일(KEC-DB·G0 저장 JSON)에서 분전반 가져오기">JSON 가져오기</button>
+    <input type="file" id="g0-file-in" accept=".json" style="display:none" onchange="G0.importJSON(this)">
+    <button class="btn btn-secondary btn-sm" onclick="G0.resetSample()">샘플 복원</button>
+  </div>
+  <div class="g0-main">
+<div class="view" id="view-std">
+  <section class="card cmn">
+    <div class="card-header"><span class="card-dot"></span><h3>공통조건</h3><small>KEC-FCC 설계기준과 연동 (여기서는 읽기 전용)</small><span class="sp"></span>
+      <button class="btn btn-secondary btn-sm no-print" onclick="navTo(5)" title="KEC-FCC 설계기준(기본설정) 화면에서 수정">설계기준에서 수정 ▸</button></div>
+    <div class="cmn-src" id="cmn-src"></div>
+    <div class="fgrid c4">
+      <div class="field" style="grid-column:1/3"><label>공사명</label><input type="text" disabled data-k="proj"></div>
+      <div class="field"><label>작성일</label><input type="text" disabled data-k="date"></div>
+      <div class="field"><label>주변온도 Ta</label><select disabled data-k="ta"><option value="20">20 ℃</option><option value="25">25 ℃</option><option value="30">30 ℃ (기준)</option><option value="35">35 ℃</option><option value="40">40 ℃ (일반 설계)</option><option value="45">45 ℃</option><option value="50">50 ℃</option></select><span class="unit" id="o-tdf"></span></div>
+      <div class="field"><label>차단기 여유율</label><select disabled data-k="cbm"><option value="step">적용 (≤50A ×1.25, &gt;50A ×1.10)</option><option value="none">미적용 (×1.00)</option></select></div>
+      <div class="field"><label>분기 최소 AF [A]</label><input class="num" type="number" step="any" disabled data-k="minAF"><span class="unit">0 = 미적용</span></div>
+      <div class="field"><label>분기 최소 차단기 [A]</label><input class="num" type="number" step="any" disabled data-k="minCB"></div>
+      <div class="field"><label>분기 최소 굵기 [㎟]</label><input class="num" type="number" step="any" disabled data-k="minSz"></div>
+      <div class="field"><label>분기 최소 굵기 — 전등(조명) [㎟]</label><input class="num" type="number" step="any" disabled data-k="minSzL"><span class="unit">회로번호 L 또는 수용률 구분 조명</span></div>
+      <div class="field"><label>분기 최소 굵기 — 전열 [㎟]</label><input class="num" type="number" step="any" disabled data-k="minSzR"><span class="unit">회로번호 R 또는 수용률 구분 전열</span></div>
+    </div>
+  </section>
+  <section class="card add">
+    <div class="card-header"><span class="card-dot"></span><h3>일반부하 설계기준</h3><small>분기(일반) 계산서 전체에 적용 · 엑셀 '설계조건' 시트</small></div>
+    <div class="fgrid c4">
+      <div class="field"><label>일반부하 역률 cosθ</label><input class="num" type="number" step="any" data-s="pf"><span class="unit">전압강하 계산</span></div>
+      <div class="field"><label>순시동작시간 t<sub>N</sub> [s]</label><input class="num" type="number" step="any" data-s="tn"><span class="unit">AT<sub>SC</sub>, S<sub>SC</sub> (0.01~0.05)</span></div>
+      <div class="field"><label>S<sub>SC</sub> 여유계수</label><input class="num" type="number" step="any" data-s="kMargin"><span class="unit">1.0 ~ 1.25</span></div>
+      <div class="field"><label>분전반 별도장치 추가 높이 [mm]</label><input class="num" type="number" step="any" data-s="boxExtraH"><span class="unit">조명제어반 등</span></div>
+      <div class="field"><label>바닥 이격 — 권장 [mm]</label><input class="num" type="number" step="any" data-s="boxFloor"><span class="unit">분전반 하단 300 · 자립형은 0</span></div>
+      <div class="field"><label>바닥 이격 — 최소 [mm]</label><input class="num" type="number" step="any" data-s="boxFloorMin"><span class="unit">200 · 권장~최소 사이면 '주의'</span></div>
+      <div class="field"><label>분전반 상단 높이 한계 [mm]</label><input class="num" type="number" step="any" data-s="boxTopMax"><span class="unit">기준 1,800 · 이격 + 세로가 넘으면 경고 · 0 = 미검토</span></div>
+      <div class="field"><label>조명회로 최소 차단기</label><select data-s="lightEx"><option value="1">예외 (AT_B 그대로)</option><option value="0">공통 최소값 적용</option></select><span class="unit">회로번호 L로 시작</span></div>
+    </div>
+  </section>
+  <section class="card">
+    <div class="card-header"><span class="card-dot"></span><h3>분전반 — 간선 연동 현황</h3><small>분전반명 = 간선 PNL. NAME 이면 FROM·전원방식·거리·단락전류를 간선에서 가져오고, 부하 합계를 간선에 반영</small><span class="sp"></span></div>
+    <div style="padding:12px 16px 4px;overflow:auto"><table class="std-tbl"><thead><tr><th>분전반</th><th>간선 연동</th><th>FROM</th><th>전원방식</th><th>거리 [m]</th><th>최대 단락 [kA]</th><th>최소 단락 [kA]</th><th>연결부하 [kVA]</th><th>수용부하 [kVA]</th><th>간선 부하 반영</th><th>검토</th></tr></thead><tbody id="g0-link-body"></tbody></table></div>
+    <div class="std-note">간선이 없는 분전반은 분전반 화면의 [＋ 간선 만들기]로 간선 입력 DATA에 행을 추가할 수 있습니다. 단락전류는 간선 계산(전체 계산 실행) 결과의 분전반 모선 값(최대 = Cmax·20℃, 최소 = Cmin·250℃ 환산)입니다.</div>
+  </section>
+</div>
+
+
+<div class="view" id="view-dp">
+<section class="card dp-strip" id="sec-top">
+  <div class="ds-row">
+    <span class="ds-tag">DP</span>
+    <label>분전반명<input type="text" data-p="name" style="width:110px;font-weight:700"></label>
+    <label>구분<select data-p="kind"><option>일반</option><option>비상</option></select></label>
+    <label>설치위치<input type="text" data-p="loc" style="width:110px"></label>
+    <label>설치형태<select data-p="mount"><option>매입형</option><option>노출형</option><option>자립형</option></select></label>
+    <label>FROM<select data-p="from" id="sel-from" style="min-width:120px"></select></label>
+    <label title="간선 연동 시 이 분전반 간선의 상(1φ2W·3φ3W·3φ4W)으로 자동 지정">전원방식<select data-p="sys"><option value="3P4W">3상 4선 380/220V</option><option value="3P3W">3상 3선 380V</option><option value="1P2W">1상 2선 220V</option></select></label>
+    <label title="FROM(상위 저압반·분전반) → 이 분전반 간선 길이 (간선 연동 시 간선 입력 DATA의 길이)">거리<input class="num" type="number" step="any" data-p="len" style="width:52px">m</label>
+    <label title="분전반 내부 별도 장치(조명제어반 등) 공간 — 자동: 조명제어(R) 회로가 있으면 추가. 추가 높이는 설계기준에서 설정">별도장치<select data-p="boxExtra"><option value="">자동(R 회로)</option><option value="0">없음</option><option value="1">있음</option></select></label>
+    <span class="sp"></span>
+    <span class="no-print"><button class="btn btn-secondary btn-sm" onclick="G0.copyPanel()">⧉ 복사</button> <button class="btn btn-secondary btn-sm" onclick="G0.delPanel()">✕ 삭제</button></span>
+  </div>
+  <div class="ds-row ds-calc">
+    <span class="ds-tag2">계산기준</span>
+    <label title="회로별 거리를 비워 둔 회로의 전압강하 계산 거리">분기 원거리<input class="num" type="number" step="any" data-p="far" style="width:52px">m</label>
+    <label>전압강하 기준<input class="num" type="number" step="any" data-p="vdLim" style="width:48px">%</label>
+    <label class="kec" title="간선 연동 시 간선 계산의 분전반 모선 최대 단락전류(Cmax, 20℃)로 자동 입력 · 간선이 없으면 수동 입력">최대 단락<input class="num" type="number" step="any" data-p="iscMax" style="width:56px">kA</label>
+    <label class="kec" title="간선 연동 시 간선 계산의 분전반 모선 최소 단락전류(Cmin, 250℃ 환산)로 자동 입력 · 미입력 시 분기차단기 kA × 0.5">최소 단락<input class="num" type="number" step="any" data-p="iscMin" style="width:56px">kA</label>
+    <span class="ds-ro kec-note" id="g0-isc-note"></span>
+    <label class="no-print" title="분전반 연결부하·수용률·역률을 간선 입력 DATA(용량·수용률·역률)에 자동 반영"><input type="checkbox" id="g0-fdlink" style="height:auto"> 간선 부하 반영</label>
+    <label title="주차단기 kA × 0.5">예상 단락<b id="o-iscExp">-</b></label>
+    <span class="sp"></span><span id="g0-link-tag"></span>
+  </div>
+</section>
+
+<section class="card" id="sec-main">
+  <div class="card-header"><span class="card-dot"></span><h3 id="h-circ">분기회로</h3><small>부하명·접속부하 클릭 → 부하 입력 · 회로 편집에서 ☰ 끌어서 이동 · 상은 자동(L1·L1·L2·L2·L3·L3), 목록에서 고르면 고정 · AT·굵기는 자동, 목록에서 고르면 수동(노란색) · 회로번호 L = 조명회로</small><span class="sp"></span></div>
+  <div class="toolbar no-print">
+    <span class="info" id="o-count"></span>
+    <button class="btn btn-secondary btn-sm" id="btn-edit" onclick="G0.toggleEdit()">✎ 회로 편집</button>
+    <button class="btn btn-secondary btn-sm ed" onclick="G0.addCircuit()">＋ 회로 추가</button>
+    <button class="btn btn-secondary btn-sm ed" onclick="G0.addCircuit(true)">＋ 부하만(증설·예비)</button>
+    <button class="btn btn-secondary btn-sm ed" onclick="G0.sortCircuits()" title="3상 → MCCB(소방·비상) → 조명 → 기타 B1(천장 노출) → 전열 → 기타 A1(바닥 매입) → 부하만(증설·예비) · 조명·전열은 회로번호 숫자순">⇅ 회로 정렬</button>
+    <button class="btn btn-secondary btn-sm ed" id="btn-ctrl" onclick="G0.setMark('ctrl')" title="조명제어 회로 지정 → 비고에 R (릴레이 설치)">제어 R</button>
+    <button class="btn btn-secondary btn-sm ed" id="btn-meter" onclick="G0.setMark('meter')" title="계량 회로 지정 → 비고에 WH">계량 WH</button>
+    <span class="mark-hint ed" id="mark-hint"></span>
+    <span class="sp"></span>
+    <span class="legend"><i style="background:#fff"></i>입력 <i style="background:var(--err)"></i>Chk/초과 · Enter 아래 행 / Shift+Enter 위 행</span>
+  </div>
+  <div class="table-wrap">
+    <table class="g0-tbl" id="ctbl">
+      <thead>
+        <tr>
+          <th rowspan="2" class="ed">편집</th>
+          <th rowspan="2" class="c-no">회로<br>번호</th>
+          <th rowspan="2" style="min-width:160px">부하명</th>
+          <th rowspan="2" style="min-width:200px">접속부하</th>
+          <th rowspan="2" style="min-width:52px">소계<br>[VA]</th>
+          <th rowspan="2" class="c-df">수용률<br>[%]</th>
+          <th rowspan="2" style="min-width:52px">수용부하<br>[VA]</th>
+          <th rowspan="2" style="min-width:44px">상</th>
+          <th colspan="3">부하용량 [VA]</th>
+          <th rowspan="2" style="min-width:46px">전류<br>I<sub>B</sub> [A]</th>
+          <th colspan="4">차단기 선정</th>
+          <th colspan="3">차단기 검토</th>
+          <th colspan="3">도체 선정</th>
+          <th colspan="5">도체 검토 [㎟]</th>
+          <th rowspan="2" style="min-width:70px">비고</th>
+        </tr>
+        <tr>
+          <th style="min-width:52px" id="th-L1">L1</th><th style="min-width:52px" id="th-L2">L2</th><th style="min-width:52px" id="th-L3">L3</th>
+          <th style="min-width:54px">TYPE</th><th style="min-width:34px">P</th><th style="min-width:36px">AF</th><th style="min-width:44px">AT</th>
+          <th style="min-width:36px">AT<sub>B</sub></th><th style="min-width:40px">AT<sub>TH</sub></th><th style="min-width:40px">AT<sub>SC</sub></th>
+          <th style="min-width:50px">TYPE</th><th style="min-width:44px">[㎟]</th><th style="min-width:40px">공사</th>
+          <th style="min-width:36px">S<sub>B</sub></th><th style="min-width:38px">S<sub>CB</sub></th><th class="c-dist">거리<br>[m]</th><th style="min-width:46px">S<sub>VD</sub>%</th><th style="min-width:36px">S<sub>SC</sub></th>
+        </tr>
+      </thead>
+      <tbody id="cbody"></tbody>
+      <tfoot id="cfoot"></tfoot>
+    </table>
+  </div>
+</section>
+
+<section class="card" id="sec-bot">
+    <div class="note-bar"><b>Note</b><ul class="notes" id="notes"></ul></div>
+    <details class="basis no-print">
+      <summary>계산 기준</summary>
+      <ol class="notes">
+        <li><b>공통조건(KEC-FCC 공유)</b>: 공사명·작성일, 주변온도 Ta → XLPE 보정계수, 차단기 여유율, 분기 최소 AF·차단기·굵기 — 설계기준 화면</li>
+        <li><b>일반부하 설계기준</b>: 역률, t<sub>N</sub>, S<sub>SC</sub> 여유계수, 조명회로 최소 차단기 예외 — 설계기준 화면 / <b>분전반 계산기준</b>: 거리, VD 기준, 단락전류 — 분전반별</li>
+        <li>I<sub>B</sub> = 소계[VA] ÷ 220V(2P) 또는 ÷ (380×√3)(3P·4P) — 회로 차단기·도체는 연결부하(소계) 기준. 차단기 선정전류 = I<sub>B</sub> × 여유율</li>
+        <li>분전반 크기: 분기 피치(극수×AF 표) 좌우 2열 배치 → 세로 = 주차단기 높이 + 부스바 + 300 (+ 별도장치, 기본 300 — 조명제어(R) 회로 있으면 자동) 백 단위 올림, 2P는 2개씩 한 줄·3P·4P는 단독 한 줄, 가로 600(주차단기만 450), 깊이 150(주차단기 100AF 이하)/200 — 사용자 엑셀 '분전반크기' 방식</li>
+        <li>수용부하 = 소계 × 회로별 수용률. 분전반 수용률 = Σ수용부하 ÷ Σ소계, 수용전류 = Σ수용부하 ÷ (380×√3), 주차단기 = 수용전류 × 여유율 이상 최소 MCCB, 3상 4선이므로 4P (AT·AF·kA는 엑셀 MCCB 3P 표 값 사용)</li>
+        <li>AT<sub>B</sub> = 선정전류 이상 최소 정격. MCCB·CBR은 국내 정격 15·20·30·40·50·60·75·100·125~630A(LS Metasol 기종일람표, 16·25·32·63·80 제외), AF 30/50/100/250/400/630, kA는 프레임별 가정값. MCB·RCBO는 엑셀 표. AT = max(AT<sub>B</sub>, 분기 최소 차단기), 목록에서 직접 선택 가능</li>
+        <li>도체 = max(S<sub>B</sub>, S<sub>CB</sub>, S<sub>SC</sub>, 분기 최소 굵기, 전등 2.5·전열 4㎟ 최소 굵기), I<sub>Z</sub> = HFIX 허용전류 × 주위온도 보정계수. S<sub>SC</sub> = I<sub>SC</sub>·√t<sub>N</sub> ÷ 143 × 여유계수</li>
+        <li>AT<sub>TH</sub>: I<sub>2</sub> &lt; 1.45·I<sub>Z</sub> · AT<sub>SC</sub>: t<sub>N</sub> &lt; (S × 143 ÷ I<sub>SC</sub>)² · 전압강하 e = K × I<sub>B</sub> × (R·cosθ + X·sinθ), VD 기준 초과 시 빨간색</li>
+      </ol>
+    </details>
+</section>
+</div>
+  </div>
+<div class="lm-back" id="lm" onclick="if(event.target===this)G0.lmClose()">
+  <div class="lm-box" role="dialog" aria-modal="true">
+    <div class="card-header"><span class="card-dot"></span><h3 id="lm-title">부하 입력</h3><span class="sp"></span><button class="btn btn-secondary btn-sm" onclick="G0.lmClose()">✕</button></div>
+    <div class="lm-body">
+      <div class="lm-lib">
+        <div class="lm-lib-top"><input id="lm-q" placeholder="부하종류 검색 (구분·사양·비고)" oninput="G0.lmLib()"></div>
+        <div class="lm-lib-list" id="lm-lib"></div>
+        <div class="lm-hint">출처: 03_참고자료\일반부하종류.xlsx · 클릭하면 사양·수량이 오른쪽에 추가</div>
+      </div>
+      <div class="lm-sel">
+        <div class="lm-row1">
+          <div class="field" style="flex:1"><label>부하명</label><input id="lm-name" type="text" placeholder="예) 조명#1 (첫 선택 부하종류로 자동 입력)"></div>
+          <div class="field" style="width:250px"><label>수용률 구분 (KEC-FCC 수용률 표)</label><select id="lm-dmcat" onchange="G0.lmDm()"></select></div>
+          <div class="field" style="width:80px"><label>수용률 [%]</label><input id="lm-df" class="num" type="number" step="any"></div>
+          <div class="field" style="width:110px"><label>소계 [VA]</label><div class="ro" id="lm-sum">0</div></div>
+        </div>
+        <table class="g0-tbl lm-tbl">
+          <thead><tr><th style="min-width:220px">사양</th><th style="width:90px">용량[VA]</th><th style="width:70px">수량</th><th style="width:80px">소계[VA]</th><th style="width:56px"></th></tr></thead>
+          <tbody id="lm-items"></tbody>
+        </table>
+        <div style="display:flex;gap:6px;margin-top:6px"><button class="btn btn-secondary btn-sm" onclick="G0.lmAdd()">＋ 직접 입력</button><span class="sp" style="flex:1"></span><span class="lm-hint">사양에 숫자+W/VA가 있으면 용량 자동 입력 · 용량은 VA로 합산 · 수량 0은 접속부하에서 제외</span></div>
+        <div class="field" style="margin-top:10px"><label>접속부하 (미리보기)</label><div class="lm-prev" id="lm-prev"></div></div>
+      </div>
+    </div>
+    <div class="lm-foot"><button class="btn btn-secondary" onclick="G0.lmClose()">취소</button><button class="btn lm-apply" onclick="G0.lmApply()">적용</button></div>
+  </div>
+</div>
+</div>
+</div>
+
 <div class="tab-panel" id="tab5">
 <div class="t1-body">
 
@@ -2818,6 +3271,7 @@ function toggleFeederReorder() {
 document.addEventListener('keydown', e => {
   if (e.key !== 'Enter' || e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
   const el = e.target; if (!el || !/^(INPUT|SELECT)$/.test(el.tagName) || /^(button|checkbox|radio|file|submit)$/i.test(el.type || '')) return;
+  if (el.closest && el.closest('#g0')) return;   // 분기(일반) 표는 G0 자체 Enter 이동
   const td = el.closest('td'), tr = td && td.parentElement, tb = tr && tr.parentElement;
   if (!tb || tb.tagName !== 'TBODY' || !tr.className) return;
   const cls = tr.className.split(/\s+/)[0], col = td.cellIndex, n = tr.cells.length;
@@ -3696,6 +4150,8 @@ function runFeederCalc0() {
   const ta   = parseFloat(document.getElementById('design-temp')?.value) || 40;
   const sqrt3 = Math.sqrt(3);
   LAST_FEEDERS = []; const ZBUS = {};   // 분전반(간선 TO)별 누적 임피던스[mΩ]
+  const ZBUS250 = {}; window.FEEDER_BUS = {};   // 분기(일반) 연동: 분전반 모선 최대(Cmax·20℃)·최소(Cmin·250℃ 환산) 단락전류[kA]
+  setTimeout(() => { try { if (window.G0) G0.onFeederCalc(); } catch (e) {} }, 0);
   sortFeedersByLV(false);   // 저압반 순 정렬(입력·결과 동일 순서)
   renumberFeederIds();
 
@@ -3915,6 +4371,13 @@ function runFeederCalc0() {
         if (up) F1kA = pn.Cmax * pn.Un / (sqrt3 * Math.hypot(up.R, up.X) * 0.001) / 1000;
         const base = up || {R: pn.pR20, X: pn.pX20};
         if (name.trim()) ZBUS[name.trim()] = {R: base.R + zcR * L, X: base.X + zcX * L};   // 이 간선 말단(TO) 모선의 누적 임피던스[mΩ]
+        if (name.trim()) {   // 분기(일반) 연동: 최소 단락 = Cmin · 250℃ 환산 저항 (케이블 R × db/da — 가정)
+          const da_ = (COM && COM.da) || pn.da || 1, db_ = (COM && COM.db) || pn.db || da_;
+          const up250 = (fT && ZBUS250[fT]) ? ZBUS250[fT] : null, b250 = up250 || {R: (pn.pR250 != null ? pn.pR250 : pn.pR20 * db_ / da_), X: pn.pX20};
+          const z = ZBUS[name.trim()], z250 = ZBUS250[name.trim()] = {R: b250.R + zcR * L * db_ / da_, X: b250.X + zcX * L};
+          const Cmin_ = pn.Cmin || (COM && COM.Cmin) || 0.95;
+          window.FEEDER_BUS[name.trim()] = {max: pn.Cmax * pn.Un / (sqrt3 * Math.hypot(z.R, z.X) * 0.001) / 1000, min: Cmin_ * pn.Un / (sqrt3 * Math.hypot(z250.R, z250.X) * 0.001) / 1000, from: String(from).trim(), L};
+        }
       }
     }
     const icuF  = (F1kA > 0 && IN <= 630) ? selIcu(IN, volt, F1kA * 1.25, DESIGN_SET.fMinAF) : null;
@@ -4353,6 +4816,7 @@ function collectProjectData() {
   const g = id => document.getElementById(id)?.value || '';
   const data = {
     version: '1.2',
+    general: (window.G0 ? G0.exportState() : undefined),   // 분기(일반) 일반부하 분전반 계산서
     designSet: JSON.parse(JSON.stringify(DESIGN_SET)),
     saved: new Date().toISOString(),
     project: { name: g('proj-name'), date: g('proj-date') },
@@ -4523,6 +4987,7 @@ function applyProjectData(data) {
     fillRefTables();
     clearDPFilter();
     autoSortDP();
+    if (window.G0 && data.general) { try { G0.importState(data.general); } catch (e) { console.warn('G0 import', e); } }   // 분기(일반)
     TREE_DEF_OPEN = false; TREE_EXC.clear(); TREE_LAST_DP = null;   // 불러오면 트리 모두 접기(TR·저압반만)
     renderTree();
 
@@ -4541,6 +5006,8 @@ function loadProject() {
     if (!data.version) { alert('KEC 계산서 형식이 아닙니다.'); return; }
 
     applyProjectData(data);
+    if (window.G0 && !data.general) { try { G0.importState(null); } catch (e) {} }   // 분기(일반) 없는 이전 파일 → 빈 계산서
+    try { runFeederCalc(); } catch (e) {}
 
     const st = document.getElementById('save-status');
     if (st) { st.textContent = `✓ "${file.name}" 로드 완료`; setTimeout(() => st.textContent='', 4000); }
@@ -4569,7 +5036,9 @@ function getCurrentTabNo() {
 
 /** 탭-bar-actions 인쇄 버튼 — 현재 활성 탭을 인쇄 */
 function printCurrentTab() {
-  printTab(getCurrentTabNo());
+  const n = getCurrentTabNo();
+  if (n === 7) { if (window.G0) G0.printWindow(false); return; }   // 분기(일반): A3 가로 별도 창
+  printTab(n);
 }
 
 /**
@@ -5043,10 +5512,13 @@ function sortByDP(opt) {
   fRows.forEach(fr => {
     const n = (fr.querySelector('.f-name')?.value || '').trim(); if (!n) return;
     const a = agg[n];
-    if (a && a.n) {
+    const g = (window.G0 && G0.feederLoad) ? G0.feederLoad(n) : null;   // 분기(일반) 분전반 부하 합산
+    if ((a && a.n) || g) {
       const setV = (cls, v) => { const el = fr.querySelector('.' + cls); if (el && String(el.value) !== String(v)) { el.value = v; return true; } return false; };
-      const wPF = a.sumKva > 0 ? a.sumWPF / a.sumKva : 0.85, demPct = a.sumKva > 0 ? a.sumDKva / a.sumKva * 100 : 100;
-      const c1 = setV('f-kva', +a.sumKva.toFixed(2)), c2 = setV('f-demand', +demPct.toFixed(1)), c3 = setV('f-pf', +wPF.toFixed(3));
+      const aK = (a && a.n) ? a.sumKva : 0, aD = (a && a.n) ? a.sumDKva : 0, aW = (a && a.n) ? a.sumWPF : 0;
+      const sK = aK + (g ? g.kva : 0), sD = aD + (g ? g.dkva : 0), sW = aW + (g ? g.wpf : 0);
+      const wPF = sK > 0 ? sW / sK : (g ? g.pf : 0.85), demPct = sK > 0 ? sD / sK * 100 : 100;
+      const c1 = setV('f-kva', +sK.toFixed(2)), c2 = setV('f-demand', +demPct.toFixed(1)), c3 = setV('f-pf', +wPF.toFixed(3));
       if (c1 || c2 || c3) changed.push(n);
     }
     const m = deep(n, 0);
@@ -5054,6 +5526,7 @@ function sortByDP(opt) {
     if ((fr.dataset.mot || '') !== js) { fr.dataset.mot = js; if (m) motSet.push(n); }
     renderFeederMotCell(fr);
   });
+  window.DP_AGG = agg;   // 분기(일반) 연동: 분전반별 분기(동력) 합계
   if (typeof scheduleFeederGroups === 'function') scheduleFeederGroups();
   if (typeof updateActiveLVDropdown === 'function') updateActiveLVDropdown();
   if (typeof renderTree === 'function') renderTree();
@@ -5865,6 +6338,7 @@ function switchTab(n,btn) {
   const p=document.getElementById('tab'+n); if(p) p.classList.add('active');
   if(btn) btn.classList.add('active');
   if (n==5) { try { renderDesignSummary(); } catch(e) {} }
+  if (n==7) { try { G0.show(); } catch(e) { console.warn('G0.show', e); } }
 }
 
 // ═══════════════════════════════════════════════════════════════════
@@ -6118,9 +6592,11 @@ function renderTree() {
           <span class="tn-icon"></span><span class="tn-label">${esc(dp)}</span>
           <span class="tn-meta">${loads.length ? '부하 ' + loads.length : ''}</span>
         </div>`;
+      try { if (window.G0) html += G0.treeNode(dp); } catch (e) {}
       html += `</div>`;
     });
 
+    try { if (window.G0) html += G0.treeOrphans(lvName, dpNames); } catch (e) {}   // 간선 없는 분기(일반) 분전반
     // 분전반(피더) 없는 상태에서 lvId에 바로 붙은(무소속) 회로도 노출
     const orphanLoads = [...document.querySelectorAll(`#input-body tr.circuit-row[data-lv="${lvId}"]`)]
       .filter(r => !dpNames.includes(r.querySelector('.i-dp')?.value||''));
@@ -6433,6 +6909,772 @@ function fillRefTables() {
   }
 }
 </script>
+
+<script>
+/* ═══ 분기(일반) G0 — KEC-FCC 결합 (2026-11-26) · 전역 이름 충돌 방지를 위해 즉시실행 함수로 감쌈 ═══ */
+(function(){
+
+'use strict';
+/* ════════ 기준 DATA (엑셀 SAMPLE: CB / AC / IMP 시트) ════════ */
+const SIZES=[1.5,2.5,4,6,10,16,25,35,50,70,95,120,150,185,240,300];
+// HFIX 허용전류 [A] (보정 전, 기준 30℃) — AC!B125:F140
+const IZ_BASE={
+  '2A1':[19,26,35,45,61,81,106,131,158,200,241,278,318,362,424,486],
+  '2B1':[23,31,42,54,75,100,133,164,198,253,306,354,393,449,528,603],
+  '3A1':[17,23,31,40,54,73,95,117,141,179,216,249,285,324,380,435],
+  '3B1':[20,28,37,48,66,88,117,144,175,222,269,312,342,384,450,514]};
+// HFIX 임피던스 [Ω/km] 단상 R,X / 3상 R,X — IMP!B89:F104
+const IMP=[[15.4287,0.1284,15.4287,0.1458],[9.4485,0.1249,9.4485,0.1423],[5.8783,0.1172,5.8782,0.1346],[3.9274,0.1125,3.9274,0.1299],
+  [2.3336,0.1124,2.3335,0.1298],[1.4666,0.1112,1.4665,0.1286],[0.9274,0.1116,0.9273,0.1291],[0.6687,0.1083,0.6686,0.1257],
+  [0.4942,0.1079,0.494,0.1254],[0.3429,0.1037,0.3426,0.1211],[0.2477,0.1039,0.2473,0.1213],[0.1972,0.1019,0.1966,0.1193],
+  [0.1607,0.1017,0.16,0.1191],[0.1295,0.1025,0.1287,0.1199],[0.1003,0.1018,0.0992,0.1192],[0.0819,0.1013,0.0804,0.1187]];
+// 차단기 [AT, AF, kA] — CB 시트
+// 국내 정격(LS Metasol 기종일람표 기준, 괄호 정격 16·25·32·63·80 제외) — 업체 실사용 계열: 15·20·30·40·50·60·75·100 …
+//   AF 프레임: 30AF(15~30) · 50AF(40·50) · 100AF(60·75·100) · 250AF(125~250) · 400AF(300~400) · 630AF(500·630)
+//   kA(가정): 엑셀 표의 같은 프레임 값 사용 — MCCB 30AF 5 · 50AF 10 · 100AF 25 · 250AF 25 · 400·630AF 35 / CBR 30AF 2.5 · 50AF 5 · 100AF↑ MCCB와 동일
+const DOM_AT=[15,20,30,40,50,60,75,100,125,150,175,200,225,250,300,350,400,500,630];
+const DOM_AF=a=>a<=30?30:a<=50?50:a<=100?100:a<=250?250:a<=400?400:630;
+const KA_MCCB={30:5,50:10,100:25,250:25,400:35,630:35}, KA_CBR={30:2.5,50:5,100:25,250:25,400:35,630:35};
+const domTbl=(ka,max)=>DOM_AT.filter(a=>a<=max).map(a=>{const af=DOM_AF(a);return [a,af,ka[af]];});
+const CBT={
+  MCB:[[32,32,5],[40,50,5]],                         // 주택용 (엑셀 CB 시트 그대로)
+  RCBO:[[16,32,2.5],[20,32,2.5],[32,32,2.5]],         // 주택용 (엑셀 CB 시트 그대로)
+  CBR:domTbl(KA_CBR,630),
+  MCCB2:domTbl(KA_MCCB,630),
+  MCCB3:domTbl(KA_MCCB,630)};
+// XLPE 주위온도 보정계수 — kec_data.js AMBIENT_TEMP.XLPE (KEC-FCC와 동일)
+const AMB_XLPE={10:1.15,15:1.12,20:1.08,25:1.04,30:1.00,35:0.96,40:0.91,45:0.87,50:0.82};
+// KEC-FCC 공통조건 기본값 (KEC-FCC.html DESIGN_SET_DEFAULT · 공통조건 화면 기본값)
+const COMMON_DEFAULT={proj:'',date:'',ta:'40',cbm:'step',minAF:50,minCB:20,minSz:2.5,minSzL:2.5,minSzR:4,dm:null};
+// 부하종류 기본값 — 03_참고자료\일반부하종류.xlsx '부하종류' 시트 (NO, 구분, 장소, 사양×수량 최대 3쌍, 기타, 비고)
+//   부하명 = 구분(장소), 접속부하 = 사양×수량, …  (엑셀 OUTPUT 규칙)
+const LIB_DEFAULT=[{"no": 1, "cat": "조명", "loc": "", "slots": [["LED 40W", 1], ["LED 20W", 2], ["LED 10W", 2]], "etc": "LED 70W×1", "note": ""}, {"no": 2, "cat": "전열", "loc": "", "slots": [["150VA", 1]], "etc": null, "note": "1회로 10개 이하"}, {"no": 3, "cat": "SPARE", "loc": "", "slots": [], "etc": null, "note": ""}, {"no": 4, "cat": "음성유도기", "loc": "대합실", "slots": [["30VA", 1]], "etc": null, "note": "개소당"}, {"no": 5, "cat": "안내사인", "loc": "", "slots": [["400W", 1], ["100W", 2], ["100W", 2]], "etc": null, "note": ""}, {"no": 6, "cat": "방범 및 방화 셔터", "loc": "", "slots": [["1500VA", 1]], "etc": null, "note": "대형 : 1500, 중형 1000"}, {"no": 7, "cat": "통신단자함", "loc": "", "slots": [["500VA", 1]], "etc": null, "note": "광 500, 일반 300, 말단 150"}, {"no": 8, "cat": "조명제어반(MAIN)", "loc": "", "slots": [["300W", 1]], "etc": null, "note": ""}, {"no": 9, "cat": "조명제어반(LOCAL)", "loc": "", "slots": [["30W", 1]], "etc": null, "note": ""}, {"no": 10, "cat": "화재수신반(R형)", "loc": "", "slots": [["1000W", 1]], "etc": null, "note": ""}, {"no": 11, "cat": "유도등", "loc": "", "slots": [["8.0W", 1], ["6W", 1], ["4W", 0]], "etc": null, "note": "대형 8, 중형 6, 소형 4"}, {"no": 12, "cat": "전원함(시각경보기)", "loc": "", "slots": [["1000W", 1]], "etc": null, "note": ""}, {"no": 13, "cat": "전원함(소방용)", "loc": "", "slots": [["1000W", 1]], "etc": null, "note": ""}, {"no": 14, "cat": "화장실 배기휀", "loc": "", "slots": [["100VA", 1]], "etc": null, "note": "FAN(1/25HP) : 100VA"}, {"no": 15, "cat": "소변기 전원", "loc": "", "slots": [["50VA", 1]], "etc": null, "note": "개소당 20~50VA"}, {"no": 16, "cat": "비데", "loc": "", "slots": [["1500VA", 1]], "etc": null, "note": "ELB 1개당 2대 연결"}, {"no": 17, "cat": "에어타올", "loc": "", "slots": [["1500VA", 1]], "etc": null, "note": "핸드드라이"}, {"no": 18, "cat": "전기온수기", "loc": "", "slots": [["3000VA", 1]], "etc": null, "note": "대형 3000, 중형 1000"}, {"no": 19, "cat": "자동문", "loc": "", "slots": [["100W", 1]], "etc": null, "note": "개소당 (DC 24V)"}, {"no": 20, "cat": "냉방기(실내)", "loc": "", "slots": [["150W", 1]], "etc": null, "note": ""}, {"no": 21, "cat": "PAC 에어컨", "loc": "", "slots": [["1000W", 1]], "etc": null, "note": "가정용"}, {"no": 22, "cat": "전열교환기", "loc": "", "slots": [["350W", 1]], "etc": null, "note": ""}, {"no": 23, "cat": "천장복사패널(600×600)", "loc": "", "slots": [["300VA", 1]], "etc": null, "note": "810[VA/㎡]"}, {"no": 24, "cat": "바닥난방", "loc": "", "slots": [["180W", 1]], "etc": null, "note": "180[VA/㎡]"}, {"no": 25, "cat": "에어커튼", "loc": "", "slots": [["800W", 1]], "etc": null, "note": "대형 1500mm, 중형 1200mm"}, {"no": 26, "cat": "동파방지발열선(10m)", "loc": "", "slots": [["200W", 1]], "etc": 150, "note": "1M당 약15~20W, 10m"}, {"no": 27, "cat": "근린생활시설", "loc": "편의점", "slots": [["180VA/㎡", 46.8]], "etc": null, "note": "180[VA/㎡] (슈퍼마켓, 편의점)"}, {"no": 28, "cat": "근린생활시설", "loc": "일반", "slots": [["150VA/㎡", 1]], "etc": null, "note": "150[VA/㎡] (일반)"}];
+// 사양 문자열에서 용량 숫자 추출: 'LED 40W'→40, '8.0W'→8, '180VA/㎡'→180, '38.7kW'→38700
+function parseVA(spec){ const m=String(spec||'').match(/(\d+(?:\.\d+)?)\s*(k?)(VA|W)/i); if(m) return +m[1]*(m[2]?1000:1); const n=String(spec||'').match(/\d+(?:\.\d+)?/); return n?+n[0]:''; }
+// 수용률 표 — KEC-FCC 설계기준 DESIGN_SET.dmTable 기본값 (공통조건으로 공유)
+const DM_DEFAULT=[{"name": "조명(일반)", "dm": "90", "note": ""}, {"name": "조명(터널)", "dm": "100", "note": ""}, {"name": "조명(비상)", "dm": "100", "note": ""}, {"name": "전열(일반)", "dm": "25", "note": "콘센트 1개당 설비용량 150VA로 한다."}, {"name": "전열(터널)", "dm": "0", "note": "최대 4500VA (단상 1500VA×3)"}, {"name": "냉동기", "dm": "80", "note": "하절기 부하"}, {"name": "보일러", "dm": "80", "note": "동절기 부하"}, {"name": "공조(환기)", "dm": "78", "note": ""}, {"name": "공조(급기)", "dm": "78", "note": ""}, {"name": "펌프(오수)", "dm": "60", "note": ""}, {"name": "펌프(배수)", "dm": "60", "note": ""}, {"name": "펌프(급수)", "dm": "60", "note": ""}, {"name": "펌프(예비)", "dm": "0", "note": "예비 부하 제외"}, {"name": "소방", "dm": "0", "note": "소방용 펌프 및 소방용 제연팬"}, {"name": "편의(ES)", "dm": "78", "note": "에스컬레이터"}, {"name": "편의(EV)", "dm": "20", "note": "엘리베이터 기본 20%, 고속 4대 80%, 6대 72%"}, {"name": "편의(WL)", "dm": "20", "note": "휠체어리프트"}, {"name": "전동셔터", "dm": "0", "note": "방범, 소방"}, {"name": "충전기", "dm": "75", "note": ""}, {"name": "UPS", "dm": "75", "note": ""}, {"name": "청소기", "dm": "0", "note": "사용빈도가 적음"}, {"name": "통신", "dm": "100", "note": "통신 및 AFC 부하"}, {"name": "온수기", "dm": "80", "note": "동절기 부하"}, {"name": "이동통신", "dm": "100", "note": "터널용 50%"}, {"name": "PSD", "dm": "100", "note": ""}, {"name": "PSD(예비)", "dm": "0", "note": ""}, {"name": "검수설비", "dm": "60", "note": ""}, {"name": "관제설비", "dm": "100", "note": ""}, {"name": "SPARE", "dm": "0", "note": ""}, {"name": "기타", "dm": "0", "note": ""}];
+// 부하종류(구분) → 수용률 구분 자동 제안
+const LIB2DM={'조명':'조명(일반)','전열':'전열(일반)','통신단자함':'통신','방범 및 방화 셔터':'전동셔터','전기온수기':'온수기','냉방기(실내)':'냉동기','PAC 에어컨':'냉동기','전열교환기':'공조(환기)','유도등':'조명(비상)','SPARE':'SPARE'};
+// 일반부하 설계기준 기본값 (엑셀 '설계조건' 시트)
+const STD_DEFAULT={pf:0.8,tn:0.03,kMargin:1.25,lightEx:'1',boxExtraH:300,boxFloor:300,boxFloorMin:200,boxTopMax:1800};   // 분전반 상단 1,800mm 기준 (사용자 기준)
+const ISC_RATIO=0.5;
+// 전원방식: 3P4W 3상 4선 380/220V · 3P3W 3상 3선 380V · 1P2W 1상 2선 220V
+//   단상(2P) 회로 전압 V1 = 220V(3P4W·1P2W) / 380V(3P3W 선간), 주차단기 극수 4P/3P/2P
+const SYS={ '3P4W':{label:'3상 4선 380/220V',V1:220,mainP:4,phases:[['L1','L1'],['L2','L2'],['L3','L3']],poles:[2,3,4]},
+            '3P3W':{label:'3상 3선 380V',V1:380,mainP:3,phases:[['L1','L1'],['L2','L2'],['L3','L3']],poles:[3]},   // 3상 3선 = 3상 부하만
+            '1P2W':{label:'1상 2선 220V',V1:220,mainP:2,phases:[['L1','L1']],poles:[2]} };
+const sysOf=P=>SYS[P.sys]||SYS['3P4W'];
+// 표 범위를 넘는 경우 확장 정격 — kec_data.js PROTECTION['MCCB-KR'].In (KEC-FCC와 동일)
+const KR_IN=[15,16,20,25,30,32,40,50,60,63,75,80,100,125,150,160,175,200,225,250,300,350,400,500,630];
+// 확장 시 AF·kA (가정): AF = 50/100/225/400/630 프레임, kA = 엑셀 MCCB 3P 표의 같은 프레임 값(630AF는 400AF 값)
+const EXT_AF=a=>a<=50?50:a<=100?100:a<=225?225:a<=400?400:630;
+const EXT_KA={50:10,100:25,225:25,400:35,630:35};
+function extTable(tbl){ const mx=tbl[tbl.length-1][0]; return tbl.concat(KR_IN.filter(a=>a>mx).map(a=>{const af=EXT_AF(a);return [a,af,EXT_KA[af],1];})); }     // 설계조건 H77 (예상단락전류 = 정격의 50%)
+const K_CU=143;          // XLPE 상수
+const SQ3=Math.sqrt(3);
+
+/* ════════ 샘플 (엑셀 L-KI, FROM = LV-L1) ════════ */
+let _uid=1; const uid=p=>p+(Date.now().toString(36))+(_uid++);
+// 회로 = 1행. title=부하명, loads=[{name 품명, spec 사양, va 용량[VA], qty 수량}] → 접속부하 문자열
+function mkCircuit(no,title,loads,o){ return Object.assign({no,title,loads:loads.map(([name,spec,va,qty])=>({name,spec,va,qty})),phase:'L1',type:'CBR',trip:'10',poles:2,wire:'HFIX',method:'A1',dist:'',sq:'',at:'',df:100,dmCat:'',ctrl:false,meter:false,note:'',loadOnly:false},o||{}); }
+function mkPanel(o){ return Object.assign({id:uid('dp'),name:'',loc:'',mount:'매입형',from:'',kind:'일반',sys:'3P4W',len:'',boxExtra:'',far:35,near:10,vdLim:3,iscMax:'',iscMin:'',df:100,circuits:[mkCircuit('','',[])]},o||{}); }
+// 샘플 기본값 = 사용자 제공 '기존계산서SAMPLE (3).json' (LB1-1A, FROM LV-L1) — 2026-11-23
+const SAMPLE_JSON={"ver": 3, "common": {"proj": "기존계산서SAMPLE", "date": "", "ta": "40", "cbm": "none", "minAF": 50, "minCB": 20, "minSz": 2.5, "minSzL": 2.5, "minSzR": 4, "dm": [{"name": "조명(일반)", "dm": "90", "note": ""}, {"name": "조명(터널)", "dm": "100", "note": ""}, {"name": "조명(비상)", "dm": "100", "note": ""}, {"name": "전열(일반)", "dm": "25", "note": "콘센트 1개당 설비용량 150VA로 한다."}, {"name": "전열(터널)", "dm": "0", "note": "최대 4500VA (단상 1500VA×3)"}, {"name": "냉동기", "dm": "80", "note": "하절기 부하"}, {"name": "보일러", "dm": "80", "note": "동절기 부하"}, {"name": "공조(환기)", "dm": "78", "note": ""}, {"name": "공조(급기)", "dm": "78", "note": ""}, {"name": "펌프(오수)", "dm": "60", "note": ""}, {"name": "펌프(배수)", "dm": "60", "note": ""}, {"name": "펌프(급수)", "dm": "60", "note": ""}, {"name": "펌프(예비)", "dm": "0", "note": "예비 부하 제외"}, {"name": "소방", "dm": "0", "note": "소방용 펌프 및 소방용 제연팬"}, {"name": "편의(ES)", "dm": "78", "note": "에스컬레이터"}, {"name": "편의(EV)", "dm": "20", "note": "엘리베이터 기본 20%, 고속 엘리베이터 4대 80%, 6대 72%"}, {"name": "편의(WL)", "dm": "20", "note": "휠체어리프트"}, {"name": "전동셔터", "dm": "0", "note": "방범, 소방"}, {"name": "충전기", "dm": "75", "note": ""}, {"name": "UPS", "dm": "75", "note": ""}, {"name": "청소기", "dm": "0", "note": "사용빈도가 적음"}, {"name": "통신", "dm": "100", "note": "통신 및 AFC"}, {"name": "전기 온수기", "dm": "80", "note": "동절기 부하"}, {"name": "이동통신", "dm": "100", "note": "터널용 50%"}, {"name": "PSD", "dm": "100", "note": ""}, {"name": "PSD(예비)", "dm": "0", "note": ""}, {"name": "검수설비", "dm": "60", "note": ""}, {"name": "관제설비", "dm": "100", "note": "신호 부하 포함"}, {"name": "SPARE", "dm": "0", "note": ""}, {"name": "기타", "dm": "0", "note": ""}], "src": "샘플 기본값"}, "std": {"pf": 0.8, "tn": 0.03, "kMargin": 1.25, "lightEx": "1"}, "trs": [{"id": "tr1", "name": "TR-L1", "kva": 500}], "lvs": [{"id": "lv1", "name": "LV-L1", "tr": "tr1"}], "panels": [{"id": "dpmwsqgde01", "name": "LB1-1A", "loc": "지하1층", "mount": "매입형", "from": "LV-L1", "kind": "일반", "far": 35, "near": 10, "vdLim": 3, "iscMax": 4.21, "iscMin": 2.1, "circuits": [{"no": "OC1", "loads": [{"spec": "실외기 38700VA", "va": 38700, "qty": 1}], "phase": "3Ø", "type": "MCCB", "trip": "10", "poles": 4, "wire": "HFIX", "method": "B1", "dist": "", "sq": "", "note": "", "loadOnly": false, "title": "실외기", "at": "", "df": 80, "dmCat": "냉동기", "meter": true}, {"no": "EX1", "loads": [{"spec": "유도등 500VA", "va": 500, "qty": 1}], "phase": "L1", "type": "MCCB", "trip": "10", "poles": 2, "wire": "HFIX", "method": "B1", "dist": "", "sq": "", "note": "", "loadOnly": false, "title": "유도등", "at": "", "df": 100, "dmCat": "조명(비상)"}, {"no": "EX2", "loads": [{"spec": "비상전원반 1000VA", "va": 1000, "qty": 1}], "phase": "L1", "type": "MCCB", "trip": "10", "poles": 2, "wire": "HFIX", "method": "B1", "dist": "", "sq": "", "note": "", "loadOnly": false, "title": "비상전원반", "at": "", "df": 100, "dmCat": ""}, {"no": "EX3", "loads": [{"spec": "시각경보기전원반 1000VA", "va": 1000, "qty": 1}], "phase": "L2", "type": "MCCB", "trip": "10", "poles": 2, "wire": "HFIX", "method": "B1", "dist": "", "sq": "", "note": "", "loadOnly": false, "title": "시각경보기전원반", "at": "", "df": 100, "dmCat": ""}, {"no": "EX4", "title": "SPARE", "loads": [{"spec": " ", "va": "", "qty": "0"}], "phase": "L2", "type": "MCCB", "trip": "10", "poles": 2, "wire": "HFIX", "method": "A1", "dist": "", "sq": "", "at": "", "df": "0", "dmCat": "SPARE", "note": "", "loadOnly": false}, {"no": "L1", "loads": [{"spec": "LED 40W", "va": 40, "qty": "24"}, {"spec": "LED 20W", "va": 20, "qty": 2}, {"spec": "LED 20W(D)", "va": 20, "qty": 2}, {"spec": "소변기/양변기 100VA", "va": 100, "qty": 3}, {"spec": "급배기휀(1/25HP) 100VA", "va": 100, "qty": 2}], "phase": "L3", "type": "CBR", "trip": "10", "poles": 2, "wire": "HFIX", "method": "B1", "dist": 28, "sq": "", "note": "", "loadOnly": false, "title": "조명", "at": "", "df": "90", "dmCat": "조명(일반)", "ctrl": true}, {"no": "L2", "loads": [{"spec": "LED 40W", "va": 40, "qty": 20}, {"spec": "LED 10W", "va": 10, "qty": 25}, {"spec": "LED 10W(D)", "va": 10, "qty": 2}, {"spec": "소변기/양변기", "va": 100, "qty": 8}, {"spec": "급배기휀(1/25HP)", "va": "100", "qty": 6}], "phase": "L3", "type": "CBR", "trip": "10", "poles": 2, "wire": "HFIX", "method": "B1", "dist": 25, "sq": "", "note": "", "loadOnly": false, "title": "조명", "at": "", "df": "90", "dmCat": "조명(일반)", "ctrl": true}, {"no": "P1", "loads": [{"spec": "중앙집진식 청소기장비 1300VA", "va": 1300, "qty": 1}], "phase": "L1", "type": "CBR", "trip": "10", "poles": 2, "wire": "HFIX", "method": "B1", "dist": "", "sq": "", "note": "", "loadOnly": false, "title": "중앙집진식 청소기장비", "at": "", "df": 0, "dmCat": "청소기"}, {"no": "P2", "loads": [{"spec": "현관에어브러시 450VA", "va": 450, "qty": 1}, {"spec": "현관에어샤워청정기 80VA", "va": 80, "qty": 1}], "phase": "L1", "type": "CBR", "trip": "10", "poles": 2, "wire": "HFIX", "method": "B1", "dist": "", "sq": "", "note": "", "loadOnly": false, "title": "현관에어브러시 외", "at": "", "df": 100, "dmCat": ""}, {"no": "EH1", "loads": [{"spec": "발열선 500VA", "va": 500, "qty": 2}], "phase": "L2", "type": "CBR", "trip": "10", "poles": 2, "wire": "HFIX", "method": "B1", "dist": "", "sq": "", "note": "", "loadOnly": false, "title": "발열선", "at": "", "df": 100, "dmCat": ""}, {"no": "EH2", "loads": [{"spec": "발열선 500VA", "va": 500, "qty": 2}], "phase": "L2", "type": "CBR", "trip": "10", "poles": 2, "wire": "HFIX", "method": "B1", "dist": 30, "sq": "", "note": "", "loadOnly": false, "title": "발열선", "at": "", "df": 100, "dmCat": ""}, {"no": "HE1", "loads": [{"spec": "전열교환기 330VA", "va": 330, "qty": 1}], "phase": "L3", "type": "CBR", "trip": "10", "poles": 2, "wire": "HFIX", "method": "B1", "dist": "", "sq": "", "note": "", "loadOnly": false, "title": "전열교환기", "at": "", "df": 78, "dmCat": "공조(환기)"}, {"no": "HE2", "loads": [{"spec": "전열교환기 330VA", "va": 330, "qty": 1}], "phase": "L3", "type": "CBR", "trip": "10", "poles": 2, "wire": "HFIX", "method": "B1", "dist": "", "sq": "", "note": "", "loadOnly": false, "title": "전열교환기", "at": "", "df": 78, "dmCat": "공조(환기)"}, {"no": "HE3", "loads": [{"spec": "전열교환기 330VA", "va": 330, "qty": 1}], "phase": "L1", "type": "CBR", "trip": "10", "poles": 2, "wire": "HFIX", "method": "B1", "dist": "", "sq": "", "note": "", "loadOnly": false, "title": "전열교환기", "at": "", "df": 78, "dmCat": "공조(환기)"}, {"no": "IC1", "loads": [{"spec": "실내기 527VA (26×2+37×5+59+77×3)", "va": 527, "qty": 1}], "phase": "L1", "type": "CBR", "trip": "10", "poles": 2, "wire": "HFIX", "method": "B1", "dist": "", "sq": "", "note": "", "loadOnly": false, "title": "실내기", "at": "", "df": 80, "dmCat": "냉동기"}, {"no": "R1", "loads": [{"spec": "전열 150VA", "va": 150, "qty": 6}], "phase": "L2", "type": "CBR", "trip": "10", "poles": 2, "wire": "HFIX", "method": "A1", "dist": "", "sq": "", "note": "", "loadOnly": false, "title": "전열", "at": "", "df": 25, "dmCat": "전열(일반)"}, {"no": "R2", "loads": [{"spec": "전열 150VA", "va": 150, "qty": 6}], "phase": "L2", "type": "CBR", "trip": "10", "poles": 2, "wire": "HFIX", "method": "A1", "dist": "", "sq": "", "note": "", "loadOnly": false, "title": "전열", "at": "", "df": 25, "dmCat": "전열(일반)"}, {"no": "R3", "loads": [{"spec": "전열 150VA", "va": 150, "qty": 6}], "phase": "L3", "type": "CBR", "trip": "10", "poles": 2, "wire": "HFIX", "method": "A1", "dist": "", "sq": "", "note": "", "loadOnly": false, "title": "전열", "at": "", "df": 25, "dmCat": "전열(일반)"}, {"no": "R4", "loads": [{"spec": "전열 150VA", "va": 150, "qty": 6}], "phase": "L3", "type": "CBR", "trip": "10", "poles": 2, "wire": "HFIX", "method": "A1", "dist": "", "sq": "", "note": "", "loadOnly": false, "title": "전열", "at": "", "df": 25, "dmCat": "전열(일반)"}, {"no": "R5", "loads": [{"spec": "전열 150VA", "va": 150, "qty": 7}], "phase": "L1", "type": "CBR", "trip": "10", "poles": 2, "wire": "HFIX", "method": "A1", "dist": "", "sq": "", "note": "", "loadOnly": false, "title": "전열", "at": "", "df": 25, "dmCat": "전열(일반)"}, {"no": "R6", "loads": [{"spec": "전열 150VA", "va": 150, "qty": 6}], "phase": "L1", "type": "CBR", "trip": "10", "poles": 2, "wire": "HFIX", "method": "A1", "dist": "", "sq": "", "note": "", "loadOnly": false, "title": "전열", "at": "", "df": 25, "dmCat": "전열(일반)"}, {"no": "R7", "loads": [{"spec": "전열 150VA", "va": 150, "qty": 3}], "phase": "L2", "type": "CBR", "trip": "10", "poles": 2, "wire": "HFIX", "method": "A1", "dist": "", "sq": "", "note": "", "loadOnly": false, "title": "전열", "at": "", "df": 25, "dmCat": "전열(일반)"}, {"no": "R8", "loads": [{"spec": "단자함 150VA", "va": 150, "qty": 1}], "phase": "L2", "type": "CBR", "trip": "10", "poles": 2, "wire": "HFIX", "method": "A1", "dist": "", "sq": "", "note": "", "loadOnly": false, "title": "단자함", "at": "", "df": 100, "dmCat": "통신"}, {"no": "R9", "title": "SPARE", "loads": [], "phase": "L3", "type": "CBR", "trip": "10", "poles": 2, "wire": "HFIX", "method": "A1", "dist": "", "sq": "", "at": "", "df": "0", "dmCat": "SPARE", "note": "", "loadOnly": false}], "len": "50", "sys": "3P4W"}], "sel": "dpmwsqgde01"};
+function sampleData(){
+  const s=JSON.parse(JSON.stringify(SAMPLE_JSON));
+  s.common=Object.assign({},COMMON_DEFAULT,s.common); s.std=Object.assign({},STD_DEFAULT,s.std);
+  s.lib=JSON.parse(JSON.stringify(LIB_DEFAULT));
+  return s;
+}
+
+/* ════════ 계산 엔진 ════════ */
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0;};
+function cbTable(type,poles){ if(type==='MCCB') return poles==2?CBT.MCCB2:CBT.MCCB3; return CBT[type]||null; }
+function pickByI(tbl,I){ for(const r of tbl){ if(I<=r[0]) return {r,over:false}; } return {r:tbl[tbl.length-1],over:true}; }
+function sizeByI(key,I,tdf){ const t=IZ_BASE[key]; for(let i=0;i<t.length;i++){ if(I<=t[i]*tdf) return {sq:SIZES[i],over:false}; } return {sq:300,over:true}; }
+function sizeGE(s){ for(const q of SIZES){ if(s<=q) return q; } return 300; }
+function i2Factor(type,at){ return (type==='MCB'||type==='RCBO') ? (at<=63?1.45:1.52) : (at<=63?1.30:1.37); }
+
+function cbMargin(C,I){ return C.cbm==='none'?1:(I<=50?1.25:1.10); }
+function calcCircuit(c,P,C){
+  const r={va:0,L1:0,L2:0,L3:0,warn:[]};
+  for(const l of c.loads) r.va+=num(l.va)*num(l.qty);
+  const sy=sysOf(P); let poles=+c.poles||2;
+  if(P.sys==='1P2W' && poles>=3){ poles=2; r.warn.push('1상 2선 분전반에 3상 회로 → 2P로 계산'); }
+  if(P.sys==='3P3W' && poles!==3){ if(poles===2) r.warn.push('3상 3선 분전반 = 3상 부하만 → 3P로 계산'); poles=3; }
+  r.poles=poles; const V1=sy.V1;
+  if(poles>=3){ r.L1=r.L2=r.L3=r.va/3; } else { r[(P.sys==='1P2W')?'L1':(c.phase in r ? c.phase : 'L1')]=r.va; }
+  r.df=(c.df===''||c.df==null)?100:num(c.df); r.dem=r.va*r.df/100;   // 회로별 수용률·수용부하
+  r.ib = poles==2 ? r.va/V1 : r.va/(380*SQ3);
+  if(c.loadOnly) return r;
+  const tbl=cbTable(c.type,poles);
+  if(!tbl){ r.warn.push('차단기 TYPE 없음'); return r; }
+  r.mg=cbMargin(C,r.ib); r.id=r.ib*r.mg;              // 차단기 선정전류 = IB × 여유율(공통조건)
+  const tx=extTable(tbl); r.atList=tx.map(x=>x[0]);
+  const b=pickByI(tx,r.id);
+  r.atb=b.r[0]; r.atbOver=b.over; r.atbExt=!!b.r[3];
+  if(b.over) r.warn.push('선정전류 '+r.id.toFixed(1)+'A가 최대 정격('+b.r[0]+'A) 초과');
+  r.isLight=/^L/i.test((c.no||'').trim());
+  const minCB=num(C.minCB);
+  r.at=r.atb;
+  if(minCB>0 && r.atb<minCB && !(r.isLight && String(P.lightEx)!=='0')) r.at=pickByI(tx,minCB).r[0];
+  r.atAuto=r.at;
+  if(c.at){ r.at=+c.at; r.atManual=true; if(r.at<r.id) r.warn.push('수동 AT '+r.at+'A < 선정전류 '+r.id.toFixed(1)+'A'); }
+  const row=pickByI(tx,r.at).r; r.af=row[1]; r.ka=row[2]; r.atExt=!!row[3];
+  if(r.atExt) r.info=(c.type+' 표('+tbl[tbl.length-1][0]+'A까지) 범위 밖 → '+r.at+'A/'+r.af+'AF (확장 정격, 가정)');
+  const minAF=num(C.minAF);
+  if(minAF>row[1]){ const fr=tx.find(x=>x[1]>=minAF); r.af=fr?fr[1]:minAF; if(fr) r.ka=fr[2]; }
+  r.isc = num(P.iscMin)>0 ? (poles==2 ? num(P.iscMin)*0.866 : num(P.iscMin)) : r.ka*ISC_RATIO;  // [kA]
+  const key=(poles==2?'2':'3')+(c.method==='B1'?'B1':'A1');
+  const tdf=AMB_XLPE[C.ta]??1;
+  const sb=sizeByI(key,r.ib,tdf), scb=sizeByI(key,r.at,tdf);
+  r.sb=sb.sq; r.scb=scb.sq;
+  r.ssMin=r.isc*1000*Math.sqrt(num(P.tn))/K_CU*(num(P.kMargin)||1);
+  r.ssc=sizeGE(r.ssMin);
+  // 회로 구분: 조명 = 회로번호 L* 또는 수용률 구분 '조명…' / 전열 = 회로번호 R* 또는 '전열…'
+  const isL=r.isLight||/^조명/.test(c.dmCat||''), isR=/^R/i.test((c.no||'').trim())||/^전열/.test(c.dmCat||'');
+  r.minSz=Math.max(num(C.minSz)||0, isL?(num(C.minSzL)||0):0, isR?(num(C.minSzR)||0):0);
+  r.sqAuto=Math.max(r.sb,r.scb,r.ssc,r.minSz>0?sizeGE(r.minSz):0);
+  if(sb.over||scb.over) r.warn.push('허용전류 표 최대 굵기 초과');
+  r.sq = c.sq ? +c.sq : r.sqAuto;
+  if(c.sq && +c.sq<r.sqAuto) r.warn.push('수동 굵기 '+c.sq+'㎟ < 계산 '+r.sqAuto+'㎟');
+  const idx=SIZES.indexOf(r.sq);
+  r.iz=IZ_BASE[key][idx]*tdf;
+  r.i2=i2Factor(c.type,r.at)*r.at; r.lim=1.45*r.iz; r.atth=r.i2<r.lim;
+  r.tz=Math.pow(r.sq*K_CU/(r.isc*1000),2); r.atsc=num(P.tn)<r.tz;
+  r.dist = c.dist!=='' && c.dist!=null ? num(c.dist) : num(P.far);
+  const im=IMP[idx], pf=num(P.pf)||0.8, sn=Math.sqrt(1-pf*pf);
+  const R=(poles==2?im[0]:im[2])/1000*r.dist, X=(poles==2?im[1]:im[3])/1000*r.dist;
+  r.e=(poles==2?2:SQ3)*r.ib*(R*pf+X*sn);
+  r.vd=r.e/(poles==2?V1:380)*100;
+  r.vdOver = num(P.vdLim)>0 && r.vd>num(P.vdLim);
+  if(!r.atth) r.warn.push('AT_TH Chk');
+  if(!r.atsc) r.warn.push('AT_SC Chk');
+  if(r.vdOver) r.warn.push('전압강하 '+r.vd.toFixed(2)+'% > '+P.vdLim+'%');
+  return r;
+}
+// 상 자동 배정: 3상을 제외한 단상 회로를 위에서부터 L1, L1, L2, L2, L3, L3 … 순서로 (수동 지정 회로는 제외하고 순번 계속)
+const PH_SEQ=['L1','L1','L2','L2','L3','L3'];
+function autoPhase(panel){
+  let k=0;
+  panel.circuits.forEach(c=>{
+    const poles=(panel.sys==='1P2W')?2:(panel.sys==='3P3W'?3:(+c.poles||2));
+    if(poles>=3){ c.phase='3Ø'; return; }
+    if(panel.sys==='1P2W'){ c.phase='L1'; return; }
+    if(c.phaseFix==='L1'||c.phaseFix==='L2'||c.phaseFix==='L3'){ c.phase=c.phaseFix; return; }   // 수동 지정 회로는 그대로
+    c.phase = PH_SEQ[k%6]; k++;
+  });
+}
+/* ── 분전반 크기 (사용자 엑셀 '분전반크기' 방식, 2016) ──
+   분기 1개 피치[mm] = 표(극수 × AF 50/100/225), 분기는 좌우 2열 → 2개씩 한 줄, 줄 높이 = 두 차단기 중 큰 피치
+   부스바 길이 = Σ(줄 피치 − 10) + 60 (주차단기 있을 때)
+   가로 = 분기 있으면 600, 주차단기만 450 / 세로 = ROUNDUP(주차단기 높이 + 부스바 + 300 + 별도장치 400, 백 단위)
+   깊이 = 주차단기 50·100AF 150, 그 외 200. AF 매핑: 30·50→50, 60~100→100, 125~250→225 (가정) */
+const BOX_PITCH={2:{50:80,100:80,225:125},3:{50:105,100:110,225:125},4:{50:130,100:140,225:160}};
+const BOX_MAINH={50:130,100:155,225:165};
+const boxAF=af=>af<=50?50:(af<=100?100:225);
+function panelBox(panel,res,t,std){
+  // 2P는 좌우 2개씩 한 줄, 3P·4P는 한 줄에 단독 배치(여유 있게)
+  const two=[], big=[];
+  panel.circuits.forEach((c,i)=>{ const r=res[i]; if(c.loadOnly||!r.af) return; const p=Math.min(4,Math.max(2,r.poles||2)); (p===2?two:big).push(BOX_PITCH[p][boxAF(r.af)]); });
+  two.sort((a,b)=>b-a);
+  // 별도장치(조명제어반 등): 자동 = 조명제어(R) 회로가 있으면 추가
+  const mode=panel.boxExtra==null||panel.boxExtra===''?'auto':panel.boxExtra;
+  const hasCtrl=panel.circuits.some(c=>c.ctrl&&!c.loadOnly);
+  const on = mode==='1' || (mode==='auto' && hasCtrl);
+  const exH = num(std&&std.boxExtraH)||300;
+  const mAF=boxAF(t.main.af), mainH=BOX_MAINH[mAF], extra=on?exH:0;
+  const busOf=list=>{ let b=0; big.forEach(pt=>{ b+=pt-10; }); for(let k=0;k<list.length;k+=2) b+=list[k]-10; return b+(t.main?60:0); };
+  const hOf=list=>Math.ceil((mainH+busOf(list)+300+extra)/100)*100;
+  const bus=busOf(two), H=hOf(two), rows=big.length+Math.ceil(two.length/2);
+  const n=two.length+big.length, W=n?600:450, D=(t.main.af<=100)?150:200;
+  // 설치 높이 검토: 상단 기준(1,800) − 바닥 이격 → 허용 세로. 권장 이격 300(→1,500), 최소 이격 200(→1,600). 자립형은 이격 0
+  const stand=panel.mount==='자립형';
+  const topMax=num(std&&std.boxTopMax)||0;
+  const fRec = stand?0:(num(std&&std.boxFloor)||0), fMin = stand?0:Math.min(fRec, num(std&&std.boxFloorMin)||fRec);
+  const hRec = topMax>0 ? topMax-fRec : Infinity, hMax = topMax>0 ? topMax-fMin : Infinity;
+  const level = H<=hRec ? 'ok' : (H<=hMax ? 'caution' : 'over');
+  // 2P 여유/초과 개수 (권장 세로 hRec 기준, 2P 50AF 피치 80으로 가정해 추가)
+  let spare2=0, cut2=0;
+  if(topMax>0){
+    if(H<=hRec){ const l=two.slice(); while(spare2<60){ l.push(80); l.sort((a,b)=>b-a); if(hOf(l)>hRec) break; spare2++; } }
+    else { const l=two.slice(); while(l.length){ l.shift(); cut2++; if(hOf(l)<=hRec) break; } if(hOf(l)>hRec) cut2=-1; }
+  }
+  return {W,H,D,n,rows,bus,mainH,extra,mode,hasCtrl,n3:big.length,over:t.main.af>225,
+          topMax,fRec,fMin,hRec,hMax,level,topOver:level!=='ok',top:fRec+H,spare2,cut2,stand};
+}
+function calcPanel(panel,std,C){
+  autoPhase(panel);
+  const P=Object.assign({},std,panel), res=panel.circuits.map(c=>calcCircuit(c,P,C));
+  const t={L1:0,L2:0,L3:0}; res.forEach(r=>{t.L1+=r.L1;t.L2+=r.L2;t.L3+=r.L3;});
+  t.total=t.L1+t.L2+t.L3;
+  const sy=sysOf(P); t.sys=P.sys||'3P4W'; t.sy=sy;
+  t.demand=res.reduce((a,r)=>a+r.dem,0); t.df=t.total?t.demand/t.total:1;
+  t.i = t.sys==='1P2W' ? t.demand/220 : t.demand/(380*SQ3);
+  t.iTxt = t.sys==='1P2W' ? '÷ 220' : '÷ (380×√3)';
+  t.phV = 220;     // 상별 전류 = 상별 부하 ÷ 220 (엑셀 동일)
+  t.mg=cbMargin(C,t.i); t.id=t.i*t.mg;
+  const m=pickByI(extTable(t.sys==='1P2W'?CBT.MCCB2:CBT.MCCB3),t.id); t.main={type:'MCCB',p:sy.mainP,at:m.r[0],af:m.r[1],ka:m.r[2],over:m.over};
+  t.iscExp=t.main.ka*ISC_RATIO;
+  t.box=panelBox(panel,res,t,std);
+  t.nWarn=res.reduce((a,r)=>a+r.warn.length,0)+(m.over?1:0);
+  return {res,t};
+}
+
+/* ════════ 상태 / 저장 ════════ */
+const LS='KEC_G0_general_v3', LS_V2='KEC_G0_general_v2';
+let S=null;
+try{ S=JSON.parse(localStorage.getItem(LS)); }catch(e){}
+if(!S){ try{ const v2=JSON.parse(localStorage.getItem(LS_V2)); if(v2&&v2.ver===2&&v2.panels){ S=v2; S.ver=3; } }catch(e){} }
+if(!S||S.ver!==3||!Array.isArray(S.panels)){ S=sampleData(); S._sample=1; } else S._legacy=1;   // 이전 단독판(G0·KEC-DB) 저장본이 있으면 이어서 사용
+S.common=Object.assign({},COMMON_DEFAULT,S.common); S.std=Object.assign({},STD_DEFAULT,S.std);
+if(S.std.boxTopMax==2000&&!S.std._top1800){ S.std.boxTopMax=1800; } S.std._top1800=1; if(S.std.boxExtraH==400&&!S.std._ex300){ S.std.boxExtraH=300; } S.std._ex300=1;   // 조명제어반 공간 기준 300   // 16:18 판 기본값 2000 → 기준 1800으로 교체
+const dmTbl=()=>(S.common.dm&&S.common.dm.length)?S.common.dm:DM_DEFAULT;
+/* 이전 형식(부하 여러 줄) → 회로 1행 형식: title 없으면 부하명 합쳐 만들고 사양은 용량으로 */
+// LED 등기구 조달번호 → LED 표기: 20G-BDG-40A → LED 40W, 20G-BDG(D)-10A → LED 10W(D)
+const ledName=s=>String(s??'').replace(/\b\d+G-[A-Z]+(\(D\))?-(\d+(?:\.\d+)?)A\b/gi,(m,d,w)=>'LED '+w+'W'+(d||''));
+function normCircuit(c){
+  if(c.title==null){ const nm=[...new Set(c.loads.map(l=>l.name).filter(Boolean))]; c.title=nm.length>1?nm[0]+' 외':(nm[0]||''); }
+  c.loads=(c.loads||[]).map(l=>{ let sp=l.spec!=null&&l.spec!==''?l.spec:(l.va!==''&&l.va!=null?l.va+'VA':'');
+    if(l.name) sp=(l.name+' '+sp).trim(); sp=ledName(sp); return {spec:sp,va:l.va??parseVA(sp),qty:l.qty??1}; });
+  if(c.at==null) c.at=''; if(c.phaseFix==null) c.phaseFix='';
+  if(c.phase==='3\u03c6') c.phase='3Ø';
+  if(c.df==null) c.df=100;
+  if(c.dmCat==null){   // 이전 저장본: 부하명으로 수용률 구분 자동 지정 (수용률이 기본 100일 때만)
+    c.dmCat=''; const t=c.title||'';
+    const rule=[[/전열교환기/,'공조(환기)'],[/조명/,'조명(일반)'],[/전열|콘센트/,'전열(일반)'],[/단자함|통신/,'통신'],[/청소기/,'청소기'],
+      [/실내기|실외기|냉방|에어컨/,'냉동기'],[/유도등/,'조명(비상)'],[/온수기/,'온수기'],[/셔터/,'전동셔터']].find(([re])=>re.test(t));
+    if(rule && +c.df===100 && !c.loadOnly){ const d=DM_DEFAULT.find(x=>x.name===rule[1]); if(d){ c.dmCat=d.name; c.df=+d.dm; } }
+  }
+  return c;
+}
+function normAll(){ S.panels.forEach(p=>{ p.circuits.forEach(c=>{ if(c.df==null&&p.df!=null&&+p.df!==100) c.df=p.df; normCircuit(c); }); delete p.df; }); if(!S.lib||!S.lib.length||S.lib[0].slots==null) S.lib=JSON.parse(JSON.stringify(LIB_DEFAULT)); }
+normAll();
+const curPanel=()=>S.panels.find(p=>p.id===S.sel)||null;
+function save(){ try{ if(typeof scheduleAutoSave==='function') scheduleAutoSave(); }catch(e){} afterChange(); }
+function setStatus(t){ const el=document.getElementById('save-status'); if(el){ el.textContent=t; clearTimeout(setStatus._t); setStatus._t=setTimeout(()=>{ if(el.textContent===t) el.textContent=''; },4000); } }
+function exportJSON(){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));
+  a.download='분기일반_'+(S.common.proj||'프로젝트')+'.json'; a.click(); URL.revokeObjectURL(a.href);
+}
+function importJSON(inp){
+  const f=inp.files[0]; if(!f) return;
+  const rd=new FileReader(); rd.onload=()=>{ try{ const d=JSON.parse(rd.result); if(!(d.ver===2||d.ver===3)||!d.panels) throw 0; d.ver=3;
+    if(!confirm('분기(일반) 파일의 분전반 '+d.panels.length+'개로 현재 분기(일반) 계산서를 바꿉니다. (공통조건은 KEC-FCC 설계기준 유지)')) return; d.common=S.common; d.std=Object.assign({},STD_DEFAULT,d.std); delete d.trs; delete d.lvs; S=d; normAll(); renderAll(); save(); }catch(e){ alert('분기(일반) 프로젝트 파일 형식이 아닙니다.'); } };
+  rd.readAsText(f); inp.value='';
+}
+function resetSample(){ if(confirm('분기(일반)을 샘플(LB1-1A, FROM LV-L1)로 되돌립니다. 현재 분기(일반) 입력은 사라집니다. (KEC-FCC 다른 화면·공통조건은 유지)')){ const cm=S.common; S=sampleData(); S.common=cm; delete S.trs; delete S.lvs; normAll(); renderAll(); save(); } }
+
+/* ── 공통조건: KEC-FCC 설계기준(같은 화면)에서 직접 읽기 ── */
+function liveCommon(){
+  const v=id=>{ const el=document.getElementById(id); return el?el.value:''; };
+  const ds=(typeof DESIGN_SET!=='undefined'&&DESIGN_SET)||{};
+  const o={proj:v('proj-name'),date:v('proj-date'),ta:String(v('design-temp')||'40'),cbm:v('design-cb-margin')==='none'?'none':'step'};
+  [['bMinAF','minAF'],['bMinCB','minCB'],['bMinSz','minSz'],['bMinSzLight','minSzL'],['bMinSzOutlet','minSzR']].forEach(([a,b])=>{ if(ds[a]!=null) o[b]=ds[a]; });
+  o.dm=Array.isArray(ds.dmTable)&&ds.dmTable.length?ds.dmTable.map(x=>({name:x.name,dm:x.dm,note:x.note||''})):null;
+  o.src='KEC-FCC 설계기준 (연동)';
+  Object.assign(S.common,o);
+}
+
+/* ════════ KEC-FCC 연동: 저압반·간선(PNL. NAME)·단락전류·부하 반영 ════════ */
+const PH2SYS={'3상4선':'3P4W','3상3선':'3P3W','1상2선':'1P2W'};
+const SYS2PH={'3P4W':'3상4선','3P3W':'3상3선','1P2W':'1상2선'};
+function kecLvNames(){ return [...document.querySelectorAll('#lv-tbody tr .lv-name')].map(x=>x.value.trim()).filter(Boolean); }
+function kecFeeders(){
+  return [...document.querySelectorAll('#feeder-body tr.feeder-row')].map(r=>{ const q=c=>r.querySelector(c); return {row:r,name:(q('.f-name')?.value||'').trim(),from:(q('.f-from')?.value||'').trim(),
+    phase:q('.f-phase')?.value||'',volt:q('.f-volt')?.value||'',len:q('.f-len')?.value||'',lt:q('.f-loadtype')?.value||''}; }).filter(f=>f.name);
+}
+const feederOf=p=>{ const n=(p&&p.name||'').trim(); return n?kecFeeders().find(f=>f.name===n)||null:null; };
+function rootLvOf(p,d){ d=d||0; if(!p||d>10) return ''; const lvs=kecLvNames(); if(lvs.includes(p.from)) return p.from;
+  const f=kecFeeders().find(x=>x.name===p.from); if(f){ let cur=f.from,k=0; const fs=kecFeeders(); while(k++<20){ if(lvs.includes(cur)) return cur; const u=fs.find(x=>x.name===cur); if(!u) break; cur=u.from; } }
+  const up=S.panels.find(x=>x.name&&x.name===p.from); return up?rootLvOf(up,d+1):''; }
+// 간선 연동 적용: FROM·전원방식·거리 = 간선 입력 DATA, 최대·최소 단락 = 간선 계산 결과(분전반 모선) → 바뀐 항목이 있으면 true
+function applyLink(p){
+  const f=feederOf(p); p._link=f?f.name:''; p._bus=0;
+  if(!f) return false;
+  let ch=false; const set=(k,v)=>{ if(v==null) return; if(String(p[k]??'')!==String(v)){ p[k]=v; ch=true; } };
+  set('from',f.from);
+  const sy=PH2SYS[f.phase]; if(sy && p.sys!==sy){ p.circuits.forEach(c=>{ c.at=''; }); set('sys',sy); }
+  set('len',f.len);
+  const b=(window.FEEDER_BUS||{})[f.name];
+  if(b && b.max>0){ set('iscMax',b.max.toFixed(2)); set('iscMin',(b.min>0?b.min:b.max).toFixed(2)); p._bus=1; }
+  return ch;
+}
+function syncLinks(){ let ch=false; S.panels.forEach(p=>{ if(applyLink(p)) ch=true; }); return ch; }
+// 분전반 부하 → 간선 (KEC-FCC 분기(동력) 자동 반영과 합산: window.DP_AGG)
+function feederLoad(name){
+  const n=String(name||'').trim(); if(!n) return null;
+  const p=S.panels.find(x=>(x.name||'').trim()===n); if(!p||p.fdLink===false) return null;
+  const t=calcOf(p).t, kva=t.total/1000, dk=t.demand/1000, pf=num(S.std.pf)||0.8;
+  return {kva,dkva:dk,wpf:kva*pf,pf};
+}
+function hasMotorCircuits(n){ return [...document.querySelectorAll('#input-body tr.circuit-row')].some(r=>(r.querySelector('.i-dp')?.value||'').trim()===n); }
+let _fdT=null;
+function pushLoads(){
+  let changed=false, needCalc=false; const linked=new Set();
+  kecFeeders().forEach(f=>{
+    const g=feederLoad(f.name); const r=f.row;
+    const ins=['.f-kva','.f-demand','.f-pf'].map(c=>r.querySelector(c)).filter(Boolean);
+    if(!g){ if(r.dataset.g0==='1'){ ins.forEach(i=>{ i.readOnly=false; i.classList.remove('g0-lk'); i.title=''; }); delete r.dataset.g0; } return; }
+    linked.add(f.name);
+    const hm=hasMotorCircuits(f.name), a=(window.DP_AGG||{})[f.name]; const ma=(a&&a.n&&hm)?a:null;
+    if(hm && !ma){ needCalc=true; ins.forEach(i=>{ i.readOnly=true; i.classList.add('g0-lk'); }); r.dataset.g0='1'; return; }   // 분기(동력) 합계 미계산 → 분기 계산(runCalc)에서 합산 반영
+    const sK=(ma?ma.sumKva:0)+g.kva, sD=(ma?ma.sumDKva:0)+g.dkva, sW=(ma?ma.sumWPF:0)+g.wpf;
+    const vals=[+sK.toFixed(2), +(sK>0?sD/sK*100:100).toFixed(1), +(sK>0?sW/sK:g.pf).toFixed(3)];
+    ins.forEach((i,k)=>{ if(String(i.value)!==String(vals[k])){ i.value=vals[k]; changed=true; } i.readOnly=true; i.classList.add('g0-lk');
+      i.title='분기(일반) 계산서 '+f.name+'에서 자동 반영'+(ma?' (분기(동력) 회로와 합산)':'')+' — 수정은 분기(일반) 화면에서 / 해제: 분전반 화면 [간선 부하 반영] 끄기'; });
+    r.dataset.g0='1';
+    const lt=r.querySelector('.f-loadtype'); if(lt && !ma && lt.value!=='조명'){ lt.value='조명'; r.dataset.ltManual='1'; changed=true; try{ autoFeederVD(r); }catch(e){} }
+  });
+  if(changed||needCalc){ clearTimeout(_fdT); _fdT=setTimeout(()=>{ try{ if(needCalc&&typeof runCalc==='function') runCalc(); else if(typeof runFeederCalc==='function') runFeederCalc(); }catch(e){ console.warn('G0 → 간선 계산',e); } },700); }
+  return changed;
+}
+function afterChange(){ try{ pushLoads(); }catch(e){ console.warn(e); } kecTree(); }
+let _ktT=null; function kecTree(){ clearTimeout(_ktT); _ktT=setTimeout(()=>{ try{ if(typeof window.renderTree==='function') window.renderTree(); }catch(e){} },120); }
+let _fcT=null;
+function onFeederCalc(){ clearTimeout(_fcT); _fcT=setTimeout(()=>{ if(syncLinks()){ if(isShown()) renderAll(); try{ if(typeof scheduleAutoSave==='function') scheduleAutoSave(); }catch(e){} kecTree(); } else if(isShown()) renderDpTopOnly(); },30); }
+const isShown=()=>!!document.getElementById('tab7')?.classList.contains('active');
+function addFeederFor(){
+  const p=curPanel(); if(!p||!p.name){ alert('분전반명을 먼저 입력하세요.'); return; }
+  if(feederOf(p)){ alert('간선 입력 DATA에 '+p.name+' 행이 이미 있습니다.'); return; }
+  const lvs=kecLvNames(), fs=kecFeeders().map(f=>f.name);
+  let from=p.from; if(!lvs.includes(from)&&!fs.includes(from)) from=lvs[0]||'';
+  if(!from){ alert('전기실 화면에 저압반이 없습니다. 저압반을 먼저 만드세요.'); return; }
+  if(!confirm('간선 입력 DATA에 행을 추가합니다.\nPNL. NAME '+p.name+' · FROM '+from+' · '+SYS2PH[p.sys||'3P4W']+(p.len?' · '+p.len+'m':'')+'\n(부하는 이 분전반 계산 결과로 자동 반영)')) return;
+  try{
+    addFeederRow({name:p.name,from,phase:SYS2PH[p.sys||'3P4W'],volt:p.sys==='1P2W'?220:380,kva:0,demand:100,pf:num(S.std.pf)||0.8,method:'B',len:num(p.len)||30,loadtype:'조명',ltManual:'1'});
+    const rows=kecFeeders(); const f=rows.find(x=>x.name===p.name);
+    if(f){ const sel=f.row.querySelector('.f-from'); if(sel){ if(![...sel.options].some(o=>o.value===from)) sel.add(new Option(from,from)); sel.value=from; } }
+    try{ updateFromDropdown(); }catch(e){} try{ sortFeedersByLV(false); renumberFeederIds(); }catch(e){} try{ refreshFeederGroups(); }catch(e){}
+  }catch(e){ alert('간선 행 추가 실패: '+e.message); return; }
+  p.fdLink=true; applyLink(p); pushLoads(); try{ runFeederCalc(); }catch(e){} syncLinks(); renderAll(); save();
+  setStatus('✓ 간선 '+p.name+' 추가 · 부하 반영');
+}
+
+/* ════════ 렌더링 공통 ════════ */
+const ROWS_BASE=24;   // 분전반 회로 표 기본 줄 수 (A3 1장 기준)
+const f0=v=>Math.round(v).toLocaleString('en-US');
+const f1=v=>v.toFixed(1), f2=v=>v.toFixed(2);
+const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const opt=(arr,v)=>arr.map(a=>{const [val,lab]=Array.isArray(a)?a:[a,a];return `<option value="${esc(val)}"${String(val)===String(v)?' selected':''}>${esc(lab)}</option>`;}).join('');
+const calcOf=p=>calcPanel(p,S.std,S.common);
+const specOf=l=>(l.spec!==''&&l.spec!=null)?l.spec:((l.va!==''&&l.va!=null)?l.va+'VA':'');
+// 접속부하 = 사양×수량, … (수량 0 항목 제외)
+const connStr=loads=>loads.filter(l=>specOf(l)&&num(l.qty)!==0).map(l=>specOf(l)+'×'+(l.qty??1)).join(', ');
+const libName=x=>x.cat+(x.loc?'('+x.loc+')':'');
+
+/* ── 상단 분전반 띠 (KEC-FCC 저압반별) ── */
+function childrenOf(name,depth,out,seen){
+  if(depth>8) return;
+  S.panels.forEach(p=>{ if(p.from===name && p.name && !seen.has(p.id)){ seen.add(p.id); out.push([p,depth]); childrenOf(p.name,depth+1,out,seen); } });
+}
+function renderBar(){
+  const groups=new Map(); const lvs=kecLvNames();
+  S.panels.forEach(p=>{ const lv=rootLvOf(p)||''; if(!groups.has(lv)) groups.set(lv,[]); groups.get(lv).push(p); });
+  const order=[...lvs.filter(l=>groups.has(l)),...(groups.has('')?['']:[])];
+  let h='';
+  order.forEach(lv=>{ h+=`<span class="g0-grp">${lv?esc(lv):'저압반 미연결'} ▸</span>`;
+    groups.get(lv).forEach(p=>{ const R=calcOf(p), w=R.t.nWarn>0, nl=!p._link;
+      h+=`<span class="g0-chip${S.sel===p.id?' on':''}${w?' w':''}${nl?' nl':''}" onclick="G0.go('${p.id}')" title="${esc(p.name||'')}${nl?' · 간선 없음':' · 간선 연동'} · 수용부하 ${(R.t.demand/1000).toFixed(1)} kVA${w?' · 검토 항목 '+R.t.nWarn+'건':''}">${esc(p.name||'(이름 없음)')}${w?' ⚠':''}</span>`; }); });
+  document.getElementById('g0-chips').innerHTML=h||'<span class="g0-grp">분전반 없음 — 오른쪽 [＋ 분전반]</span>';
+  document.querySelectorAll('#g0 [data-g0go="std"]').forEach(x=>x.classList.toggle('on',S.sel==='std'));
+  const have=new Set(S.panels.map(p=>(p.name||'').trim()));
+  const fs=kecFeeders().filter(f=>!have.has(f.name));
+  const gen=fs.filter(f=>f.lt==='조명'), oth=fs.filter(f=>f.lt!=='조명');
+  document.getElementById('g0-add-sel').innerHTML='<option value="">새 분전반 (간선 없음)</option>'+
+    (gen.length?'<optgroup label="간선 — 일반">'+gen.map(f=>`<option value="${esc(f.name)}">${esc(f.name)}  (FROM ${esc(f.from)})</option>`).join('')+'</optgroup>':'')+
+    (oth.length?'<optgroup label="간선 — 동력">'+oth.map(f=>`<option value="${esc(f.name)}">${esc(f.name)}  (FROM ${esc(f.from)})</option>`).join('')+'</optgroup>':'');
+}
+// KEC-FCC 좌측 트리용 노드: 간선 분전반(dp) 아래 '일반' 노드
+function treeNodeHtml(p,extra){
+  const R=calcOf(p), w=R.t.nWarn>0;
+  return `<div class="tree-node g0-tn${w?' warn':''}${p._link?'':' nl'}${isShown()&&S.sel===p.id?' active':''}" onclick="G0.open('${p.id}',this)" title="분기(일반) 계산서 — ${esc(p.name)}${p._link?'':' (간선 없음)'}${w?' · 검토 항목 '+R.t.nWarn+'건':''}"${extra||''}><span class="tn-icon"></span><span class="tn-label">${p._link?'일반부하':esc(p.name)}</span><span class="tn-meta">${w?'⚠ ':''}${(R.t.demand/1000).toFixed(1)}kVA</span></div>`;
+}
+function treeNode(dp){ const n=String(dp||'').trim(); const p=S.panels.find(x=>(x.name||'').trim()===n); if(!p) return ''; p._link=n; return treeNodeHtml(p); }
+function treeOrphans(lvName,dpNames){
+  const fs=new Set(kecFeeders().map(f=>f.name)), ds=new Set(dpNames||[]);
+  return S.panels.filter(p=>!fs.has((p.name||'').trim()) && p.from && (p.from===lvName||ds.has(p.from))).map(p=>{ p._link=''; return treeNodeHtml(p,' style="padding-left:28px"'); }).join('');
+}
+function go(id){ S.sel=id; renderAll(); save(); try{ window.scrollTo(0,0); const mc=document.querySelector('.main-content'); if(mc) mc.scrollTop=0; }catch(e){} }
+function open(id,el){ if(typeof switchTab==='function') switchTab(7,document.createElement('button')); document.querySelectorAll('.tree-node').forEach(x=>x.classList.remove('active')); if(el) el.classList.add('active'); S.sel=id; show(); }
+
+/* ── 설계기준 화면 ── */
+function renderStd(){
+  document.querySelectorAll('#g0 [data-k]').forEach(el=>{ el.value=S.common[el.dataset.k]??''; });
+  document.querySelectorAll('#g0 [data-s]').forEach(el=>{ el.value=S.std[el.dataset.s]??''; });
+  const el=document.getElementById('cmn-src'); el.className='cmn-src';
+  el.innerHTML='출처: <b>KEC-FCC 설계기준 (연동)</b> — 공사명·작성일·주변온도·차단기 여유율은 설계기준 화면 「공통조건」, 최소 AF·차단기·굵기·수용률 표는 「설계기준(기본설정)」에서 수정';
+  document.getElementById('o-tdf').textContent='보정계수 '+(AMB_XLPE[S.common.ta]??1).toFixed(2)+' (XLPE)';
+  const SYSL={'3P4W':'3φ4W 380/220V','3P3W':'3φ3W 380V','1P2W':'1φ2W 220V'};
+  document.getElementById('g0-link-body').innerHTML=S.panels.map(p=>{ const R=calcOf(p), t=R.t, f=p._link;
+    return `<tr><td><a onclick="G0.go('${p.id}')">${esc(p.name||'(이름 없음)')}</a></td><td class="${f?'lk':'no'}">${f?'✓ 간선 '+esc(f):'간선 없음'}</td><td>${esc(p.from||'-')}</td><td>${SYSL[p.sys]||'-'}</td><td>${esc(p.len||'-')}</td>`+
+      `<td>${esc(p.iscMax||'-')}${f&&!p._bus?' <small style="color:var(--warn)">(계산 전)</small>':''}</td><td>${esc(p.iscMin||'-')}</td><td>${(t.total/1000).toFixed(2)}</td><td>${(t.demand/1000).toFixed(2)}</td>`+
+      `<td>${f?(p.fdLink===false?'끔':'✓ 반영'):'-'}</td><td class="${t.nWarn?'w':''}">${t.nWarn?'⚠ '+t.nWarn+'건':'Ok'}</td></tr>`; }).join('')||'<tr><td colspan="11" style="color:var(--muted)">분전반 없음</td></tr>';
+}
+
+/* ── 분전반 화면 ── */
+function descendantsOf(p){ const out=[]; childrenOf(p.name,0,out,new Set()); return out.map(([x])=>x.id); }
+function renderDpTop(p,R){
+  const sel=document.getElementById('sel-from'), ban=new Set([p.id,...descendantsOf(p)]);
+  const fnames=kecFeeders().map(f=>f.name).filter(n=>n!==(p.name||'').trim());
+  const opts=[['','(미지정)'],...kecLvNames().map(l=>[l,'저압반  '+l]),...fnames.map(n=>[n,'분전반(간선)  '+n]),...S.panels.filter(x=>!ban.has(x.id)&&x.name&&!fnames.includes(x.name)).map(x=>[x.name,'분전반  '+x.name])];
+  if(p.from && !opts.some(o=>o[0]===p.from)) opts.push([p.from,p.from+' (없음)']);
+  sel.innerHTML=opt(opts,p.from);
+  document.querySelectorAll('#g0 [data-p]').forEach(el=>{ el.value=p[el.dataset.p]??''; });
+  document.getElementById('h-circ').textContent='분기회로 — '+(p.name||'(이름 없음)')+(p.from?'  ·  FROM '+p.from:'');
+  renderDpLink(p);
+}
+// 간선 연동 표시·잠금
+function renderDpLink(p){
+  const lk=!!p._link, bus=lk&&p._bus;
+  [['from',lk],['sys',lk],['len',lk],['iscMax',bus],['iscMin',bus]].forEach(([k,on])=>{ const el=document.querySelector('#g0 [data-p="'+k+'"]'); if(!el) return;
+    if(el.tagName==='SELECT') el.disabled=on; else el.readOnly=on; el.closest('label')?.classList.toggle('lk',on); });
+  document.getElementById('g0-link-tag').innerHTML = lk
+    ? `<span class="g0-ltag" title="간선 입력 DATA의 PNL. NAME = 분전반명 → FROM·전원방식·거리·단락전류 자동">간선 연동 ${esc(p._link)}</span>`
+    : `<span class="g0-ltag no" title="간선 입력 DATA에 이 분전반명(PNL. NAME)이 없음 → FROM·전원방식·거리·단락전류 수동">간선 없음<button class="no-print" onclick="G0.addFeederFor()">＋ 간선 만들기</button></span>`;
+  const fl=document.getElementById('g0-fdlink'); fl.checked=p.fdLink!==false; fl.disabled=!lk; fl.closest('label').style.opacity=lk?'':'.45';
+  const nt=document.getElementById('g0-isc-note');
+  nt.textContent = bus ? '단락전류: 간선 계산 결과(분전반 모선)' : (lk ? '단락전류: 간선 계산 전 — [전체 계산 실행] 후 자동 입력' : '단락전류: 수동 입력 (간선 없음)');
+}
+function renderDpTopOnly(){ const p=curPanel(); if(p&&S.sel!=='std') renderDpLink(p); }
+function renderTable(p,R){
+  const b=[];
+  p.circuits.forEach((c,ci)=>{
+    const sy=sysOf(p), r=R.res[ci], alt=ci%2?' cg-alt':'', lo=c.loadOnly, vr=ci, P3=r.poles>=3, cs=connStr(c.loads);
+    const mk=(MARK==='ctrl'&&c.ctrl)||(MARK==='meter'&&c.meter);
+    let h=`<tr class="c-first${alt}${lo?' lo':''}${mk?' mk-on':''}" data-ci="${ci}">`;
+    h+=`<td class="ed"><span class="rd-h" title="끌어서 이동" onmousedown="this.closest('tr').draggable=true">☰</span><button class="ebtn" title="위로" onclick="G0.mvC(${ci},-1)">▲</button><button class="ebtn" title="아래로" onclick="G0.mvC(${ci},1)">▼</button><button class="ebtn" title="복사" onclick="G0.cpC(${ci})">⧉</button><button class="ebtn del" title="회로 삭제" onclick="G0.delC(${ci})">✕</button></td>`;
+    h+=`<td class="in cno"><input data-c="no" data-nav="no" data-r="${vr}" value="${esc(c.no)}"></td>`;
+    h+=`<td class="ld nm" onclick="G0.lmOpen(${ci})" title="클릭: 부하 입력">${c.title?esc(c.title):'<span class="ph0">부하명</span>'}</td>`;
+    h+=`<td class="ld cn" onclick="G0.lmOpen(${ci})" title="클릭: 부하 입력">${cs?esc(cs):(isSpare(c.title)?'':'<span class="ph0">클릭하여 부하 선택</span>')}</td>`;
+    h+=`<td class="r key">${f0(r.va)}</td>`;
+    h+=`<td class="in dfc" title="수용률 구분: ${esc(c.dmCat||'미분류')}"><input type="number" step="any" data-c="df" data-nav="df" data-r="${vr}" value="${esc(c.df)}"></td>`;
+    h+=`<td class="r res">${f0(r.dem)}</td>`;
+    if(P3||p.sys==='1P2W') h+=`<td class="phx">${P3?'3Ø':'1Ø'}</td>`;
+    else h+=`<td class="in sqo${c.phaseFix?' man':''}" title="${c.phaseFix?'수동 지정':'자동: 단상 회로 위에서부터 L1·L1·L2·L2·L3·L3'}"><select data-c="phaseFix" data-nav="phase" data-r="${vr}">${opt([['', c.phaseFix?'자동':c.phase],['L1','L1'],['L2','L2'],['L3','L3']],c.phaseFix||'')}</select></td>`;
+    ['L1','L2','L3'].forEach(ph=>h+=`<td class="r ph">${r[ph]?f0(r[ph]):''}</td>`);
+    h+=`<td class="r res">${f1(r.ib)}</td>`;
+    if(lo){
+      h+=`<td colspan="15" style="color:var(--muted)">부하만 합산 (차단기·도체 계산 없음) <span class="ed">· 극수 <select data-c="poles" style="width:46px;min-width:0">${opt(sy.poles,r.poles)}</select></span></td>`;
+    }else{
+      h+=`<td class="in"><select data-c="type" data-nav="type" data-r="${vr}">${opt(['MCB','RCBO','MCCB','CBR'],c.type)}</select></td>`;
+      h+=`<td class="in"><select data-c="poles" data-nav="poles" data-r="${vr}">${opt(sy.poles,r.poles)}</select></td>`;
+      const atOpts=[['',String(r.atAuto)],...r.atList.map(x=>[x,x])];
+      h+=`<td class="${r.atExt?'ext':''}" title="${r.atExt?esc(r.info):''}">${r.af??'-'}</td>`;
+      h+=`<td class="in sqo${r.atManual?' man':''}${r.atExt?' ext':''}" title="${r.atManual?'수동 선정 (자동 '+r.atAuto+'A)':'자동 선정'}${r.atExt?' · '+esc(r.info):''}"><select data-c="at" data-nav="at" data-r="${vr}">${opt(atOpts,c.at)}</select></td>`;
+      h+=`<td class="${r.atbOver?'chk':(r.atbExt?'ext':'')}" title="선정전류 = ${r.ib.toFixed(2)} × ${r.mg?.toFixed(2)} = ${r.id?.toFixed(2)} A${r.atbOver?' (표 최대 초과)':''}">${r.atb??'-'}</td>`;
+      h+=`<td class="${r.atth?'ok':'chk'}" title="I2 = ${r.i2?.toFixed(1)} A  /  1.45·Iz = ${r.lim?.toFixed(1)} A">${r.atth?'Ok':'Chk'}</td>`;
+      h+=`<td class="${r.atsc?'ok':'chk'}" title="Isc = ${r.isc?.toFixed(3)} kA  /  tz = ${r.tz?.toFixed(4)} s  >  tN = ${S.std.tn} s">${r.atsc?'Ok':'Chk'}</td>`;
+      h+=`<td>HFIX</td>`;
+      h+=`<td class="in sqo${c.sq?' man':''}" title="${c.sq?'수동 선정 · ':''}자동 = max(SB ${r.sb}, SCB ${r.scb}, SSC ${r.ssc}, 최소 ${r.minSz||0}) = ${r.sqAuto} ㎟ / Iz = ${r.iz?.toFixed(1)} A"><select data-c="sq" data-nav="sq" data-r="${vr}">${opt([['', String(r.sqAuto)],...SIZES.map(s=>[s,s])],c.sq)}</select></td>`;
+      h+=`<td class="in"><select data-c="method" data-nav="method" data-r="${vr}">${opt(['A1','B1'],c.method)}</select></td>`;
+      h+=`<td>${r.sb}</td><td>${r.scb}</td>`;
+      h+=`<td class="in dist"><input type="number" step="any" data-c="dist" data-nav="dist" data-r="${vr}" value="${esc(c.dist)}" placeholder="${esc(p.far)}"></td>`;
+      h+=`<td class="r ${r.vdOver?'over':'res'}">${f2(r.vd)}%</td>`;
+      h+=`<td title="Smin = ${r.ssMin?.toFixed(2)} ㎟">${r.ssc}</td>`;
+    }
+    const tg=[c.meter?'WH':'',c.ctrl?'R':''].filter(Boolean).join(', ');
+    h+=`<td class="in nt">${tg?`<span class="tag">${tg}</span>`:''}<input class="tl" data-c="note" data-nav="note" data-r="${vr}" value="${esc(c.note)}"></td>`;
+    b.push(h+'</tr>');
+  });
+  // 기본 24줄: 회로가 24개보다 적으면 빈 줄로 채움 (빈 줄의 부하명·접속부하 클릭 → 회로 추가)
+  // 조명제어반(별도장치) 공간이 있으면: 마지막 회로 다음 한 줄 띄우고 접속부하 칸에 안내 문구
+  const bx=R.t.box, note=bx&&bx.extra>0 ? `※ ${bx.hasCtrl?'조명제어반':'별도장치'} 취부 ${bx.extra}mm 확보` : '';
+  const nRows=Math.max(ROWS_BASE, p.circuits.length+(note?2:0));
+  for(let k=p.circuits.length;k<nRows;k++){
+    if(note && k===p.circuits.length+1){
+      b.push(`<tr class="c-first blank note-row${k%2?' cg-alt':''}"><td class="ed"></td><td></td><td></td><td class="note-cn">${esc(note)}</td>${'<td></td>'.repeat(24)}</tr>`);
+      continue;
+    }
+    b.push(`<tr class="c-first blank${k%2?' cg-alt':''}"><td class="ed"></td><td></td><td class="ld nm" onclick="G0.addCircuit()" title="클릭: 회로 추가"></td><td class="ld cn" onclick="G0.addCircuit()" title="클릭: 회로 추가"></td>${'<td></td>'.repeat(24)}</tr>`);
+  }
+  document.getElementById('cbody').innerHTML=b.join('');
+  const nC=p.circuits.filter(c=>!c.loadOnly).length;
+  document.getElementById('o-count').textContent=`회로 ${nC}`+(p.circuits.length>nC?` · 부하만 ${p.circuits.length-nC}`:'');
+}
+function renderBottom(p,R){
+  const t=R.t, ph=['L1','L2','L3'], mx=Math.max(t.L1,t.L2,t.L3), m=t.main;
+  const avg=t.total/3, unb=avg?(mx-Math.min(t.L1,t.L2,t.L3))/avg*100:0;
+  const pc=x=>`<td class="r ${t[x]===mx&&t.total?'max':''}">`;
+  const N=[];
+  p.circuits.forEach((c,i)=>{ const w=R.res[i].warn; if(w.length) N.push(`<li class="w"><b>${esc(c.no||'(무번호)')}</b> ${esc(c.title||'')} — ${w.map(esc).join(', ')}</li>`); });
+  p.circuits.forEach((c,i)=>{ const r=R.res[i]; if(r.info&&!r.warn.length) N.push(`<li><b>${esc(c.no||'(무번호)')}</b> ${esc(c.title||'')} — ${esc(r.info)}</li>`); });
+  if(m.over) N.push(`<li class="w">수용전류가 MCCB 3P 표 최대(400A)를 초과합니다.</li>`);
+  if(num(p.iscMax)>0 && m.ka<num(p.iscMax)) N.push(`<li class="w">주차단기 차단용량 ${m.ka}kA &lt; 최대 단락전류 ${p.iscMax}kA — 확인 필요</li>`);
+  if(!p.from) N.push(`<li class="w">FROM(상위 저압반/분전반)이 지정되지 않았습니다.</li>`);
+  if(!p._link) N.push(`<li class="g0-wk">간선 입력 DATA에 ${esc(p.name||'(이름 없음)')} 행이 없어 FROM·전원방식·거리·단락전류는 수동 입력값입니다.</li>`);
+  else if(!p._bus) N.push(`<li class="g0-wk">간선 계산 전이라 단락전류는 이전 값입니다 — [전체 계산 실행] 후 자동 입력됩니다.</li>`);
+  const nW=N.filter(x=>x.includes('class="w"')).length;
+  const bx=t.box;
+  if(bx.level==='caution') N.push(`<li class="w">주의 — 분전반 세로 ${f0(bx.H)} mm: 바닥 이격 ${bx.fRec}이면 상단 ${f0(bx.fRec+bx.H)} mm로 기준 ${f0(bx.topMax)} 초과. 바닥 이격 ${bx.fMin} mm로 설치해야 기준 이내 (권장 세로 ${f0(bx.hRec)} 이하)</li>`);
+  if(bx.level==='over') N.push(`<li class="w">주의 — 분전반 세로 ${f0(bx.H)} mm: 바닥 이격 ${bx.fMin} mm로 설치해도 상단 ${f0(bx.fMin+bx.H)} mm로 기준 ${f0(bx.topMax)} 초과 (허용 세로 ${f0(bx.hRec)}~${f0(bx.hMax)}). ${bx.cut2>0?'2P 분기 '+bx.cut2+'개 줄이면 '+f0(bx.hRec)+' 이내 · ':''}회로 정리·분전반 분할·별도장치 분리·자립형 검토</li>`);
+  if(bx.over) N.push(`<li class="w">주차단기 ${m.af}AF — 분전반 크기 기준표(225AF까지) 범위 밖, 크기는 225AF 기준으로 계산</li>`);
+  const lab=(txt)=>`<td class="ed"></td><td colspan="3" class="fl">${txt}</td>`;
+  document.getElementById('cfoot').innerHTML=`<tr class="f-gap"><td class="ed"></td><td colspan="30"></td></tr>`+
+    `<tr class="f1">${lab('상별 부하합계 [VA]')}<td class="r tot">${f0(t.total)}</td><td class="r">${f1(t.df*100)}</td><td class="r tot">${f0(t.demand)}</td><td></td>${ph.map(x=>pc(x)+f0(t[x])+'</td>').join('')}<td></td>
+      <td colspan="4" class="fk">분전반 크기</td><td colspan="3" class="fv${bx.topOver?' fw':''}" title="허용 세로 = 상단 기준 ${bx.topMax} − 바닥 이격 ${bx.fRec}(권장)/${bx.fMin}(최소) = ${bx.hRec}/${bx.hMax} mm">${f0(bx.W)} × ${f0(bx.H)} × ${f0(bx.D)}${bx.topOver?' ⚠':''}</td><td colspan="9" class="fs">${bx.topMax?(bx.level==='ok'?'<b class="fo">2P 여유 '+bx.spare2+'개</b> · ':'<b class="fw">'+(bx.cut2>0?'2P '+bx.cut2+'개 초과':'기준 초과')+'</b> · '):''}W×H×D [mm] · H = 주차단기 ${bx.mainH} + 부스바 ${bx.bus}(${bx.n}회로 ${bx.rows}줄${bx.n3?', 3·4P '+bx.n3+'줄 단독':''}) + 300${bx.extra?' + 별도장치 '+bx.extra+(bx.mode==='auto'?'(조명제어)':''):''}</td></tr>`+
+    `<tr>${lab('상별 부하분담 [%]')}<td colspan="3"></td><td></td>${ph.map(x=>pc(x)+(t.total?f1(t[x]/t.total*100):'0.0')+'</td>').join('')}<td></td>
+      <td colspan="4" class="fk" style="white-space:nowrap;font-size:10.5px">주차단기 / 차단용량 / 예상 단락</td><td colspan="3" class="fv">${m.type} ${m.p}P ${m.af}AF / ${m.at}AT</td><td colspan="9" class="fv l">${m.ka} kA / ${f2(t.iscExp)} kA <span class="fs">(선정전류 ${f1(t.id)} A · 예상 단락 = 차단용량 × 0.5)</span></td></tr>`+
+    `<tr><td class="ed"></td><td colspan="7" class="fl">상 불평형률 [%] <span class="fs" style="font-weight:400;margin-left:8px">기준 3상 3선식·3상 4선식 30% 이하, 단상 3선식 40% 이하</span></td><td colspan="3" class="r">${t.sys==='1P2W'?'-':f1(unb)}</td><td></td>
+      <td colspan="4" class="fk">검토 결과</td><td colspan="12" class="fv l ${nW?'fw':'fo'}">${nW?'검토 항목 '+nW+'건 — 아래 Note':'모든 회로 Ok (AT<sub>TH</sub>·AT<sub>SC</sub>·전압강하)'}</td></tr>`;
+  document.getElementById('o-iscExp').textContent=f2(t.iscExp)+' kA';
+  document.getElementById('notes').innerHTML=N.length?N.join(''):'<li class="ok">특이사항 없음</li>';
+  document.querySelector('#g0 .note-bar').classList.toggle('empty',!N.length);   // 특이사항 없으면 출력에서 Note 숨김
+}
+function renderAll(){
+  liveCommon(); syncLinks();
+  if(S.sel!=='std' && !curPanel()) S.sel=S.panels[0]?.id||'std';
+  const p=curPanel(), isStd=S.sel==='std';
+  document.getElementById('view-std').classList.toggle('on',isStd);
+  document.getElementById('view-dp').classList.toggle('on',!isStd);
+  renderStd();
+  if(p){ const R=calcOf(p); renderDpTop(p,R); renderTable(p,R); renderBottom(p,R); }
+  renderBar();
+}
+function update(focus){ const p=curPanel(); if(p){ const R=calcOf(p); renderTable(p,R); renderBottom(p,R); } renderBar(); save(); if(focus) restoreFocus(focus); }
+
+/* ════════ 입력 이벤트 ════════ */
+document.getElementById('view-std').addEventListener('change',e=>{
+  const el=e.target, d=el.dataset;
+  if(d.s){ S.std[d.s]=el.value; }
+  else return;
+  renderAll(); save();
+});
+document.getElementById('sec-top').addEventListener('change',e=>{
+  const p=curPanel(); if(e.target.id==='g0-fdlink'){ if(p){ p.fdLink=e.target.checked; renderAll(); save(); } return; }
+  const k=e.target.dataset.p; if(!k||!p) return;
+  if(k==='name'){ const nv=e.target.value.trim(); if(nv && S.panels.some(x=>x!==p&&(x.name||'').trim()===nv)){ alert('같은 이름의 분전반이 이미 있습니다: '+nv); e.target.value=p.name; return; } }
+  if(k==='sys'){ p.circuits.forEach(c=>{ c.at=''; }); }   // 회로 극수는 그대로 두고 계산에서만 전원방식에 맞춤
+  if(k==='name'){ const old=p.name; if(old) S.panels.forEach(x=>{ if(x.from===old) x.from=e.target.value; }); }
+  p[k]=e.target.value; renderAll(); save();
+});
+const cbody=document.getElementById('cbody');
+function commit(el){
+  const tr=el.closest('tr'), p=curPanel(); if(!tr||!p) return false;
+  const c=p.circuits[+tr.dataset.ci];
+  if(el.dataset.c){ const k=el.dataset.c; let v=el.value; if(k==='poles') v=+v; if(String(c[k])===String(v)) return false; c[k]=v;
+    if(k==='poles'&&v===2&&!['L1','L2','L3'].includes(c.phase)) c.phase='L1'; if(k==='poles'&&v>=3) c.phase='3Ø';
+    if(k==='type'||k==='poles') c.at=''; return true; }
+  return false;
+}
+cbody.addEventListener('change',e=>{ if(commit(e.target)) update({nav:e.target.dataset.nav,r:+e.target.dataset.r}); });
+cbody.addEventListener('keydown',e=>{
+  if(e.key!=='Enter') return;
+  const el=e.target; if(!el.dataset.nav) return;
+  e.preventDefault();
+  const tgt={nav:el.dataset.nav,r:+el.dataset.r,dir:e.shiftKey?-1:1};
+  if(commit(el)) update(tgt); else restoreFocus(tgt);
+});
+function restoreFocus(t){
+  const all=[...cbody.querySelectorAll(`[data-nav="${t.nav}"]`)];
+  let el;
+  if(t.dir===1) el=all.find(x=>+x.dataset.r>t.r);
+  else if(t.dir===-1) el=all.filter(x=>+x.dataset.r<t.r).pop();
+  else el=all.find(x=>+x.dataset.r===t.r);
+  if(el){ el.focus(); if(el.select) el.select(); }
+}
+
+/* ════════ 편집 ════════ */
+const PC=()=>curPanel().circuits;
+/* ── 끌어서 회로 이동 (편집 모드, ☰ 손잡이) ── */
+let DRAG=null;
+cbody.addEventListener('dragstart',e=>{ const tr=e.target.closest('tr[data-ci]'); if(!tr||!tr.draggable){ e.preventDefault(); return; } DRAG=+tr.dataset.ci; tr.classList.add('rd-src'); e.dataTransfer.effectAllowed='move'; try{ e.dataTransfer.setData('text/plain',String(DRAG)); }catch(_){} });
+cbody.addEventListener('dragover',e=>{ if(DRAG==null) return; const tr=e.target.closest('tr[data-ci]'); if(!tr) return; e.preventDefault();
+  cbody.querySelectorAll('.rd-top,.rd-bot').forEach(x=>x.classList.remove('rd-top','rd-bot'));
+  const rc=tr.getBoundingClientRect(); tr.classList.add(e.clientY<rc.top+rc.height/2?'rd-top':'rd-bot'); });
+cbody.addEventListener('drop',e=>{ if(DRAG==null) return; const tr=e.target.closest('tr[data-ci]'); if(!tr) return; e.preventDefault();
+  const to=+tr.dataset.ci, after=tr.classList.contains('rd-bot'), a=PC(); const [c]=a.splice(DRAG,1);
+  let idx=to+(after?1:0); if(DRAG<idx) idx--; a.splice(idx,0,c); DRAG=null; update(); });
+cbody.addEventListener('dragend',()=>{ DRAG=null; cbody.querySelectorAll('tr[draggable]').forEach(x=>x.draggable=false); cbody.querySelectorAll('.rd-top,.rd-bot,.rd-src').forEach(x=>x.classList.remove('rd-top','rd-bot','rd-src')); });
+document.addEventListener('mouseup',()=>{ if(DRAG==null) cbody.querySelectorAll('tr[draggable=true]').forEach(x=>x.draggable=false); });
+function toggleEdit(){ const s=document.getElementById('sec-main'); s.classList.toggle('editing'); document.getElementById('btn-edit').classList.toggle('on',s.classList.contains('editing')); if(!s.classList.contains('editing')&&MARK) setMark(null); }
+/* ── 조명제어(R)·계량(WH) 지정 모드: 버튼 ON → 회로 클릭으로 지정/해제 → 버튼 다시 누르면 완료 ── */
+let MARK=null;
+function setMark(m){
+  MARK=(MARK===m)?null:m;
+  document.getElementById('btn-ctrl').classList.toggle('on',MARK==='ctrl');
+  document.getElementById('btn-meter').classList.toggle('on',MARK==='meter');
+  document.getElementById('sec-main').classList.toggle('marking',!!MARK);
+  const h=document.getElementById('mark-hint');
+  h.textContent=MARK?(MARK==='ctrl'?'조명제어(R) 회로를 클릭하세요 — 다시 클릭하면 해제 · [제어 R]을 다시 누르면 완료':'계량(WH) 회로를 클릭하세요 — 다시 클릭하면 해제 · [계량 WH]를 다시 누르면 완료'):'';
+  update();
+}
+['mousedown','click'].forEach(ev=>cbody.addEventListener(ev,e=>{
+  if(!MARK) return;
+  const tr=e.target.closest('tr[data-ci]'); e.preventDefault(); e.stopPropagation();
+  if(ev!=='click'||!tr) return;
+  const c=PC()[+tr.dataset.ci]; if(MARK==='ctrl') c.ctrl=!c.ctrl; else c.meter=!c.meter; update();
+},true));
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&MARK&&!LM) setMark(null); });
+function mvC(i,d){ const a=PC(), j=i+d; if(j<0||j>=a.length) return; [a[i],a[j]]=[a[j],a[i]]; update(); }
+function cpC(i){ PC().splice(i+1,0,JSON.parse(JSON.stringify(PC()[i]))); update(); }
+function delC(i){ const a=PC(); if(confirm(`회로 ${a[i].no||'(무번호)'} 를 삭제합니다.`)){ a.splice(i,1); if(!a.length) a.push(newCircuit()); update(); } }
+function newCircuit(lo){ return mkCircuit('','',[],lo?{type:'',trip:'',poles:4,phase:'3Ø',loadOnly:true}:{}); }
+function addCircuit(lo){ PC().push(newCircuit(lo)); update(); lmOpen(PC().length-1); }
+/* 회로 정렬: 3상 → MCCB(소방·비상) → 조명 → 기타 B1(천장) → 전열 → 기타 A1(바닥) → 부하만(증설·예비)
+   조명·전열은 회로번호 숫자순(같은 번호면 B1 먼저), 나머지는 기존 순서 유지 */
+function circGroup(c,p){
+  const poles=(p.sys==='1P2W')?2:(p.sys==='3P3W'?3:(+c.poles||2));
+  if(c.loadOnly) return 6;
+  if(poles>=3) return 0;
+  if(c.type==='MCCB') return 1;
+  const no=(c.no||'').trim();
+  if(/^L/i.test(no)||/^조명/.test(c.dmCat||'')) return 2;
+  if(/^R/i.test(no)||/^전열/.test(c.dmCat||'')) return 4;
+  return c.method==='B1'?3:5;
+}
+const noNum=s=>{ const m=String(s||'').match(/(\d+)\s*$/); return m?+m[1]:1e9; };
+function sortCircuits(){
+  const p=curPanel(); if(!p) return;
+  const arr=p.circuits.map((c,i)=>({c,i,g:circGroup(c,p)}));
+  const mth=c=>c.method==='B1'?0:1;
+  arr.sort((x,y)=>x.g-y.g || ((x.g===2||x.g===4)?(noNum(x.c.no)-noNum(y.c.no)):0) || mth(x.c)-mth(y.c) || x.i-y.i);
+  p.circuits=arr.map(x=>x.c); update(); setStatus('회로 정렬: 3상 → MCCB → 조명 → B1 → 전열 → A1 → 부하만');
+}
+function addPanelPick(){
+  const fn=document.getElementById('g0-add-sel').value;
+  if(fn){ const f=kecFeeders().find(x=>x.name===fn); const p=mkPanel({name:fn,from:f?f.from:'',sys:(f&&PH2SYS[f.phase])||'3P4W',len:f?f.len:''}); p.circuits=[newCircuit()]; S.panels.push(p); go(p.id); return; }
+  addPanel(kecLvNames()[0]||'');
+}
+function addPanel(from){
+  let n=1, nm; do{ nm='DP-'+n++; }while(S.panels.some(p=>p.name===nm)||kecFeeders().some(f=>f.name===nm));
+  const p=mkPanel({name:nm,from:from||''}); p.circuits=[newCircuit()]; S.panels.push(p); go(p.id);
+  const el=document.querySelector('#g0 [data-p="name"]'); el.focus(); el.select();
+}
+function copyPanel(){
+  const p=curPanel(); if(!p) return;
+  const c=JSON.parse(JSON.stringify(p)); c.id=uid('dp'); delete c._link; delete c._bus; let n=1; do{ c.name=p.name+'_복'+(n>1?n:''); n++; }while(S.panels.some(x=>x.name===c.name)||kecFeeders().some(f=>f.name===c.name));
+  S.panels.splice(S.panels.indexOf(p)+1,0,c); go(c.id);
+}
+function delPanel(){
+  const p=curPanel(); if(!p) return;
+  const kids=S.panels.filter(x=>x.from===p.name).length;
+  if(!confirm(`분전반 ${p.name||'(이름 없음)'} 를 삭제합니다.`+(kids?`\n하위 분전반 ${kids}개는 FROM 미연결로 남습니다.`:''))) return;
+  S.panels.splice(S.panels.indexOf(p),1); S.sel=S.panels[0]?.id||'std'; renderAll(); save(); kecTree();
+}
+
+/* ════════ 부하 입력 팝업 ════════ */
+let LM=null;   // {ci, title, items[]}
+function lmOpen(ci){
+  const c=PC()[ci];
+  LM={ci,items:JSON.parse(JSON.stringify(c.loads))};
+  document.getElementById('lm-title').textContent='부하 입력 — '+(curPanel().name||'')+' / 회로 '+(c.no||'(무번호)');
+  document.getElementById('lm-name').value=c.title||'';
+  document.getElementById('lm-dmcat').innerHTML=opt([['','미분류 (직접 입력)'],...dmTbl().map(x=>[x.name,x.name+'  '+x.dm+'%'+(x.note?' · '+x.note:'')])],c.dmCat||'');
+  document.getElementById('lm-df').value=c.df??100;
+  document.getElementById('lm-q').value='';
+  lmLib(); lmItems();
+  document.getElementById('lm').classList.add('open');
+  setTimeout(()=>document.getElementById('lm-q').focus(),30);
+}
+function lmClose(){ document.getElementById('lm').classList.remove('open'); LM=null; }
+function lmLib(){
+  const q=document.getElementById('lm-q').value.trim().toLowerCase();
+  const h=S.lib.map((x,i)=>{
+    const sl=x.slots.map(([s,n])=>s+'×'+n).concat(typeof x.etc==='string'&&x.etc?[x.etc]:[]).join(', ');
+    if(q&&!(libName(x)+' '+sl+' '+(x.note||'')).toLowerCase().includes(q)) return '';
+    return `<div class="it" onclick="G0.lmPick(${i})"><span class="no">${esc(x.no)}</span><div style="flex:1;min-width:0"><b>${esc(libName(x))}</b><div class="sl">${esc(sl||'-')}</div>${x.note?`<div class="nt">${esc(x.note)}</div>`:''}</div></div>`;
+  }).join('');
+  document.getElementById('lm-lib').innerHTML=h||'<div class="lm-hint">검색 결과 없음</div>';
+}
+const isSpare=t=>/^(SPARE|예비)$/i.test(String(t||'').trim());
+function lmPick(i){
+  const x=S.lib[i];
+  if(isSpare(x.cat)){   // SPARE: 접속부하 공란(부하 없음), 부하명 SPARE, 수용률 SPARE
+    LM.items=[]; document.getElementById('lm-name').value='SPARE';
+    const dc=document.getElementById('lm-dmcat'); if(dmTbl().some(d=>d.name==='SPARE')){ dc.value='SPARE'; lmDm(); }
+    lmItems(); return;
+  }
+  const slots=x.slots.map(([s,n])=>({spec:String(s),va:parseVA(s),qty:n}));
+  if(typeof x.etc==='string'&&x.etc){ const m=x.etc.match(/^(.*)×\s*([\d.]+)$/); slots.push(m?{spec:m[1].trim(),va:parseVA(m[1]),qty:+m[2]}:{spec:x.etc,va:parseVA(x.etc),qty:1}); }
+  if(!slots.length) slots.push({spec:'',va:'',qty:1});
+  // 이미 다른 부하가 있으면 숫자뿐인 사양 앞에 부하종류명을 붙임 (예: 50VA → 소변기 전원 50VA)
+  if(LM.items.length) slots.forEach(s=>{ if(/^[\d.]+\s*k?(VA|W)(\/㎡)?$/i.test(s.spec.trim())) s.spec=libName(x)+' '+s.spec; });
+  LM.items.push(...slots);
+  const nm=document.getElementById('lm-name'); if(!nm.value) nm.value=libName(x);
+  const dc=document.getElementById('lm-dmcat'); if(!dc.value&&LIB2DM[x.cat]&&dmTbl().some(d=>d.name===LIB2DM[x.cat])){ dc.value=LIB2DM[x.cat]; lmDm(); }
+  lmItems();
+}
+function lmDm(){ const d=dmTbl().find(x=>x.name===document.getElementById('lm-dmcat').value); if(d) document.getElementById('lm-df').value=d.dm; }
+function lmAdd(){ LM.items.push({spec:'',va:'',qty:1}); lmItems(); const r=document.querySelectorAll('#lm-items tr'); r[r.length-1]?.querySelector('input')?.focus(); }
+function lmItems(){
+  document.getElementById('lm-items').innerHTML=LM.items.map((l,i)=>`<tr>
+    <td class="in"><input class="tl" data-i="${i}" data-f="spec" value="${esc(l.spec)}" placeholder="예) LED 40W"></td>
+    <td class="in"><input type="number" step="any" data-i="${i}" data-f="va" value="${esc(l.va)}"></td>
+    <td class="in"><input type="number" step="any" data-i="${i}" data-f="qty" value="${esc(l.qty)}"></td>
+    <td class="r key">${f0(num(l.va)*num(l.qty))}</td>
+    <td><button class="ebtn" title="위로" onclick="G0.lmMv(${i},-1)">▲</button><button class="ebtn del" title="삭제" onclick="G0.lmDel(${i})">✕</button></td></tr>`).join('')
+    || '<tr><td colspan="5" style="color:var(--muted);height:40px">왼쪽 부하종류를 선택하거나 [＋ 직접 입력]</td></tr>';
+  lmSum();
+}
+function lmSum(){
+  document.getElementById('lm-sum').textContent=f0(LM.items.reduce((a,l)=>a+num(l.va)*num(l.qty),0));
+  document.getElementById('lm-prev').textContent=connStr(LM.items)||'-';
+}
+function lmMv(i,d){ const j=i+d; if(j<0||j>=LM.items.length) return; [LM.items[i],LM.items[j]]=[LM.items[j],LM.items[i]]; lmItems(); }
+function lmDel(i){ LM.items.splice(i,1); lmItems(); }
+document.getElementById('lm-items').addEventListener('input',e=>{
+  const d=e.target.dataset; if(d.i==null) return;
+  const l=LM.items[+d.i]; l[d.f]=e.target.value;
+  if(d.f==='spec'){ const v=parseVA(l.spec); if(v!==''){ l.va=v; e.target.closest('tr').querySelector('[data-f="va"]').value=v; } }
+  e.target.closest('tr').children[3].textContent=f0(num(l.va)*num(l.qty));
+  lmSum();
+});
+function lmApply(){
+  const c=PC()[LM.ci];
+  c.title=document.getElementById('lm-name').value.trim();
+  c.dmCat=document.getElementById('lm-dmcat').value; c.df=document.getElementById('lm-df').value;
+  c.loads=LM.items.filter(l=>l.spec||l.va!=='').map(l=>Object.assign(l,{spec:ledName(l.spec)}));
+  lmClose(); update();
+}
+document.addEventListener('keydown',e=>{ if(!LM) return; if(e.key==='Escape') lmClose(); if(e.key==='Enter'&&e.ctrlKey) lmApply(); });
+
+/* ════════ 인쇄 (별도 창 · A3 가로 · 그레이스케일 — G0 단독판과 같은 양식) ════════ */
+const G0_PRINT_CSS = "\n@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css');\n:root{\n  --app:#1c2024; --app2:#22272c; --app3:#2a3036; --app-line:#363d44; --app-line2:#4a535c;\n  --app-text:#cdd3d8; --app-muted:#7f8992;\n  --bg:#ffffff; --paper:#f7f8f6; --surface:#fcfdfb; --surface2:#eef1ee;\n  --border:#cfd6df; --border2:#9aa5b1; --frame:#2b3137;\n  --text:#1b1f23; --ink2:#454e57; --muted:#6b757e;\n  --accent:#c9780c; --accent-dark:#9a5a06; --accent-light:#f5ead8;\n  --ok:#2e7d4f; --ok-bg:#e5efe8; --warn:#8f6512; --warn-bg:#f3ecdc; --err:#b33a3a; --err-bg:#f4e2e0;\n  --sans:'Pretendard','Nanum Gothic','Malgun Gothic',sans-serif;\n  --tbl-head:#2b3137; --tbl-row:#fcfdfb; --tbl-row-alt:#f5f7f4; --tbl-hover:#f3ede1;\n  --num:'Arial Narrow','Liberation Sans Narrow','Pretendard','Nanum Gothic','Malgun Gothic',sans-serif;\n}\n@font-face{font-family:'Liberation Sans Narrow';font-style:normal;font-weight:400;font-display:swap;src:local('Liberation Sans Narrow'),local('LiberationSansNarrow-Regular'),url('fonts/LiberationSansNarrow-Regular.woff2') format('woff2');}\n@font-face{font-family:'Liberation Sans Narrow';font-style:normal;font-weight:700;font-display:swap;src:local('Liberation Sans Narrow Bold'),local('LiberationSansNarrow-Bold'),url('fonts/LiberationSansNarrow-Bold.woff2') format('woff2');}\n*{box-sizing:border-box;margin:0;padding:0;border-radius:0!important;}\nhtml,body{background:var(--app);}\nbody{font-family:var(--sans);color:var(--text);font-size:12px;line-height:1.45;letter-spacing:-0.01em;-webkit-font-smoothing:antialiased;}\ninput,select,button{font-family:inherit;letter-spacing:inherit;}\ntable,table th,table td,table input,table select,table button{font-family:var(--num)!important;}\ninput,select,td{font-variant-numeric:tabular-nums;}\n\n/* 타이틀블록 */\n.page-header{display:flex;align-items:stretch;background:var(--app);color:var(--app-text);border-bottom:1px solid var(--app-line2);min-height:58px;}\n.tb-cell{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:7px 14px;border-right:1px solid var(--app-line);min-width:0;}\n.tb-cell:last-child{border-right:none;}\n.tb-k{font-size:10px;color:var(--app-muted);white-space:nowrap;}\n.tb-v{font-size:12px;color:#e8ecef;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}\n.page-header h1{font-size:14px;font-weight:700;color:#fff;white-space:nowrap;}\n.tb-mark{flex:0 0 auto;flex-direction:row;align-items:center;gap:10px;padding:0 16px;background:var(--app2);}\n.tb-mark-sym{width:26px;height:26px;border:1.5px solid var(--accent);position:relative;}\n.tb-mark-sym::before{content:'';position:absolute;left:50%;top:-6px;bottom:-6px;border-left:1.5px solid var(--accent);}\n.tb-mark-sym::after{content:'';position:absolute;left:6px;right:6px;top:50%;border-top:1.5px solid var(--accent);transform:rotate(-35deg);}\n.tb-mark b{font-size:15px;font-weight:700;color:#fff;line-height:1;}\n.tb-mark small{display:block;font-size:10px;color:var(--app-muted);margin-top:3px;}\n.tb-title{flex:1 1 auto;}\n\n/* 조작 바 */\n.act-bar{display:flex;align-items:center;flex-wrap:wrap;background:var(--app2);border-bottom:1px solid var(--app-line2);min-height:36px;}\n.act-grp{display:flex;align-items:center;gap:6px;padding:5px 12px;border-right:1px solid var(--app-line);align-self:stretch;}\n.act-k{font-size:10.5px;color:var(--app-muted);margin-right:2px;white-space:nowrap;}\n.act-bar .btn{background:transparent;color:var(--app-text);border:1px solid var(--app-line2);font-size:11px;padding:3px 10px;height:24px;}\n.act-bar .btn:hover{background:var(--app3);border-color:#6a747d;color:#fff;}\n#save-status{font-size:10.5px;color:#7fbf98;margin-left:4px;}\n.act-spacer{flex:1;}\n\n.btn{font-size:11.5px;font-weight:500;padding:5px 12px;border:1px solid transparent;cursor:pointer;display:inline-flex;align-items:center;gap:6px;line-height:1.2;white-space:nowrap;}\n.btn-secondary{background:var(--surface);color:var(--text);border:1px solid var(--border2);}\n.btn-secondary:hover{background:#fff;border-color:var(--frame);}\n.btn-secondary.on{background:var(--accent);border-color:var(--accent);color:#fff;}\n.btn-sm{font-size:11px;padding:3px 9px;}\n\n.main{background:var(--paper);min-height:calc(100vh - 95px);padding:18px 22px 28px;}\n\n/* 카드 */\n.card{background:var(--surface);border:1px solid var(--frame);}\n.card-header{display:flex;align-items:center;gap:10px;min-height:34px;padding:0 14px 0 0;background:var(--surface2);border-bottom:1px solid var(--frame);}\n.card-header h3{font-size:12.5px;font-weight:700;padding:7px 0;}\n.card-header small{font-weight:400;color:var(--muted);font-size:10.5px;}\n.card-dot{align-self:stretch;width:34px;border-right:1px solid var(--frame);position:relative;flex:0 0 auto;}\n.card-dot::before{content:'';position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-5px 0 0 -5px;border:1.5px solid var(--accent);background:var(--accent-light);}\n.card-header .sp{flex:1;}\n\n/* 상단 블록 */\n.top-grid{display:grid;grid-template-columns:minmax(300px,0.9fr) minmax(380px,1.1fr);gap:16px;}\n.card.cmn{border-left:3px solid #3d6f9e;}\n.card.add{border-left:3px solid var(--accent);}\n.cmn-src{font-size:10.5px;padding:5px 16px;border-bottom:1px dashed var(--border);color:var(--muted);}\n.cmn-src b{color:#3d6f9e;}\n.cmn-src.warn b{color:var(--warn);}\n.fgrid{display:grid;gap:10px 16px;padding:14px 16px;}\n.fgrid.c3{grid-template-columns:repeat(3,1fr);}\n.fgrid.c4{grid-template-columns:repeat(4,1fr);}\n.field{display:flex;flex-direction:column;gap:4px;min-width:0;}\n.field label{font-size:11px;font-weight:500;color:var(--ink2);white-space:nowrap;}\n.field input,.field select,.field .ro{font-size:12.5px;border:1px solid var(--border2);padding:5px 8px;background:var(--bg);color:var(--text);outline:none;height:30px;width:100%;}\n.field input.num{font-family:var(--num);text-align:right;}\n.field input:focus,.field select:focus{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);}\n.field .ro{background:var(--surface2);border-color:var(--border);font-family:var(--num);display:flex;align-items:center;justify-content:flex-end;color:var(--accent-dark);font-weight:700;}\n.field .unit{font-size:10px;color:var(--muted);}\n.field.ref label::after{content:' (참고)';color:var(--muted);font-weight:400;}\n.sub-title{grid-column:1/-1;font-size:11px;font-weight:700;color:var(--ink2);border-bottom:1px solid var(--border);padding-bottom:3px;margin-top:2px;}\n\n/* 툴바 */\n.toolbar{background:var(--surface2);border-bottom:1px solid var(--frame);padding:6px 14px;display:flex;align-items:center;gap:8px;min-height:38px;}\n.toolbar .info{font-size:11.5px;color:var(--ink2);font-weight:600;font-family:var(--num);}\n.toolbar .sp{flex:1;}\n.legend{font-size:10.5px;color:var(--muted);}\n.legend i{display:inline-block;width:10px;height:10px;border:1px solid var(--border2);vertical-align:-1px;margin:0 3px 0 8px;}\n\n/* 표 */\n.table-wrap{overflow:auto;max-height:calc(100vh - 140px);background:var(--surface);}\n.g0-tbl{border-collapse:collapse;width:100%;font-size:11px;color:var(--text);}\n.g0-tbl thead{position:sticky;top:0;z-index:10;}\n.g0-tbl th{background:var(--tbl-head);color:#eef1f3;border:1px solid #485058;text-align:center;vertical-align:middle;padding:4px 5px;line-height:1.25;font-weight:500;font-size:10.5px;white-space:nowrap;print-color-adjust:exact;-webkit-print-color-adjust:exact;}\n.g0-tbl td{border:1px solid var(--border);padding:2px 4px;vertical-align:middle;background:var(--tbl-row);line-height:1.3;text-align:center;white-space:nowrap;height:25px;}\n.g0-tbl tbody tr.cg-alt td{background:var(--tbl-row-alt);}\n.g0-tbl tbody tr:hover td{background:var(--tbl-hover);}\n.g0-tbl td input,.g0-tbl td select{font-size:11px;min-height:22px;border:1px solid transparent;padding:1px 3px;background:transparent;color:var(--text);outline:none;width:100%;text-align:center;text-align-last:center;}\n.g0-tbl td input.tl{text-align:left;text-align-last:left;}\n.g0-tbl td select{width:auto;min-width:100%;padding-right:0;}\n.g0-tbl td input:hover,.g0-tbl td select:hover{border-color:var(--border);}\n.g0-tbl td input:focus,.g0-tbl td select:focus{background:#fffaf1;border-color:var(--accent);}\n.g0-tbl td.in{background:#fff;}\n.g0-tbl tbody tr.cg-alt td.in{background:#fbfbf8;}\n.g0-tbl td.r{text-align:right;}\n.g0-tbl td.res{color:#1b3a5c;}\n.g0-tbl td.key{font-weight:700;color:var(--accent-dark);}\n.g0-tbl td.ok{color:var(--ok);font-weight:600;}\n.g0-tbl td.chk{color:#fff;background:var(--err)!important;font-weight:700;}\n.g0-tbl td.over{color:var(--err);font-weight:700;}\n.g0-tbl td.ph{color:#c03030;}\n.g0-tbl td.cno input{font-weight:700;}\n.g0-tbl tr.c-first td{border-top:1.5px solid var(--border2);}\n.g0-tbl tr.lo td{color:var(--muted);}\n.g0-tbl .ebtn{font-size:10px;padding:0 4px;margin:0 1px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;line-height:16px;}\n.g0-tbl .ebtn:hover{border-color:var(--accent);color:var(--accent-dark);}\n.g0-tbl .ebtn.del:hover{border-color:var(--err);color:var(--err);}\n#sec-main:not(.editing) .ed{display:none!important;}\n.g0-tbl td.dist input::placeholder{color:#9aa5b1;}\n.g0-tbl td.sqo select{color:var(--accent-dark);font-weight:700;}\n\n/* 하단 블록 */\n.bot-grid{display:grid;grid-template-columns:minmax(420px,1.3fr) minmax(360px,1fr);gap:16px;align-items:start;}\n.sum-tbl{border-collapse:collapse;width:100%;font-size:11.5px;}\n.sum-tbl th,.sum-tbl td{border:1px solid var(--border);padding:5px 8px;text-align:center;white-space:nowrap;font-family:var(--num);}\n.sum-tbl thead th{background:var(--tbl-head);color:#eef1f3;border-color:#485058;font-weight:500;print-color-adjust:exact;-webkit-print-color-adjust:exact;}\n.sum-tbl tbody th{background:var(--surface2);font-weight:600;text-align:left;font-family:var(--sans);}\n.sum-tbl td.tot{font-weight:700;color:var(--accent-dark);}\n.sum-tbl td.max{color:var(--err);font-weight:700;}\n.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border);margin:14px 16px;}\n.kv > div{background:var(--surface);padding:8px 11px;}\n.kv .k{font-size:10.5px;color:var(--muted);}\n.kv .v{font-size:16px;font-weight:600;font-family:var(--num);}\n.kv .v small{font-size:10px;color:var(--muted);margin-left:3px;font-weight:400;}\n.kv .hl{box-shadow:inset 0 -2px 0 var(--accent);}\n.kv .hl .v{color:var(--accent-dark);}\n.kv input{width:70px;font-size:15px;font-family:var(--num);font-weight:600;border:1px solid var(--border2);padding:1px 4px;text-align:right;}\n.notes{padding:10px 16px 14px;font-size:11.5px;line-height:1.8;color:var(--ink2);}\n.notes li{margin-left:18px;}\n.notes .w{color:var(--err);}\n.notes .ok{color:var(--ok);}\ndetails.basis{border-top:1px solid var(--border);}\ndetails.basis summary{cursor:pointer;padding:7px 16px;font-size:11.5px;font-weight:600;color:var(--ink2);background:var(--surface2);}\ndetails.basis .notes{font-size:11px;}\n\n\n/* ── 레이아웃 / 왼쪽 바 (KEC-FCC 동일) ── */\n.app-layout{display:flex;align-items:stretch;background:var(--app);}\n.main{flex:1;min-width:0;border-left:1px solid var(--app-line2);}\n.sidebar{width:230px;flex:0 0 230px;background:var(--app);color:var(--app-text);height:calc(100vh - 95px);overflow-y:auto;position:sticky;top:0;font-size:12px;scrollbar-width:thin;scrollbar-color:#3a424a transparent;}\n.sidebar .tree-static{padding:12px 14px 6px;font-size:10.5px;color:var(--app-muted);display:flex;align-items:center;gap:8px;}\n.sidebar .tree-static::after{content:'';flex:1;border-top:1px solid var(--app-line);}\n.sidebar-section{padding:4px 0;border-bottom:1px solid var(--app-line);}\n.tree-node{position:relative;display:flex;align-items:center;gap:8px;padding:5px 12px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:2px solid transparent;color:var(--app-text);min-height:26px;}\n.tree-node:hover{background:var(--app2);color:#fff;}\n.tree-node.active{background:var(--app3);border-left-color:var(--accent);color:#fff;}\n.tree-node .tn-label{flex:1;overflow:hidden;text-overflow:ellipsis;}\n.tree-node .tn-meta{font-size:10px;color:var(--app-muted);flex:0 0 auto;font-family:var(--num);}\n.tree-node.active .tn-meta{color:#d9a35a;}\n.tree-node .tn-caret{flex:0 0 auto;width:10px;font-size:9px;color:#e0a24a;}\n.tree-node .tn-icon{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:24px;}\n.tree-node .tn-icon::before{font-size:8.5px;font-weight:600;line-height:1;color:#aab3bb;border:1px solid #56606a;padding:2px 3px;min-width:22px;text-align:center;background:var(--app);content:attr(data-t);}\n.tree-node.lv .tn-icon::before{color:#e0a24a;border-color:var(--accent);}\n.tree-node.active .tn-icon::before{background:var(--accent);border-color:var(--accent);color:#1c2024;}\n.tree-node.warn .tn-meta{color:#e57373;}\n.tree-lv-block{position:relative;padding:2px 0 6px;border-bottom:1px solid var(--app-line);}\n.tree-lv-block.fold > :not(.tree-node.lv){display:none;}\n.tree-lv-block::before{content:'';position:absolute;left:25px;top:28px;bottom:20px;border-left:1px solid #4d565f;}\n.tree-lv-block > .tree-node.lv{font-weight:600;color:#eef1f3;}\n.tree-lv-block > .tree-node:not(.lv){padding-left:34px;}\n.tree-lv-block > .tree-node:not(.lv)::after{content:'';position:absolute;left:24px;width:8px;top:50%;border-top:1px solid #4d565f;}\n.tree-node.fd{color:#e8a35a;}\n.tree-node.fd .tn-label{color:#e8a35a;}\n.tree-node.dis{opacity:.5;cursor:default;}\n.tree-add-row{padding:3px 12px 3px 34px;}\n.tree-add-row button{font-size:10.5px;padding:3px 8px;width:100%;text-align:left;background:transparent;color:var(--app-muted);border:1px dashed #434b53;cursor:pointer;}\n.tree-add-row button:hover{color:#e0a24a;border-color:var(--accent);}\n.view{display:none;}\n.view.on{display:flex;flex-direction:column;gap:16px;}\n.std-tbl{border-collapse:collapse;width:100%;font-size:11.5px;}\n.std-tbl th,.std-tbl td{border:1px solid var(--border);padding:3px 6px;text-align:center;}\n.std-tbl th{background:var(--tbl-head);color:#eef1f3;border-color:#485058;font-weight:500;}\n.std-tbl input,.std-tbl select{width:100%;border:1px solid transparent;background:transparent;padding:2px 4px;font-size:11.5px;text-align:center;font-family:var(--num);}\n.std-tbl input:focus,.std-tbl select:focus{border-color:var(--accent);background:#fffaf1;outline:none;}\n.std-note{font-size:10.5px;color:var(--muted);padding:6px 16px 12px;line-height:1.6;}\n.dp-tools{display:flex;gap:6px;}\n\n/* ── 회로 1행 양식 ── */\n.g0-tbl th.c-no{min-width:0;width:38px;padding:4px 2px;}\n.g0-tbl td.cno{width:38px;padding:2px 1px;}\n.g0-tbl td.cno input{padding:1px 0;}\n.g0-tbl td.ld{cursor:pointer;text-align:left;white-space:normal;line-height:1.35;padding:3px 6px;}\n.g0-tbl td.ld:hover{background:#fff4e2!important;box-shadow:inset 0 0 0 1px var(--accent);}\n.g0-tbl td.ld.nm{font-weight:600;white-space:nowrap;}\n.g0-tbl td.ld.cn{font-size:10.5px;color:var(--ink2);min-width:170px;max-width:260px;}\n.g0-tbl td.ld .ph0{color:#9aa5b1;font-weight:400;}\n/* ── 부하 입력 팝업 ── */\n.lm-back{position:fixed;inset:0;background:rgba(20,24,28,.55);z-index:9000;display:none;align-items:flex-start;justify-content:center;padding:50px 16px;overflow:auto;}\n.lm-back.open{display:flex;}\n.lm-box{background:var(--surface);border:1px solid var(--frame);width:min(1100px,100%);box-shadow:0 10px 40px rgba(0,0,0,.35);}\n.lm-body{display:grid;grid-template-columns:330px 1fr;min-height:420px;}\n.lm-lib{border-right:1px solid var(--border);display:flex;flex-direction:column;background:var(--surface2);}\n.lm-lib-top{display:flex;gap:6px;padding:10px;}\n.lm-lib-top input,.lm-lib-top select{height:28px;border:1px solid var(--border2);padding:2px 6px;font-size:12px;background:#fff;}\n.lm-lib-top input{flex:1;min-width:0;}\n.lm-lib-list{flex:1;overflow:auto;max-height:440px;border-top:1px solid var(--border);}\n.lm-lib-list .cat{font-size:10.5px;font-weight:700;color:var(--muted);padding:6px 10px 2px;background:var(--surface2);position:sticky;top:0;}\n.lm-lib-list .it{display:flex;gap:6px;align-items:center;padding:4px 10px;cursor:pointer;border-bottom:1px solid #e3e7e3;background:#fff;font-size:11.5px;}\n.lm-lib-list .it:hover{background:var(--accent-light);}\n.lm-lib-list .it b{font-weight:600;flex:1;}\n.lm-lib-list .it .sp1{font-family:var(--num);color:var(--accent-dark);}\n.lm-lib-list .it .nt{font-size:10px;color:var(--muted);}\n.lm-hint{font-size:10.5px;color:var(--muted);padding:6px 10px;}\n.lm-sel{padding:12px 16px;}\n.lm-row1{display:flex;gap:12px;margin-bottom:10px;}\n.lm-tbl td input{text-align:center;}\n.lm-tbl td input.tl{text-align:left;}\n.lm-prev{border:1px dashed var(--border2);background:#fff;padding:7px 9px;min-height:34px;font-size:12px;line-height:1.5;}\n.lm-foot{display:flex;justify-content:flex-end;gap:8px;padding:10px 16px;border-top:1px solid var(--frame);background:var(--surface2);}\n.lm-apply{background:var(--accent);border-color:var(--accent);color:#fff;padding:5px 22px;}\n.lm-apply:hover{background:var(--accent-dark);}\n.lm-lib-list .it{align-items:flex-start;}\n.lm-lib-list .it .no{font-family:var(--num);color:var(--muted);width:20px;flex:0 0 auto;text-align:right;}\n.lm-lib-list .it .sl{font-family:var(--num);color:var(--accent-dark);font-size:11px;white-space:normal;}\n\n/* 분전반 정보 압축 띠 */\n.dp-strip{padding:0;margin-bottom:10px;}\n.ds-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:5px 10px;}\n.ds-row + .ds-row{border-top:1px dashed var(--border);background:var(--surface2);}\n.ds-row label{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--ink2);white-space:nowrap;}\n.ds-row label.ref{color:var(--muted);}\n.ds-row input,.ds-row select{height:24px;border:1px solid var(--border2);padding:1px 5px;font-size:12px;background:#fff;color:var(--text);outline:none;}\n.ds-row input.num{text-align:right;font-family:var(--num);}\n.ds-row input:focus,.ds-row select:focus{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);}\n.ds-row b{font-family:var(--num);color:var(--accent-dark);font-size:12px;}\n.ds-tag,.ds-tag2{font-size:9px;font-weight:700;padding:2px 5px;border:1px solid var(--accent);color:var(--accent-dark);background:var(--accent-light);}\n.ds-tag2{border-color:var(--border2);color:var(--ink2);background:#fff;}\n.ds-ro{font-size:11px;color:var(--muted);}\n.ds-row .sp{flex:1;}\n#view-dp.on{gap:10px;}\n/* 수동/확장 표시 */\n.g0-tbl td.man{background:#fff3c4!important;}\n.g0-tbl td.man select{color:#8a5a00;}\n.g0-tbl td.ext{color:#1f5fa8;font-weight:700;}\n.g0-tbl td.dist input{padding:1px 0;}\n\n/* 합계부 = 표 아래 tfoot (엑셀 41~44행 형식) */\n.g0-tbl tfoot td{background:var(--surface2)!important;border:1px solid var(--border);padding:2px 6px;height:24px;font-size:11px;white-space:nowrap;}\n.g0-tbl tfoot tr.f1 td{border-top:2px solid var(--frame);}\n.g0-tbl tfoot td.fl{text-align:left;font-weight:700;font-family:var(--sans)!important;}\n.g0-tbl tfoot td.tot{font-weight:700;color:var(--accent-dark);}\n.g0-tbl tfoot td.max{color:var(--err);font-weight:700;}\n.g0-tbl tfoot td.fk{background:#e2e7e2!important;font-weight:700;font-family:var(--sans)!important;}\n.g0-tbl tfoot td.fv{font-weight:700;color:var(--accent-dark);font-size:12px;}\n.g0-tbl tfoot td.l{text-align:left;}\n.g0-tbl tfoot .fs{font-size:10px;color:var(--muted);font-weight:400;text-align:left;}\n.g0-tbl tfoot td.fw{color:var(--err);}\n.g0-tbl tfoot td.fo{color:var(--ok);}\n.g0-tbl td.dfc input{padding:1px 0;}\n.table-wrap{max-height:none;}\n.note-bar{display:flex;gap:10px;align-items:flex-start;padding:6px 12px;}\n.note-bar > b{font-size:11px;padding-top:2px;}\n.note-bar .notes{padding:0;font-size:11px;line-height:1.6;flex:1;}\n#sec-main{margin-bottom:0;}\n\n.g0-tbl input[type=number]::-webkit-inner-spin-button,.g0-tbl input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}\n.g0-tbl input[type=number]{-moz-appearance:textfield;appearance:textfield;}\n.g0-tbl td.ld.cn{min-width:200px;max-width:280px;}\n\n/* 회로 표와 합계 사이 빈 줄 1개 */\n.g0-tbl tfoot tr.f-gap td{background:transparent!important;border:none!important;height:25px;padding:0;}\n.g0-tbl tfoot tr.f-gap + tr td{border-top:2px solid var(--frame);}\n\n.g0-tbl th.c-df,.g0-tbl th.c-dist{min-width:0;width:30px;padding:4px 1px;}\n.g0-tbl td.dfc,.g0-tbl td.dist{width:30px;padding:2px 0;}\n.g0-tbl td.dfc input,.g0-tbl td.dist input{padding:1px 0;font-size:10.5px;}\n.g0-tbl td.ld.nm{min-width:160px;}\n\n.g0-tbl tr.blank td{height:25px;}\n.g0-tbl tr.blank td.ld:hover::after{content:'＋ 회로 추가';color:var(--accent-dark);font-size:10.5px;}\n\n.ds-row label.kec input{border-style:dashed;background:#f6f9fc;}\n.ds-row .kec-note{font-size:10px;color:#3d6f9e;}\n\n/* 끌어서 이동 */\n.g0-tbl .rd-h{cursor:grab;color:var(--accent);font-size:13px;margin-right:3px;user-select:none;}\n.g0-tbl tr.rd-top td{box-shadow:inset 0 2px 0 var(--accent);}\n.g0-tbl tr.rd-bot td{box-shadow:inset 0 -2px 0 var(--accent);}\n.g0-tbl tr.rd-src{opacity:.45;}\n\n.g0-tbl td.phx{color:var(--ink2);font-weight:600;}\n\n/* 조명제어 R · 계량 WH */\n.g0-tbl td.nt{white-space:nowrap;}\n.g0-tbl td.nt .tag{font-weight:700;color:var(--text);margin-right:4px;font-size:11px;}\n.g0-tbl td.nt input{width:auto;min-width:40px;display:inline-block;}\n#sec-main.marking #cbody tr[data-ci]{cursor:pointer;}\n#sec-main.marking #cbody tr[data-ci] td{opacity:.75;}\n#sec-main.marking #cbody tr[data-ci]:hover td{background:#fff4e2!important;opacity:1;}\n#sec-main.marking #cbody tr.mk-on td{background:#fff3c4!important;opacity:1;}\n.mark-hint{font-size:11px;color:var(--accent-dark);font-weight:600;}\n\n.g0-tbl tfoot .fs b.fo{color:var(--ok);} .g0-tbl tfoot .fs b.fw{color:var(--err);}\n\n.g0-tbl td.note-cn{text-align:left;font-weight:700;color:var(--text);white-space:nowrap;padding:3px 6px;}\n\n.std-tbl .ebtn{font-size:10px;padding:0 5px;border:1px solid var(--border);background:var(--surface);cursor:pointer;line-height:16px;}\n.std-tbl .ebtn:hover{border-color:var(--err);color:var(--err);}\n.lm-tbl .ebtn{font-size:10px;padding:0 4px;margin:0 1px;border:1px solid var(--border);background:var(--surface);cursor:pointer;line-height:16px;}\n\n@media print{\n  .sidebar,.lm-back,.page-header,.act-bar,details.basis{display:none!important;}\n  .main{border:none;}\n  #view-dp.on{gap:6px;}\n  .dp-strip{margin-bottom:0;}\n  .ds-row select{appearance:none;-webkit-appearance:none;border-color:transparent;}\n  .ds-row input{border-color:transparent;}\n  .g0-tbl td{height:19px;padding:0 3px;line-height:1.2;}\n  .g0-tbl tfoot td{height:19px;}\n  .g0-tbl tfoot tr.f-gap td{height:14px;}\n  .g0-tbl thead th{padding:2px 4px;}\n  .g0-tbl td input,.g0-tbl td select{min-height:0!important;height:16px;padding:0 1px;line-height:16px;}\n  .g0-tbl td.ld{padding:1px 4px;line-height:1.15;}\n  .g0-tbl td.ld.cn{font-size:10px;}\n  .ds-row{padding:3px 10px;}\n  .note-bar{padding:2px 10px;}\n  .note-bar .notes{font-size:10px;line-height:1.45;}\n  body{filter:grayscale(100%);}  /* 출력: 그레이스케일 */\n  .ph0,.note-bar.empty,#sec-bot:has(.note-bar.empty),#sec-main .card-header small,.kec-note{display:none!important;}  /* 작업용 안내 문구는 출력 제외 */\n  @page{size:A3 landscape;margin:22mm 10mm 16mm 10mm;}  /* 위 22mm: 머릿말 자리 · 아래 16mm: 페이지 번호 자리 */\n  html,body,.main{background:#fff;}\n  .no-print,.ed,.toolbar .btn{display:none!important;}\n  .main{padding:0;gap:8px;}\n  .table-wrap{max-height:none;overflow:visible;}\n  .card{break-inside:avoid;}\n  #sec-main{break-inside:auto;}\n  .g0-tbl td input,.g0-tbl td select{border:none!important;appearance:none;-webkit-appearance:none;}\n}\n";
+function bake(root){ root.querySelectorAll('input').forEach(i=>{ if(i.type==='checkbox'){ if(i.checked) i.setAttribute('checked',''); else i.removeAttribute('checked'); } else i.setAttribute('value',i.value); });
+  root.querySelectorAll('select').forEach(sl=>{ [...sl.options].forEach(o=>{ if(o.value===sl.value) o.setAttribute('selected','selected'); else o.removeAttribute('selected'); }); }); }
+function panelPageHtml(p){
+  const keep=S.sel; S.sel=p.id; renderAll();
+  const v=document.getElementById('view-dp'); bake(v);
+  const c=v.cloneNode(true); c.querySelectorAll('.no-print,.ed,details.basis,#g0-link-tag,.kec-note').forEach(x=>x.remove()); c.querySelectorAll('li.g0-wk').forEach(x=>x.remove()); { const nb=c.querySelector('.note-bar'); if(nb && !nb.querySelector('li')) nb.closest('section')?.remove(); } c.querySelectorAll('[disabled],[readonly]').forEach(x=>{ x.removeAttribute('disabled'); x.removeAttribute('readonly'); });
+  c.removeAttribute('id'); c.classList.add('on');
+  S.sel=keep; return c.outerHTML;
+}
+function printWindow(all){
+  if(!all && S.sel==='std'){ alert('분전반을 선택한 뒤 인쇄하세요. (전체 분전반은 [🖨 전체 분전반])'); return null; }
+  const list=all?S.panels.slice():[curPanel()].filter(Boolean); if(!list.length){ alert('인쇄할 분전반이 없습니다.'); return null; }
+  const pages=list.map(p=>`<main class="main g0p">${panelPageHtml(p)}</main>`).join('');
+  renderAll();
+  const t=(S.common.proj||'KEC')+'_분기일반_'+(all?'전체':(list[0].name||''));
+  const w=window.open('','_blank','width=1200,height=850'); if(!w){ alert('팝업이 차단되었습니다. 이 페이지의 팝업을 허용하세요.'); return null; }
+  w.document.open();
+  w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>${esc(t)}</title><style>${G0_PRINT_CSS}
+#view-dp,.view{display:flex!important;flex-direction:column;gap:10px;} .main.g0p{min-height:0;border:none;} .main.g0p + .main.g0p{break-before:page;page-break-before:always;}
+@media screen{html,body{background:#7a8087;} .main.g0p{background:#fff;max-width:1560px;margin:12px auto;padding:14px;}}</style></head><body>${pages}<script>setTimeout(function(){window.focus();window.print();},500);<\/script></body></html>`);
+  w.document.close();
+  return w;
+}
+function printPanels(all){ return printWindow(!!all); }
+
+/* ════════ KEC-FCC 연결 API ════════ */
+function exportState(){ const o=JSON.parse(JSON.stringify(S)); delete o.lib; delete o.trs; delete o.lvs; delete o._sample; delete o._legacy; o.panels.forEach(p=>{ delete p._link; delete p._bus; }); o.libCustom=JSON.stringify(S.lib)!==JSON.stringify(LIB_DEFAULT)?S.lib:undefined; return o; }
+function importState(d){
+  if(d && Array.isArray(d.panels)){ const n=JSON.parse(JSON.stringify(d)); n.ver=3; n.common=Object.assign({},COMMON_DEFAULT); n.std=Object.assign({},STD_DEFAULT,n.std); n.lib=n.libCustom||JSON.parse(JSON.stringify(LIB_DEFAULT)); delete n.libCustom; S=n; }
+  else { S={ver:3,common:Object.assign({},COMMON_DEFAULT),std:Object.assign({},STD_DEFAULT),lib:JSON.parse(JSON.stringify(LIB_DEFAULT)),panels:[],sel:'std'}; }
+  normAll(); liveCommon(); syncLinks(); if(isShown()) renderAll(); pushLoads(); kecTree();
+}
+function show(){
+  try{ if(Object.keys(window.FEEDER_BUS||{}).length===0 && kecFeeders().length && typeof runFeederCalc==='function') runFeederCalc(); }catch(e){}
+  renderAll(); pushLoads();
+}
+window.G0={go,open,show,addCircuit,addPanel,addPanelPick,copyPanel,cpC,delC,delPanel,exportJSON,importJSON,lmAdd,lmApply,lmClose,lmDel,lmDm,lmLib,lmMv,lmOpen,lmPick,mvC,
+  resetSample,setMark,sortCircuits,toggleEdit,addFeederFor,printPanels,printWindow,exportState,importState,onFeederCalc,feederLoad,treeNode,treeOrphans,pushLoads,
+  get state(){ return S; }, calc:p=>calcOf(p)};
+liveCommon(); normAll();
+
+})();
+</script>
 <script>
 /* ── 시각 보조 전용 (계산 로직과 무관) ──────────────────────────────
    타이틀블록 공사명/작성일을 #proj-name/#proj-date 값으로 표시
@@ -6688,6 +7930,7 @@ function printSummary() {
       <label><input type="checkbox" class="pa-chk" value="1" checked> 전기실 (전원조건·변압기·저압반) <small>(A4 세로)</small></label>
       <label><input type="checkbox" class="pa-chk" value="2" checked> 간선 계산서 <small>(A4 가로)</small></label>
       <label><input type="checkbox" class="pa-chk" value="3" checked> 분기(동력) 계산서 — 입력 + 계산결과 <small>(A4 가로)</small></label>
+      <label><input type="checkbox" class="pa-chk" value="7" checked> 분기(일반) 계산서 — 분전반별 1장 <small>(A3 가로, 그레이스케일)</small></label>
       <label><input type="checkbox" class="pa-chk" value="6" checked> 참조 DATA <small>(A4 세로, 마지막 단계)</small></label>
     </div>
     <div class="pa-body" style="border-top:1px solid var(--border);padding-top:8px;">
@@ -6769,12 +8012,12 @@ const PA = {jobs: [], cur: -1, win: null};
 function doPrintAll() {
   const picked = [...document.querySelectorAll('.pa-chk')].filter(c => c.checked).map(c => +c.value);
   if (!picked.length) { alert('인쇄할 구간을 선택하세요.'); return; }
-  const order = [1, 5, 2, 3, 6];
+  const order = [1, 5, 2, 3, 7, 6];
   const list = order.filter(t => picked.includes(t));
   try { if (list.includes(3)) runCalc(); } catch (e) {}
   try { if (list.includes(2)) runFeederCalc(); } catch (e) {}
   const secs = [];
-  list.filter(t => t !== 6).forEach(t => { const pd = printTab(t, true); if (pd) secs.push({orientation: pd.orientation, title: pd.title, html: pd.html}); });
+  list.filter(t => t !== 6 && t !== 7).forEach(t => { const pd = printTab(t, true); if (pd) secs.push({orientation: pd.orientation, title: pd.title, html: pd.html}); });
   const projName = document.getElementById('proj-name')?.value?.trim() || '';
   const projDate = document.getElementById('proj-date')?.value || '';
   const split = document.getElementById('pa-split')?.checked;
@@ -6786,6 +8029,7 @@ function doPrintAll() {
   const nm = t => String(t || '').split('—').pop().trim();
   PA.jobs = groups.map((g, i) => ({kind: 'main', label: g.map(x => nm(x.title)).join(' · '), ori: g.every(x => x.orientation === 'landscape') ? 'A4 가로' : (g.every(x => x.orientation === 'portrait') ? 'A4 세로' : 'A4 세로·가로'),
     data: {tabNo: 0, sections: g, title: projName || 'KEC 분기계산서', fileTitle: stamp + '-' + (i + 1), date: projDate}, file: stamp + '-' + (i + 1), state: 'wait'}));
+  if (list.includes(7) && window.G0 && G0.state.panels.length) PA.jobs.push({kind: 'g0', label: '분기(일반) 계산서 ' + G0.state.panels.length + '면', ori: 'A3 가로', file: stamp + '-' + (PA.jobs.length + 1), state: 'wait'});
   if (list.includes(6)) {
     const f = stamp + '-' + (PA.jobs.length + 1);
     PA.jobs.push({kind: 'ref', label: '참조 DATA', ori: 'A4 세로', file: f, state: 'wait',
@@ -6805,7 +8049,8 @@ function paOpen(i) {
     try { sessionStorage.setItem('kec_print_data', JSON.stringify(j.data)); }
     catch (e) { alert('데이터 저장 실패 (용량 초과일 수 있습니다): ' + e.message); return; }
     PA.win = window.open('KEC_print.html?tab=all', '_blank', 'width=1000,height=800');
-  } else PA.win = window.open(j.url, '_blank', 'width=900,height=800');
+  } else if (j.kind === 'g0') { PA.win = window.G0 ? G0.printWindow(true) : null; }
+  else PA.win = window.open(j.url, '_blank', 'width=900,height=800');
   j.state = 'open';
   paRender();
 }
