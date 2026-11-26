@@ -1331,6 +1331,10 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
     <select id="g0-add-sel" title="추가할 분전반: 간선(PNL. NAME) 중 아직 계산서가 없는 것"></select>
     <button class="btn btn-secondary btn-sm" onclick="G0.addPanelPick()">＋ 분전반</button>
     <button class="btn btn-secondary btn-sm" onclick="G0.printPanels(true)" title="모든 분전반 계산서 인쇄 (A3 가로, 분전반별 1장)">🖨 전체 분전반</button>
+    <button class="btn btn-secondary btn-sm" onclick="G0.xlExportOnly()" title="분기(일반) 분전반·회로를 엑셀로 (시트 '분전반(일반)', '회로(일반)') — 고친 뒤 [엑셀 가져오기]로 다시 읽음">엑셀 내보내기</button>
+    <button class="btn btn-secondary btn-sm" onclick="document.getElementById('g0-xl-in').click()" title="분기(일반) 엑셀(시트 '분전반(일반)', '회로(일반)')로 현재 분기(일반) 계산서 교체">엑셀 가져오기</button>
+    <input type="file" id="g0-xl-in" accept=".xlsx,.xls" style="display:none" onchange="G0.xlImportFile(this)">
+    <button class="btn btn-secondary btn-sm" onclick="G0.exportJSON()" title="분기(일반)만 JSON으로 저장">JSON 내보내기</button>
     <button class="btn btn-secondary btn-sm" onclick="document.getElementById('g0-file-in').click()" title="분기(일반) 단독 파일(KEC-DB·G0 저장 JSON)에서 분전반 가져오기">JSON 가져오기</button>
     <input type="file" id="g0-file-in" accept=".json" style="display:none" onchange="G0.importJSON(this)">
     <button class="btn btn-secondary btn-sm" onclick="G0.resetSample()">샘플 복원</button>
@@ -6745,8 +6749,8 @@ function importLoadsFromExcel(input) {
   const rd0 = new FileReader();
   rd0.onload = function(ev) {
     let wb0 = null; try { wb0 = XLSX.read(ev.target.result, {type:'array'}); } catch (e) {}
-    if (wb0 && ['변압기','저압반','간선','분기'].some(n => wb0.SheetNames.includes(n))) {
-      if (!confirm('입력DATA 엑셀로 현재 입력(변압기·저압반·간선·분기 중 시트가 있는 항목)을 교체합니다. 계속할까요?')) { input.value = ''; return; }
+    if (wb0 && ['변압기','저압반','간선','분기','분전반(일반)','회로(일반)'].some(n => wb0.SheetNames.includes(n))) {
+      if (!confirm('입력DATA 엑셀로 현재 입력(변압기·저압반·간선·분기·분기(일반) 중 시트가 있는 항목)을 교체합니다. 계속할까요?')) { input.value = ''; return; }
       try { const r = importInputExcel(wb0); alert('가져오기 완료 — 변압기 ' + (r.tr ?? '-') + ' · 저압반 ' + (r.lv ?? '-') + ' · 간선 ' + (r.fd ?? '-') + ' · 분기 ' + (r.br ?? '-') + (r.skipped ? '\n※ 저압반명을 찾지 못한 분기 ' + r.skipped + '건은 첫 저압반에 배정' : '')); }
       catch (err) { alert('Excel 가져오기 실패: ' + err.message); }
       input.value = ''; return;
@@ -6871,6 +6875,11 @@ function exportResultsToExcel() {
     const M = c.loadType === '전동기';
     return [lvName[c.lvId] || '', c.dp, c.name, M ? 'M' : 'G', c.usage, c.phase, +c.volt, M ? +c.kw : +c.kva, +c.demand, M ? c.startKey : '', c.method, +c.len];
   }), [12, 12, 16, 9, 7, 9, 8, 14, 8, 11, 8, 8]);
+  if (window.G0 && G0.state && G0.state.panels && G0.state.panels.length) {   // 분기(일반) 2026-11-26
+    const gx = G0.xlSheets();
+    const w1 = XLSX.utils.aoa_to_sheet(gx.panel); w1['!cols'] = gx.panel[0].map((h, i) => ({wch: i === 0 ? 14 : 12})); XLSX.utils.book_append_sheet(wb, w1, '분전반(일반)');
+    const w2 = XLSX.utils.aoa_to_sheet(gx.circ); w2['!cols'] = gx.circ[0].map((h, i) => ({wch: [12, 9, 18, 44][i] || 10})); XLSX.utils.book_append_sheet(wb, w2, '회로(일반)');
+  }
   const pname = (D.project.name || 'KEC_계산서').replace(/[\\/:*?"<>|]/g, '_');
   XLSX.writeFile(wb, pname + '_입력DATA.xlsx');
 }
@@ -6910,7 +6919,9 @@ function importInputExcel(wb) {
     return c;
   });
   applyProjectData(D);
-  return {tr: tr && tr.length, lv: lv && lv.length, fd: fd && fd.length, br: br && br.length, skipped};
+  let g = null; const gp = sh('분전반(일반)'), gc = sh('회로(일반)');
+  if ((gp || gc) && window.G0 && G0.xlImport) { try { g = G0.xlImport(gp || [], gc || []); } catch (e) { console.warn('G0 xl', e); } }   // 분기(일반) 2026-11-26
+  return {tr: tr && tr.length, lv: lv && lv.length, fd: fd && fd.length, br: br && br.length, skipped, g};
 }
 
 // ═══════════════════════════════════════════════════════════════════
@@ -8120,7 +8131,63 @@ function renameLinked(oldN,newN){   // 간선 PNL. NAME이 바뀌면 같은 이�
   S.panels.forEach(p=>{ if((p.from||'').trim()===oldN){ p.from=newN; ch=true; } });
   if(ch){ syncLinks(); if(isShown()) renderAll(); save(); }
 }
-window.G0={go,open,show,renameLinked,addCircuit,addPanel,addPanelPick,copyPanel,cpC,delC,delPanel,exportJSON,importJSON,lmAdd,lmApply,lmClose,lmDel,lmDm,lmLib,lmMv,lmOpen,lmPick,mvC,
+/* ── 분기(일반) 엑셀 내보내기·가져오기 (2026-11-26) — 시트 '분전반(일반)', '회로(일반)' ── */
+const XL_G_PANEL=['분전반명','구분','설치위치','설치형태','FROM','전원방식','거리[m]','별도장치','SPD','분기 원거리[m]','전압강하 기준[%]','최대 단락[kA]','최소 단락[kA]'];
+const XL_G_CIRC=['분전반명','회로번호','부하명','접속부하 (사양 = VA × 수량 ; …)','수용률[%]','수용률 구분','상(빈칸=자동)','종류','극수','AT(빈칸=자동)','전선','굵기(빈칸=자동)','공사방법','거리[m]','제어 R','계량 WH','부하만','비고'];
+const XL_SYS={'3P4W':'3상 4선 380/220V','3P3W':'3상 3선 380V','1P2W':'1상 2선 220V'};
+function xlSheets(){
+  const P=[], C=[];
+  S.panels.forEach(p=>{
+    P.push([p.name||'',p.kind||'일반',p.loc||'',p.mount||'매입형',p.from||'',XL_SYS[p.sys]||p.sys||'',p.len??'',p.boxExtra===''||p.boxExtra==null?'자동':(p.boxExtra==='1'?'있음':'없음'),String(p.spd)==='0'?'없음':'있음',p.far??'',p.vdLim??'',p.iscMax??'',p.iscMin??'']);
+    (p.circuits||[]).forEach(c=>{
+      const loads=(c.loads||[]).filter(l=>String(l.spec||'').trim()||+l.va).map(l=>`${l.spec||''} = ${l.va||0}VA × ${l.qty??1}`).join(' ; ');
+      C.push([p.name||'',c.no||'',c.title||'',loads,c.df??100,c.dmCat||'',c.phaseFix||'',c.type||'',c.poles||2,c.at||'',c.wire||'',c.sq||'',c.method||'',c.dist??'',c.ctrl?'O':'',c.meter?'O':'',c.loadOnly?'O':'',c.note||'']); });
+  });
+  return {panel:[XL_G_PANEL].concat(P), circ:[XL_G_CIRC].concat(C)};
+}
+function xlImport(pr, cr){   // pr·cr = sheet_to_json 결과 (머리글 = 위 이름)
+  const sysOf=v=>{ v=String(v||''); if(/1상|1P/i.test(v)) return '1P2W'; if(/3상\s*3선|3P3W/i.test(v)) return '3P3W'; return '3P4W'; };
+  const yes=v=>/^(o|y|1|있음|true|v|●|○)$/i.test(String(v||'').trim());
+  const s=v=>v==null?'':String(v).trim();
+  const panels=pr.filter(r=>s(r['분전반명'])).map(r=>{ const ex=s(r['별도장치']);
+    return mkPanel({name:s(r['분전반명']),kind:s(r['구분'])||'일반',loc:s(r['설치위치']),mount:s(r['설치형태'])||'매입형',from:s(r['FROM']),sys:sysOf(r['전원방식']),len:s(r['거리[m]']),
+      boxExtra:ex==='있음'?'1':(ex==='없음'?'0':''),spd:s(r['SPD'])==='없음'?'0':'1',far:s(r['분기 원거리[m]'])||35,vdLim:s(r['전압강하 기준[%]'])||3,iscMax:s(r['최대 단락[kA]']),iscMin:s(r['최소 단락[kA]']),circuits:[]}); });
+  const byName={}; panels.forEach(p=>byName[p.name]=p);
+  let orphan=0;
+  cr.forEach(r=>{ const pn=s(r['분전반명']); let p=byName[pn];
+    if(!p){ if(!pn) { orphan++; return; } p=mkPanel({name:pn,circuits:[]}); panels.push(p); byName[pn]=p; }
+    const loads=s(r[XL_G_CIRC[3]]).split(/\s*;\s*/).filter(Boolean).map(t=>{ const m=t.match(/^(.*?)\s*=\s*([\d.]+)\s*VA\s*[×xX*]\s*([\d.]+)\s*$/);
+      return m?{spec:m[1].trim(),va:+m[2],qty:+m[3]}:{spec:t,va:parseVA(t),qty:1}; });
+    const c=mkCircuit(s(r['회로번호']),s(r['부하명']),[],{df:r['수용률[%]']===''||r['수용률[%]']==null?100:+r['수용률[%]'],dmCat:s(r['수용률 구분']),phaseFix:s(r['상(빈칸=자동)']),
+      type:s(r['종류'])||'CBR',poles:+r['극수']||2,at:s(r['AT(빈칸=자동)']),wire:s(r['전선'])||'HFIX',sq:s(r['굵기(빈칸=자동)']),method:s(r['공사방법'])||'A1',dist:s(r['거리[m]']),
+      ctrl:yes(r['제어 R']),meter:yes(r['계량 WH']),loadOnly:yes(r['부하만']),note:s(r['비고'])});
+    c.loads=loads; p.circuits.push(c); });
+  panels.forEach(p=>{ if(!p.circuits.length) p.circuits.push(mkCircuit('','',[])); });
+  const d=exportState(); d.panels=panels; d.sel=panels[0]?panels[0].id:'std';
+  importState(d);
+  return {panels:panels.length, circuits:panels.reduce((a,p)=>a+p.circuits.length,0), orphan};
+}
+function xlExportOnly(){   // 분기(일반)만 엑셀로
+  if(typeof XLSX==='undefined'){ alert('Excel 라이브러리를 불러오지 못했습니다.'); return; }
+  const x=xlSheets(), wb=XLSX.utils.book_new();
+  const ws1=XLSX.utils.aoa_to_sheet(x.panel); ws1['!cols']=XL_G_PANEL.map((h,i)=>({wch:i===0?14:12})); XLSX.utils.book_append_sheet(wb,ws1,'분전반(일반)');
+  const ws2=XLSX.utils.aoa_to_sheet(x.circ); ws2['!cols']=XL_G_CIRC.map((h,i)=>({wch:[12,9,18,44][i]||10})); XLSX.utils.book_append_sheet(wb,ws2,'회로(일반)');
+  XLSX.writeFile(wb,((S.common.proj||'KEC')+'_분기일반_입력DATA.xlsx').replace(/[\\/:*?"<>|]/g,'_'));
+}
+function xlImportFile(inp){
+  const f=inp.files&&inp.files[0]; if(!f) return;
+  if(typeof XLSX==='undefined'){ alert('Excel 라이브러리를 불러오지 못했습니다.'); inp.value=''; return; }
+  const rd=new FileReader();
+  rd.onload=e=>{ try{ const wb=XLSX.read(e.target.result,{type:'array'}), sh=n=>wb.Sheets[n]?XLSX.utils.sheet_to_json(wb.Sheets[n],{defval:''}):null;
+      const pr=sh('분전반(일반)'), cr=sh('회로(일반)');
+      if(!pr&&!cr){ alert("시트 '분전반(일반)' · '회로(일반)'이 없습니다. (분기(일반) [엑셀 내보내기] 파일 형식)"); return; }
+      if(!confirm('엑셀의 분전반 '+(pr?pr.filter(r=>String(r['분전반명']||'').trim()).length:0)+'개로 현재 분기(일반) 계산서를 바꿉니다. 계속할까요?')) return;
+      const r=xlImport(pr||[],cr||[]); alert('분기(일반) 가져오기 완료 — 분전반 '+r.panels+' · 회로 '+r.circuits+(r.orphan?'\n※ 분전반명이 빈 회로 '+r.orphan+'건은 제외':''));
+    }catch(err){ alert('엑셀 가져오기 실패: '+err.message); } finally{ inp.value=''; } };
+  rd.readAsArrayBuffer(f);
+}
+
+window.G0={xlSheets,xlImport,xlExportOnly,xlImportFile,go,open,show,renameLinked,addCircuit,addPanel,addPanelPick,copyPanel,cpC,delC,delPanel,exportJSON,importJSON,lmAdd,lmApply,lmClose,lmDel,lmDm,lmLib,lmMv,lmOpen,lmPick,mvC,
   resetSample,setMark,sortCircuits,toggleEdit,boxInfo,boxClose,boxTab,sldPrint,sldOpen,addFeederFor,printPanels,printWindow,exportState,importState,onFeederCalc,feederLoad,dpInfo,treeOrphans,pushLoads,
   get state(){ return S; }, calc:p=>calcOf(p)};
 liveCommon(); normAll();
