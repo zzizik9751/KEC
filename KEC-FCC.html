@@ -943,7 +943,7 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
 <body>
 
 <header class="page-header no-print" role="banner">
-  <div class="tb-cell tb-mark"><span class="tb-mark-sym" aria-hidden="true"></span><div><b>KEC-FCC</b><small>Feeder &amp; Circuit Calculator <span class="rev-tag" title="리비전 (년월일시분)">v2611271801</span></small></div></div>
+  <div class="tb-cell tb-mark"><span class="tb-mark-sym" aria-hidden="true"></span><div><b>KEC-FCC</b><small>Feeder &amp; Circuit Calculator <span class="rev-tag" title="리비전 (년월일시분)">v2611271818</span></small></div></div>
   <div class="tb-cell tb-title"><span class="tb-k">계산서명</span><h1>간선·분기회로 과전류보호장치 및 도체 선정 계산서</h1></div>
   <div class="tb-cell tb-proj"><span class="tb-k">공사명</span><span class="tb-v empty" id="tb-proj">미입력</span></div>
   <div class="tb-cell tb-std"><span class="tb-k">적용 기준</span><span class="tb-v mono">KS C IEC 60364-5-52 / KEC 232</span></div>
@@ -9265,7 +9265,7 @@ function printFeederSummary() {
       + '<table class="tb">' + colg(W2) + '<thead>' + HEAD2 + '</thead><tbody>' + rows2 + '</tbody></table>' + foot(2, items, f, dp) + '</div>';
     } finally { WORK = false; }
   };
-  window.__mccInt = {collect, feederOfName, mccLayout, MC, nf, esc, isPower};
+  window.__mccInt = {collect, feederOfName, mccLayout, MC, nf, esc, isPower, ctOf};
   window.mccPrintHtml = function(scope){ return '<style>' + CSS + '</style>' + pages(written(collect(false, scope === 'all'))); };
 })();
 
@@ -9380,7 +9380,9 @@ function printFeederSummary() {
     const d = document.createElement('div'); d.className = 'lm-back no-print'; d.id = 'mccbx';
     d.onclick = e => { if (e.target === d) window.mccBoxClose(); };
     d.innerHTML = '<div class="lm-box" role="dialog" aria-modal="true" style="width:min(1280px,100%)"><div class="card-header"><span class="card-dot"></span><h3 id="mccbx-title">MCC 크기 확인</h3><span class="sp"></span>'
-      + '<button class="btn btn-secondary btn-sm" onclick="mccBoxDxf()" title="면 상세도(정면·평면)를 DXF(R12, mm)로 저장">⬇ DXF 저장</button> '
+      + '<button class="btn btn-secondary btn-sm" id="mccbx-t1" onclick="mccBoxView(1)" title="MCC 크기 계산 · 면 상세도">크기 · 외형도</button> '
+      + '<button class="btn btn-secondary btn-sm" id="mccbx-t2" onclick="mccBoxView(2)" title="동력 MCC 결선도 (SAMPLE 형식)">결선도</button> '
+      + '<button class="btn btn-secondary btn-sm" onclick="mccBoxDxf()" title="보고 있는 도면(면 상세도 또는 결선도)을 DXF(R12, mm)로 저장">⬇ DXF 저장</button> '
       + '<button class="btn btn-secondary btn-sm" onclick="mccBoxClose()">✕</button></div><div id="mccbx-body" style="padding:14px 16px;max-height:calc(100vh - 160px);overflow:auto"></div></div>';
     document.body.appendChild(d);
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && d.classList.contains('open')) window.mccBoxClose(); });
@@ -9414,13 +9416,180 @@ function printFeederSummary() {
         쌓기: MAIN 맨 위 → 회로 순서대로 위에서부터, 남은 높이에 안 들어가면 다음 섹션 (유니트는 섹션을 넘지 않음)<br>
         ※ SAMPLE과 R-08 차이: 직입 55 kW — SAMPLE 1,000 / R-08 700 (R-08 적용)</div>
       </div><div>${svg(G)}</div></div>`;
+    SIZE_HTML = document.getElementById('mccbx-body').innerHTML; VIEW = 1;
+    document.getElementById('mccbx-t1').classList.add('on'); document.getElementById('mccbx-t2').classList.remove('on');
     document.getElementById('mccbx').classList.add('open');
     return L;
   };
   const toP = G => G.L.map(l => ({t: 'l', x1: l[0], y1: l[1], x2: l[2], y2: l[3], ly: l[4]})).concat(G.T.map(t => ({t: 'tx', x: t[0], y: t[1], h: t[2], s: t[3], al: t[4], va: 'm', ly: t[5]})));
   const DXO = {layers: {'MCC-LINE': 7, 'MCC-TEXT': 2, 'MCC-DIM': 3}};
-  window.mccBoxDxf = function(){ if (!CUR) return; if (window.DXFW) DXFW.save(toP(CUR.G), CUR.dp + '_MCC면상세도', DXO); else alert('DXF 모듈을 찾을 수 없습니다.'); };
+  let VIEW = 1, SIZE_HTML = '';
+  window.mccBoxView = function(v){
+    if (!CUR) return; VIEW = v;
+    document.getElementById('mccbx-t1').classList.toggle('on', v === 1); document.getElementById('mccbx-t2').classList.toggle('on', v === 2);
+    const body = document.getElementById('mccbx-body');
+    if (v === 1) { body.innerHTML = SIZE_HTML; document.getElementById('mccbx-title').textContent = 'MCC 크기 확인 — ' + CUR.dp; return; }
+    document.getElementById('mccbx-title').textContent = 'MCC 결선도 — ' + CUR.dp;
+    if (!window.mccSld) { body.innerHTML = '<p>결선도 모듈을 찾을 수 없습니다.</p>'; return; }
+    CUR.S = window.mccSld.build(CUR.dp);
+    body.innerHTML = '<div class="mbx-n" style="margin:0 0 8px">사용자 SAMPLE \'MCC 결선도 SAMPLE.dxf\' 형식 — 주차단기(MCCB 4P·SHT·CT×3·EOCR·DISPLAY METER)·VS·SPD, 회로별 인출·MCCB·DISPLAY METER·EOCR·ZCT·기동기(직입 MC / SOFT START / INVERTER / Y-Δ)·SC 3Φ(콘덴서 있을 때)·M, 아래 표 = 계산 결과. 회로 12개마다 블록을 나눔.</div>' + window.mccSld.svg(CUR.S);
+  };
+  window.mccBoxDxf = function(){
+    if (!CUR) return; if (!window.DXFW) { alert('DXF 모듈을 찾을 수 없습니다.'); return; }
+    if (VIEW === 2 && CUR.S) DXFW.save(CUR.S, CUR.dp + '_MCC결선도', window.mccSld.DXO);
+    else DXFW.save(toP(CUR.G), CUR.dp + '_MCC면상세도', DXO);
+  };
+  window.__mccSldDxf = dp => { window.mccBoxOpen(dp); window.mccBoxView(2); return DXFW.build(CUR.S, window.mccSld.DXO); };
   window.__mccDxf = dp => { window.mccBoxOpen(dp); return window.DXFW ? DXFW.build(toP(CUR.G), DXO) : dxf(CUR.G); };
+})();
+
+/* ── 동력 MCC 결선도 (2026-11-27) — 사용자 SAMPLE '03_참고자료\MCC 결선도 SAMPLE.dxf' 2~5장 형식 ──
+   1블록 = 동력반 1개: ▣ 이름 · FROM ▽ · 주차단기(MCCB 4P + SHT · CT×3 · EOCR · DISPLAY METER) · VS(FUSE×3 · PT 2A 50VA · FUSE 2A · V) · SPD(MCCB 4P 50/30, CLASS Ⅱ)
+   회로마다: 인출(≪) · MCCB · DISPLAY METER · EOCR · ZCT · 기동기(직입 MC / SOFT START / INV / Y-Δ) · SC 3Φ(콘덴서) · 단자 · M (일반 부하 = ⊠, 예비 = 단자만)
+   아래 표: 회로번호 · 부하명 · 용량(KW) · MCCB · CT. · CONDENCER(㎌) · TYPE
+   좌표: SAMPLE 화면 측정값(px) × K = 도면 단위(mm, SAMPLE과 같은 크기) — DXF·화면 SVG 같은 도형 목록 */
+(function(){
+  const K = 2.6873, PITCH = 221.4, COL0 = 391, MAXC = 12, BLK_H = 1104, BLK_GAP = 190;
+  const isSpare = s => /^\s*(SP|SPARE|예비)\b/i.test(String(s || ''));
+  function build(dp){
+    const X = window.__mccInt; if (!X) return null;
+    const items = X.collect(true, true).get(dp) || []; let f = X.feederOfName(dp);
+    if (!f) { try { runFeederCalc(); } catch (e) {} f = X.feederOfName(dp); }   // 간선 계산 전이면 한 번 계산 (FROM·주차단기·MAIN CT)
+    const P = [];
+    let oy = 0;   // 블록 위쪽 기준 (px, 아래로 +)
+    const sx = x => +(x * K).toFixed(2), sy = y => +(-(y + oy) * K).toFixed(2);
+    const L = (x1, y1, x2, y2, ly, lt) => P.push({t: 'l', x1: sx(x1), y1: sy(y1), x2: sx(x2), y2: sy(y2), ly: ly || 'MCC-LINE', lt: lt || ''});
+    const R = (x0, y0, x1, y1, ly, o) => P.push(Object.assign({t: 'r', x0: sx(x0), y0: sy(y1), x1: sx(x1), y1: sy(y0), ly: ly || 'MCC-SYMB'}, o || {}));
+    const C = (x, y, r, ly, fl) => P.push({t: 'c', x: sx(x), y: sy(y), r: +(r * K).toFixed(2), ly: ly || 'MCC-SYMB', f: !!fl});
+    const A = (x, y, r, a0, a1, ly) => P.push({t: 'a', x: sx(x), y: sy(y), r: +(r * K).toFixed(2), a0, a1, ly: ly || 'MCC-SYMB'});
+    const PL = (pts, ly, closed) => P.push({t: 'pl', pts: pts.map(q => [sx(q[0]), sy(q[1])]), ly: ly || 'MCC-SYMB', closed: !!closed});
+    const T = (x, y, s, h, al, ly, va) => P.push({t: 'tx', x: sx(x), y: sy(y), s: String(s == null ? '' : s), h: +(h * K).toFixed(1), al: al || 'c', va: va || 'm', ly: ly || 'MCC-TEXT'});
+    const contact = (x, y) => { C(x, y, 4); C(x, y + 28, 4); A(x, y + 14, 14, -90, 90); };          // 차단기 접점 (○ ○ + 호)
+    const tkw = items.reduce((a, it) => a + (+it.kw || 0), 0);
+    const cols = items.map(it => {
+      const p1 = it.p1 || [], sp = isSpare(it.name) && !(+it.kw > 0);
+      const key = String((it.r && it.r.startKey) || '');
+      const typ = !it.isM ? '' : /^SS/.test(key) ? 'SOFT' : /^INV/.test(key) ? '(INV)' : key === 'YD' ? 'Y-Δ' : '직입';
+      return {no: it.no, name: sp ? 'SPARE' : (it.name || ''), kw: sp ? '-' : (it.kw || '-'), cb: (p1[22] && p1[23] && p1[24] && p1[23] !== '-') ? p1[22] + 'P ' + p1[23] + '/' + p1[24] : (p1[24] ? p1[22] + 'P ' + p1[24] + 'AT' : '-'),
+        ct: p1[30] && p1[30] !== '-' ? String(p1[30]).replace('/5', '/5A') : '-', uf: p1[32] && p1[32] !== '-' ? p1[32] : '-', typ: sp ? '-' : (typ || '-'), isM: it.isM && !sp, sp, key, cap: p1[32] && p1[32] !== '-'};
+    });
+    const ic = f && f.icu || {};
+    const main = {cb: f ? '4P ' + (ic.af || '-') + '/' + f.IN : '4P', ct: f ? X.ctOf(f.IB) + '/5A' : '-', kw: tkw ? X.nf(tkw, tkw >= 100 ? 0 : 1) : '-'};
+    const nBlk = Math.max(1, Math.ceil(cols.length / MAXC));
+    for (let b = 0; b < nBlk; b++) {
+      oy = b * (BLK_H + BLK_GAP + 70);
+      const cs = cols.slice(b * MAXC, (b + 1) * MAXC), n = Math.max(cs.length + 1, 7), W = COL0 + n * PITCH + 15;   // 오른쪽 빈 칸 1개 (SAMPLE처럼)
+      // 제목 · 테두리 · 점선 구역
+      T(6, -33, '▣  ' + dp + (nBlk > 1 ? '  (' + (b + 1) + '/' + nBlk + ')' : ''), 37, 'l', 'MCC-TITLE');
+      R(0, 0, W, BLK_H, 'MCC-FRAME');
+      PL([[15, 107], [W - 15, 107], [W - 15, 552], [15, 552]], 'MCC-DASH', true); P[P.length - 1].lt = 'HIDDEN';
+      T(166, 59, 'FROM : ' + (f ? f.from : '-'), 22.3, 'c');
+      // ── 주차단기 구역 ──
+      const mx = 136;
+      PL([[mx - 10, 82], [mx + 10, 82], [mx, 102]], 'MCC-SYMB', true);
+      L(mx, 102, mx, 454); L(mx, 454, 393, 454); L(393, 454, 393, 122);
+      const lastX = COL0 + (Math.max(cs.length, 1) - 0.5) * PITCH;
+      L(393, 122, lastX, 122, 'MCC-LINE');
+      // VS: FUSE×3 · PT · FUSE 2A · V
+      C(mx, 202, 2, 'MCC-SYMB', true); L(mx, 202, 174, 202);
+      R(174, 197, 210, 207); L(176, 205, 208, 199);
+      L(210, 202, 226, 202);
+      [[226, 1], [246, -1]].forEach(([x0]) => { for (let k = 0; k < 3; k++) PL([[x0 + 2, 190 + k * 8], [x0 + 16, 194 + k * 8], [x0 + 2, 198 + k * 8]]); });
+      L(262, 202, 283, 202); R(283, 197, 319, 207); L(285, 205, 317, 199);
+      L(319, 202, 335, 202); C(343, 202, 8); L(335, 202, 351, 202); L(343, 194, 343, 210); L(351, 202, 353, 202); C(367, 202, 14);
+      T(367, 202, 'V', 18.6, 'c');
+      T(147, 184, 'FUSEx3', 18.6, 'l', 'MCC-TEXT', 'b'); T(284, 184, '2A', 18.6, 'l', 'MCC-TEXT', 'b'); T(188, 244, '2A 50VA', 18.6, 'l', 'MCC-TEXT', 'b'); T(331, 244, 'VS', 18.6, 'l', 'MCC-TEXT', 'b');
+      // 주차단기 MCCB 4P + SHT
+      contact(mx, 310);
+      T(119, 324, 'MCCB 4P', 18.6, 'r'); T(119, 349, (f ? (ic.af || '-') + '/' + f.IN : '-'), 18.6, 'r');
+      L(158, 314, 275, 314); L(275, 314, 275, 402); L(275, 402, 263, 402);
+      PL([[160, 316], [166, 322], [160, 328]]); T(184, 340, 'SHT', 22.3, 'l', 'MCC-TEXT', 'b');
+      // CT×3 · EOCR · DISPLAY METER
+      for (let k = 0; k < 3; k++) PL([[mx - 8, 404 + k * 6], [mx + 8, 407 + k * 6], [mx - 8, 410 + k * 6]]);
+      T(135, 394, 'CTx3', 18.6, 'l', 'MCC-TEXT', 'b');
+      L(mx + 8, 412, 199, 412); R(199, 396, 263, 428); T(231, 412, 'EOCR', 18.6, 'c');
+      L(263, 412, 284, 412); R(284, 385, 376, 438); T(330, 401, 'DISPLAY', 18.6, 'c'); T(330, 424, 'METER', 18.6, 'c');
+      // SPD 분기: MCCB 4P 50/30 → SPD → 접지
+      C(mx, 388, 2, 'MCC-SYMB', true); L(mx, 388, 55, 388); L(55, 388, 55, 410);
+      contact(55, 410); L(55, 442, 55, 471); R(22, 471, 87, 505); T(55, 488, 'SPD', 22.3, 'c');
+      L(55, 505, 55, 534); L(41, 534, 69, 534); L(45, 540, 65, 540); L(50, 546, 60, 546);
+      T(57, 439, 'MCCB 4P', 16, 'l', 'MCC-TEXT', 'b'); T(70, 464, '50/30', 16, 'l', 'MCC-TEXT', 'b'); T(97, 516, 'CLASS Ⅱ', 16, 'l', 'MCC-TEXT', 'b');
+      // ── 회로 ──
+      cs.forEach((c, i) => {
+        const cx = COL0 + (i + 0.5) * PITCH;
+        C(cx, 122, 2, 'MCC-SYMB', true);
+        L(cx, 122, cx, 202);
+        PL([[cx - 8, 152], [cx, 145], [cx + 8, 152]]); PL([[cx - 8, 158], [cx, 151], [cx + 8, 158]]);
+        contact(cx, 202); T(cx + 20, 214, 'MCCB', 22.3, 'l');
+        let y = 230;
+        if (c.isM) {
+          L(cx, y, cx, 552);
+          R(cx + 34, 245, cx + 133, 294); T(cx + 84, 258, 'DISPLAY', 18.6, 'c'); T(cx + 84, 281, 'METER', 18.6, 'c');
+          L(cx + 84, 294, cx + 84, 316); R(cx + 54, 316, cx + 113, 340); T(cx + 84, 328, 'EOCR', 18.6, 'c');
+          C(cx, 327, 2, 'MCC-SYMB', true); L(cx, 327, cx + 54, 327);
+          L(cx + 84, 340, cx + 84, 362); L(cx + 84, 362, cx + 8, 362);
+          for (let k = 0; k < 3; k++) PL([[cx - 8, 366 + k * 6], [cx + 8, 369 + k * 6], [cx - 8, 372 + k * 6]]);
+          T(cx + 12, 380, 'ZCT', 22.3, 'l');
+          if (/^SS|^INV|^YD$/.test(c.key)) {
+            const lab = /^SS/.test(c.key) ? ['SOFT', 'START'] : /^INV/.test(c.key) ? ['INVERTER', ''] : ['Y-Δ', 'STARTER'];
+            R(cx - 49, 420, cx + 49, 469, 'MCC-SYMB', {wo: true}); T(cx, lab[1] ? 433 : 445, lab[0], 20, 'c'); if (lab[1]) T(cx, 457, lab[1], 20, 'c');
+          } else {   // 직입: 전자접촉기(MC) 접점
+            C(cx, 438, 4); C(cx, 464, 4); L(cx + 2, 460, cx + 14, 436); A(cx + 13, 432, 5, 200, 20);
+          }
+          if (c.cap) {   // 진상 콘덴서 SC 3Φ
+            T(cx - 88, 490, 'SC 3Φ', 22.3, 'l', 'MCC-TEXT', 'b');
+            L(cx - 66, 506, cx - 66, 538); L(cx - 58, 506, cx - 58, 538);
+            L(cx - 80, 512, cx - 66, 512); L(cx - 80, 532, cx - 66, 532); L(cx - 80, 512, cx - 80, 532);
+            L(cx - 58, 522, cx - 40, 522); L(cx - 40, 522, cx, 550);
+          }
+          C(cx, 552, 3); L(cx - 4, 556, cx + 4, 548);
+          L(cx, 555, cx, 604); C(cx, 628, 24); C(cx, 628, 19); T(cx, 628, 'M', 22.3, 'c');
+        } else {
+          L(cx, y, cx, 549); C(cx, 552, 3); L(cx - 4, 556, cx + 4, 548);
+          if (!c.sp) { L(cx, 555, cx, 603, 'MCC-SYMB', 'HIDDEN'); R(cx - 30, 603, cx + 30, 632); L(cx - 30, 603, cx + 30, 632, 'MCC-SYMB'); L(cx - 30, 632, cx + 30, 603, 'MCC-SYMB'); }
+        }
+      });
+      // ── 표 ──
+      const ys = [714, 765, 817, 869, 921, 977, 1033, 1089], xL = 15, xM = 170, xC = COL0, xR = W - 15;
+      ys.forEach(yy => L(xL, yy, xR, yy, 'MCC-TABL'));
+      L(xL, ys[0], xL, ys[7], 'MCC-TABL'); L(xM, ys[0], xM, ys[7], 'MCC-TABL'); L(xC, ys[0], xC, ys[7], 'MCC-TABL');
+      for (let i = 1; i <= n; i++) L(xC + i * PITCH, ys[0], xC + i * PITCH, ys[7], 'MCC-TABL');
+      const mid = r => (ys[r] + ys[r + 1]) / 2, H = 22.3;
+      ['회로번호', '부하명', '용량(KW)', 'MCCB', 'CT.', '', 'TYPE'].forEach((s, r) => s && T((xL + xM) / 2, mid(r), s, H, 'c'));
+      T((xL + xM) / 2, mid(5) - 9, 'CONDENCER', H, 'c'); T((xL + xM) / 2, mid(5) + 13, '(㎌)', 18.6, 'c');
+      if (b === 0) { const mc = (xM + xC) / 2; T(mc, mid(0), 'MAIN', H); T(mc, mid(2), main.kw, H); T(mc, mid(3), main.cb, H); T(mc, mid(4), main.ct, H); T(mc, mid(5), '-', H); }
+      // 부하명: 칸 폭(약 한글 11자)을 넘으면 두 줄로, 그래도 길면 끝을 … 으로
+      const wlen = t => [...t].reduce((a, ch) => a + (ch.charCodeAt(0) > 255 ? 1 : 0.55), 0);
+      const fit = (t, mx) => { let o = ''; for (const ch of t) { if (wlen(o + ch) > mx) return o.replace(/\s+$/, '') + '…'; o += ch; } return o; };
+      const wrap2 = t => { t = String(t || ''); if (wlen(t) <= 11) return [t];
+        let best = -1; for (let k = 1; k < t.length; k++) if (/[\s(/·,]/.test(t[k]) && wlen(t.slice(0, k)) <= 12.5) best = k;
+        const a = best > 0 ? t.slice(0, best).trim() : fit(t, 12.5).replace(/…$/, ''), rest = t.slice(a.length).trim();
+        return [a, fit(rest, 12.5)]; };
+      cs.forEach((c, i) => { const cx = xC + (i + 0.5) * PITCH;
+        [c.no, null, c.kw, c.cb, c.ct, c.uf, c.typ].forEach((v, r) => { if (r !== 1) T(cx, mid(r), v, H); });
+        const nm = wrap2(c.name); if (nm.length === 1) T(cx, mid(1), nm[0], H); else { T(cx, mid(1) - 11, nm[0], 16.5); T(cx, mid(1) + 11, nm[1], 16.5); } });
+    }
+    return P;
+  }
+  // 도형 목록 → 화면 SVG (DXFW 형식과 같음)
+  function svg(P){
+    let x0 = 1e18, y0 = 1e18, x1 = -1e18, y1 = -1e18; const ext = (x, y) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); };
+    P.forEach(e => { if (e.t === 'l') { ext(e.x1, e.y1); ext(e.x2, e.y2); } else if (e.t === 'pl') e.pts.forEach(q => ext(q[0], q[1])); else if (e.t === 'r') { ext(e.x0, e.y0); ext(e.x1, e.y1); } else ext(e.x, e.y + (e.h || 0)); });
+    const m = 60; x0 -= m; y0 -= m; x1 += m; y1 += m;
+    const Y = v => (-v).toFixed(1), sw = {'MCC-FRAME': 8, 'MCC-TABL': 3, 'MCC-DASH': 2.5};
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    let s = '';
+    P.forEach(e => { const w = sw[e.ly] || 3, da = e.lt === 'HIDDEN' ? ' stroke-dasharray="24 14"' : '';
+      if (e.t === 'l') s += `<line x1="${e.x1}" y1="${Y(e.y1)}" x2="${e.x2}" y2="${Y(e.y2)}" stroke-width="${w}"${da}/>`;
+      else if (e.t === 'pl') s += `<poly${e.closed ? 'gon' : 'line'} points="${e.pts.map(q => q[0] + ',' + Y(q[1])).join(' ')}" fill="none" stroke-width="${w}"${da}/>`;
+      else if (e.t === 'c') s += `<circle cx="${e.x}" cy="${Y(e.y)}" r="${e.r}" fill="${e.f ? '#000' : 'none'}" stroke-width="${w}"/>`;
+      else if (e.t === 'a') { const a0 = e.a0 * Math.PI / 180, a1 = e.a1 * Math.PI / 180, sp = ((e.a1 - e.a0) % 360 + 360) % 360;
+        s += `<path d="M${(e.x + e.r * Math.cos(a0)).toFixed(1)} ${Y(e.y + e.r * Math.sin(a0))} A${e.r} ${e.r} 0 ${sp > 180 ? 1 : 0} 0 ${(e.x + e.r * Math.cos(a1)).toFixed(1)} ${Y(e.y + e.r * Math.sin(a1))}" fill="none" stroke-width="${w}"/>`; }
+      else if (e.t === 'r') s += `<rect x="${Math.min(e.x0, e.x1)}" y="${Y(Math.max(e.y0, e.y1))}" width="${Math.abs(e.x1 - e.x0).toFixed(1)}" height="${Math.abs(e.y1 - e.y0).toFixed(1)}" fill="${e.wo ? '#fff' : 'none'}" stroke-width="${w}"/>`;
+      else if (e.t === 'tx') s += `<text x="${e.x}" y="${Y(e.y)}" font-size="${(e.h * 1.12).toFixed(1)}" text-anchor="${e.al === 'l' ? 'start' : e.al === 'r' ? 'end' : 'middle'}" dominant-baseline="${e.va === 'b' ? 'alphabetic' : 'central'}" stroke="none" fill="#000">${esc(e.s)}</text>`; });
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0.toFixed(0)} ${(-y1).toFixed(0)} ${(x1 - x0).toFixed(0)} ${(y1 - y0).toFixed(0)}" style="width:100%;height:auto;background:#fff;border:1px solid var(--border)" font-family="Arial Narrow, Malgun Gothic, sans-serif" stroke="#000" stroke-linecap="round">${s}</svg>`;
+  }
+  window.mccSld = {build, svg, DXO: {layers: {'MCC-FRAME': 7, 'MCC-TITLE': 2, 'MCC-LINE': 7, 'MCC-SYMB': 3, 'MCC-TEXT': 2, 'MCC-TABL': 8, 'MCC-DASH': 8}}};
 })();
 
 </script>
@@ -9433,7 +9602,7 @@ function printFeederSummary() {
 </div>
 <div id="start-modal" class="no-print">
   <div class="pa-box" style="min-width:440px">
-    <div class="pa-head"><strong>KEC-FCC</strong> <small style="color:var(--muted)">Feeder &amp; Circuit Calculator · 리비전 <b>v2611271801</b></small></div>
+    <div class="pa-head"><strong>KEC-FCC</strong> <small style="color:var(--muted)">Feeder &amp; Circuit Calculator · 리비전 <b>v2611271818</b></small></div>
     <div class="pa-body">
       <div>작업할 방법을 고르세요.</div>
       <div id="start-info" style="padding:8px 10px;border:1px solid var(--border);background:var(--surface2);font-size:12px"></div>
@@ -9452,7 +9621,7 @@ function printFeederSummary() {
 .rev-tag{margin-left:6px;font-family:var(--mono,monospace);font-size:10px;opacity:.75}
 </style>
 <script>
-const KEC_REV = 'v2611271801';
+const KEC_REV = 'v2611271818';
 setTimeout(function(){ const m=document.getElementById('start-modal'); if(!(m&&m.classList.contains('open'))&&typeof AUTOSAVE_READY!=='undefined'&&AUTOSAVE_READY) showLoading(false); }, 12000);   // 안전장치
 function showLoading(on){ const o=document.getElementById('load-ov'); if(o) o.style.display=on?'flex':'none'; if(on) __ldMsg(''); }
 function withLoading(fn){ showLoading(true); setTimeout(function(){ Promise.resolve().then(fn).catch(function(e){ console.warn(e); }).then(function(){ showLoading(false); }); }, 40); }
