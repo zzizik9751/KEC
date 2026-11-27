@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KEC-FCC — KEC Feeder &amp; Circuit Calculator (테스트)</title>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<title>KEC-FCC — KEC Feeder &amp; Circuit Calculator</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" async></script>
 <script>window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$'], ['\\[','\\]']] }, svg: { fontCache: 'global' } };</script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
 <style>
@@ -943,7 +943,7 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
 <body>
 
 <header class="page-header no-print" role="banner">
-  <div class="tb-cell tb-mark"><span class="tb-mark-sym" aria-hidden="true"></span><div><b>KEC-FCC</b><small>Feeder &amp; Circuit Calculator</small></div></div>
+  <div class="tb-cell tb-mark"><span class="tb-mark-sym" aria-hidden="true"></span><div><b>KEC-FCC</b><small>Feeder &amp; Circuit Calculator <span class="rev-tag" title="리비전 (년월일시분)">v2611271801</span></small></div></div>
   <div class="tb-cell tb-title"><span class="tb-k">계산서명</span><h1>간선·분기회로 과전류보호장치 및 도체 선정 계산서</h1></div>
   <div class="tb-cell tb-proj"><span class="tb-k">공사명</span><span class="tb-v empty" id="tb-proj">미입력</span></div>
   <div class="tb-cell tb-std"><span class="tb-k">적용 기준</span><span class="tb-v mono">KS C IEC 60364-5-52 / KEC 232</span></div>
@@ -1188,6 +1188,7 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
       <th rowspan="2" class="col-no">No.</th>
       <th rowspan="2" style="min-width:64px">회로<br>번호<span class="no-print flt-btn" data-col="cid" onclick="openFeederFilter('cid',this)" title="필터">▾</span></th>
       <th rowspan="2" style="min-width:86px;font-size:10.5px">PNL. NAME<span class="no-print flt-btn" data-col="name" onclick="openFeederFilter('name',this)" title="필터">▾</span></th>
+      <th rowspan="2" style="min-width:58px" title="분전반·동력반 설치 위치(층) — 설계 조건의 건물 규모로 목록 생성">위치</th>
       <th rowspan="2" style="min-width:78px">전원<br>(From)<span class="no-print flt-btn" data-col="from" onclick="openFeederFilter('from',this)" title="필터">▾</span></th>
       <th colspan="7" class="ih">◈ 부하 조건</th>
       <th colspan="5" class="ih">◈ 케이블·공사</th>
@@ -1220,18 +1221,22 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
 </div>
 </div><!-- /tab2 -->
 <div class="tab-panel" id="tab3">
-  <div class="t2-toolbar no-print">
+  <div class="t2-toolbar no-print br-card">
+    <div class="card-dot"></div><h3>분기(동력) 계산 <span style="font-size:10.5px;color:var(--muted);font-weight:400;margin-left:8px;">동력반(MCC)·분전반 분기회로의 케이블 및 차단기 선정</span></h3>
     <span class="circuit-count" id="circuit-count">0 회로</span>
     <div class="toolbar-spacer"></div>
     <select id="active-lv-sel" style="display:none"><option value="">— 선택 —</option></select>
     <button class="btn btn-secondary btn-sm br-ed" onclick="addRowToActiveLV()" title="새 회로 추가 (분전반 지정 후 자동 정렬)">＋ 회로 추가</button>
+    <span class="brv-seg no-print"><button class="brv-btn on" id="brv-all" onclick="brView('all')" title="모든 MCC 회로를 한 화면에">전체</button><button class="brv-btn" id="brv-one" onclick="brView('one')" title="MCC(PNL. NAME)별로 골라 보기 · 추가하는 회로는 선택한 MCC로 자동 지정">개별</button></span>
     <button class="btn btn-primary btn-sm" id="br-edit-btn" onclick="brToggleEdit()" title="행 이동·복사·삭제 버튼 표시">✎ 회로 편집</button>
+    <button class="btn btn-secondary btn-sm no-print" onclick="stBulkOpen()" title="전동기 기동방식을 한 번에 바꿈 — 기본: 설계기준(용량별 자동) 적용">⚡ 기동방식 일괄</button>
     <button class="btn btn-secondary btn-sm no-print" onclick="sortByDP()" title="저압반 순서 → 간선 순서로 분전반/동력반끼리 묶고, 분전반별 부하합계·최대 전동기를 간선에 자동 반영">⇅ 분전반 정렬</button>
     <button class="btn-run no-print" onclick="runCalc()">계산 실행</button>
     <button class="btn btn-secondary btn-sm no-print" onclick="mccPrint()" title="MCC(PNL. NAME)별 A3 가로 2장: ① 입력 조건·계산 결과 / ② 계산 내용 (29줄)">🖨 MCC별 출력</button>
   </div>
   <div id="dp-sync-status" class="no-print" style="display:none;padding:4px 14px;font-size:11px;color:var(--ink2);background:var(--accent-light);border-bottom:1px solid var(--border);">
   </div>
+  <div id="brv-chips" class="no-print" style="display:none"></div>
   <div class="sec-title">분기(동력) 입력 DATA</div>
   <div class="table-wrap">
   <table class="calc-table" id="calc-table">
@@ -1264,6 +1269,7 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
   <tbody id="input-body"></tbody>
   </table>
   </div>
+  <div id="brv-work" class="no-print" style="display:none"></div>
 <div class="no-print kb-tip" style="padding:4px 14px;font-size:11px;color:var(--ink2);">※ 칸 이동: <b>Tab</b> 오른쪽 · <b>Shift+Tab</b> 왼쪽 · <b>Enter</b> 아래 · <b>Shift+Enter</b> 위</div>
   <div class="foot-note">
     공사방법(KEC 표 B.52.1): A1=관내단심 / A2=관내다심 / B1=덕트단심 / B2=덕트다심 / E=공중다심 / F=공중단심 / D=직매 &nbsp;<span class="no-print">|&nbsp;
@@ -1323,10 +1329,9 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
 <!-- ═════════════ Tab7: 분기(일반) — 일반부하 분전반 계산서 (G0 결합 2026-11-26) ═════════════ -->
 <div class="tab-panel" id="tab7">
 <div id="g0">
-  <div class="g0-bar no-print">
-    <span class="g0-k">분기(일반)</span>
+  <div class="g0-bar no-print g0-card">
+    <div class="card-dot"></div><h3 class="g0-h3">분기(일반) 계산 <span>일반부하 분전반 분기회로의 케이블 및 차단기 선정</span></h3>
     <button class="btn btn-secondary btn-sm" data-g0go="std" onclick="G0.go('std')" title="일반부하 설계기준 · 간선 연동 현황">설계기준(일반)</button>
-    <span id="g0-chips" class="g0-chips"></span>
     <span class="sp"></span>
     <select id="g0-add-sel" title="추가할 분전반: 간선(PNL. NAME) 중 아직 계산서가 없는 것"></select>
     <button class="btn btn-secondary btn-sm" onclick="G0.addPanelPick()">＋ 분전반</button>
@@ -1339,6 +1344,7 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
     <input type="file" id="g0-file-in" accept=".json" style="display:none" onchange="G0.importJSON(this)">
     <button class="btn btn-secondary btn-sm" onclick="G0.resetSample()">샘플 복원</button>
   </div>
+  <div class="g0-nav no-print"><span id="g0-chips" class="g0-chips"></span></div>
   <div class="g0-main">
 <div class="view" id="view-std">
   <section class="card cmn">
@@ -1384,7 +1390,7 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
 <div class="view" id="view-dp">
 <section class="card dp-strip" id="sec-top">
   <div class="ds-row">
-    <span class="ds-tag">DP</span>
+    <span class="ds-tag ds-dot" title="분전반"></span>
     <label>분전반명<input type="text" data-p="name" style="width:110px;font-weight:700"></label>
     <label>구분<select data-p="kind"><option>일반</option><option>비상</option></select></label>
     <label>설치위치<input type="text" data-p="loc" style="width:110px"></label>
@@ -1529,6 +1535,8 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
       <tbody>
         <tr><td class="cfg-lbl">공사명</td><td><input id="proj-name" type="text" placeholder="공사명 입력"></td><td class="cfg-rem"></td></tr>
         <tr><td class="cfg-lbl">작성일</td><td><input id="proj-date" type="date"></td><td class="cfg-rem"></td></tr>
+        <tr><td class="cfg-lbl">건물 규모</td><td style="white-space:nowrap">지하 <input id="bld-b" type="number" min="0" max="30" step="1" style="display:inline-block;width:42px!important;min-width:0!important" oninput="refreshLocOpts()"> / 지상 <input id="bld-f" type="number" min="0" max="200" step="1" style="display:inline-block;width:42px!important;min-width:0!important" oninput="refreshLocOpts()"> 층</td><td class="cfg-rem">간선 입력 DATA '위치' 목록 (B1~ · 1F~ · RF)</td></tr>
+        <tr><td class="cfg-lbl">전기실 위치</td><td><select id="er-loc" style="width:110px"></select></td><td class="cfg-rem">간선 계통도(층별 묶음)의 기준 위치</td></tr>
         <tr><td class="cfg-lbl">주변온도 Ta</td>
           <td><select id="design-temp" onchange="recalcCommonDisp(); fillRefTables()">
             <option value="20">20 °C</option>
@@ -1637,12 +1645,12 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
         <thead><tr><th>구분</th><th>적용 범위 (정격출력)</th><th>기동방식</th><th>기동전류 배율</th><th>기동시간 [s]</th></tr></thead>
         <tbody>
           <tr><td>일반 소용량</td>
-              <td>≤ <input id="ds-dol-max" type="number" min="0" step="0.5" style="width:70px" oninput="onDesignSetInput()"> kW</td>
+              <td>≤ <select id="ds-dol-max" class="ds-kw" style="width:80px" onchange="onDesignSetInput()"></select> kW</td>
               <td><select id="ds-dol-key" onchange="onDesignKeyChange('dol')"></select></td>
               <td><input id="ds-dol-mul" type="number" min="0.5" step="0.1" style="width:70px" oninput="onDesignSetInput()"></td>
               <td><input id="ds-dol-t" type="number" min="0.5" step="0.5" style="width:70px" oninput="onDesignSetInput()"></td></tr>
           <tr><td>일반 중용량</td>
-              <td><span id="ds-mid-lo"></span> kW 초과 ~ <input id="ds-ss-max" type="number" min="0" step="0.5" style="width:70px" oninput="onDesignSetInput()"> kW 미만</td>
+              <td><span id="ds-mid-lo"></span> kW 초과 ~ <select id="ds-ss-max" class="ds-kw" style="width:80px" onchange="onDesignSetInput()"></select> kW 미만</td>
               <td><select id="ds-ss-key" onchange="onDesignKeyChange('ss')"></select></td>
               <td><input id="ds-ss-mul" type="number" min="0.5" step="0.1" style="width:70px" oninput="onDesignSetInput()"></td>
               <td><input id="ds-ss-t" type="number" min="0.5" step="0.5" style="width:70px" oninput="onDesignSetInput()"></td></tr>
@@ -1652,7 +1660,7 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
               <td><input id="ds-inv-mul" type="number" min="0.5" step="0.1" style="width:70px" oninput="onDesignSetInput()"></td>
               <td><input id="ds-inv-t" type="number" min="0.5" step="0.5" style="width:70px" oninput="onDesignSetInput()"></td></tr>
           <tr><td>소방용</td>
-              <td>≤ <input id="ds-fire-max" type="number" min="0" step="0.5" style="width:70px" oninput="onDesignSetInput()"> kW</td>
+              <td>≤ <select id="ds-fire-max" class="ds-kw" style="width:80px" onchange="onDesignSetInput()"></select> kW</td>
               <td>직입(DOL)</td>
               <td>직입 배율과 동일</td>
               <td><input id="ds-fire-t" type="number" min="0.5" step="0.5" style="width:70px" oninput="onDesignSetInput()"> 이내</td></tr>
@@ -1848,14 +1856,32 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
         <tbody id="cb-ratings-tbody"></tbody>
       </table></div>
     </div>
-    <div class="ref-card">
-      <div class="ref-card-hdr"><span class="ref-no">R-07</span>변압기 용량별 효율 및 임피던스 <small>효율: 50% 부하 기준 / 변압기 용량 계산서에 적용</small></div>
-      <div style="padding:12px;">
-      <table class="ref-tbl" style="width:100%;">
-        <thead><tr><th>용량 [kVA]</th><th>%임피던스</th><th>철손 [W]</th><th>동손 [W]</th><th>효율(50%) [%]</th></tr></thead>
+  </div>
+  <div class="ref-card" style="grid-column:1/-1;width:100%;max-width:none">
+      <div class="ref-card-hdr"><span class="ref-no">R-07</span>변압기 용량별 효율, 임피던스 및 크기 <small>효율: 50% 부하 기준 / 변압기 용량 계산서에 적용 · 크기: 3φ 22.9kV-380/220V(Y) 몰드변압기</small></div>
+      <div style="padding:12px;overflow:auto">
+      <table class="ref-tbl tr-size-tbl" style="width:100%;white-space:nowrap">
+        <thead><tr><th rowspan="2">용량 [kVA]</th><th rowspan="2">%임피던스</th><th rowspan="2">철손 [W]</th><th rowspan="2">동손 [W]</th><th rowspan="2">효율(50%) [%]</th><th colspan="3">변압기 외형치수 [mm]</th><th rowspan="2">중량 [kg]</th><th rowspan="2">치수 자료</th></tr>
+        <tr><th>W</th><th>D</th><th>H</th></tr></thead>
         <tbody id="tr-eff-tbody"></tbody>
-      </table></div>
-    </div>
+      </table>
+      <div style="margin-top:6px;font-size:11px;color:var(--ink2);line-height:1.6">
+        ※ 외형치수·중량: <b>효성 몰드변압기 외형치수 참조</b> (3φ 22.9kV-380/220V(Y), 사용자 제공 표 2026-11-27). 제조사·효율 등급마다 다름 — 발주 전 제조사 확인.<br>
+        ※ 효성 표에 없는 용량은 가까운 큰 용량 치수 적용(사용자 지시): 50 ← 75 · 160 ← 150 · 400 ← 500 · 630 ← 750 · 1,250 · 1,600 ← 1,500 · 3,150 ← 3,000 kVA ('치수 자료' 칸). 2,500 kVA는 사용자 제공 별도 표(3P 22.9kV/380-220V).<br>
+        ※ %임피던스·철손·동손·효율(50%)은 기존 계산 기준값(변압기 용량 계산서 적용) — 효성 표의 %Imp·효율과 다를 수 있음.
+      </div>
+      <div style="margin-top:10px;border:1px solid var(--border);background:#fff;padding:8px;text-align:center">
+        <div style="font-size:11px;color:#454e57;text-align:left;margin-bottom:4px">변압기 외형 상세도 — 평면(W·D) · 정면 · 측면(H) <span style="color:#7d8a97">(사용자 제공 도면, W·D·H = 위 표 '변압기 외형치수')</span></div>
+        <img src="data:image/png;base64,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" alt="변압기 외형 상세도" style="max-width:100%;height:auto">
+      </div>
+      <div style="margin-top:12px;font-size:12px;font-weight:700;color:var(--text)">변압기 외함 크기 — 용량 그룹별 선정</div>
+      <table class="ref-tbl tr-size-tbl" style="width:100%;white-space:nowrap;margin-top:4px">
+        <thead><tr><th rowspan="2">용량 그룹 [kVA]</th><th rowspan="2">해당 용량 [kVA]</th><th colspan="3">PF 없음 [mm]</th><th colspan="3">PF 내장 (3상 일체형) [mm]</th><th rowspan="2">그룹 기준</th></tr>
+        <tr><th>W</th><th>D</th><th>H</th><th>W</th><th>D</th><th>H</th></tr></thead>
+        <tbody><tr><td>50 ~ 300</td><td>50 · 100 · 160 · 200 · 300</td><td>1,600</td><td>1,300</td><td>1,800</td><td>1,600</td><td>1,800</td><td>1,800</td><td>효성 300 kVA 외함</td></tr><tr><td>400 ~ 750</td><td>400 · 500 · 630 · 750</td><td>2,000</td><td>1,500</td><td>2,200</td><td>2,000</td><td>2,000</td><td>2,200</td><td>효성 750 kVA 외함</td></tr><tr><td>1,000 ~ 2,000</td><td>1,000 · 1,250 · 1,600 · 2,000</td><td>2,400</td><td>1,700</td><td>2,700</td><td>2,400</td><td>2,200</td><td>2,700</td><td>효성 2,000 kVA 외함</td></tr><tr><td>2,500 ~ 3,150</td><td>2,500 · 3,150</td><td>2,800</td><td>1,900</td><td>2,700</td><td>2,800</td><td>2,400</td><td>2,700</td><td>효성 3,000 kVA 외함</td></tr></tbody>
+      </table>
+      <div style="margin-top:6px;font-size:11px;color:var(--ink2);line-height:1.6">※ 외함 선정: 변압기 용량이 속한 그룹의 외함을 적용. 그룹 외함 = 그룹 안 용량의 업체 추천 외함(효성 몰드변압기 외형치수) 중 가장 큰 값을 100 mm 단위로 올림(ROUNDUP(치수, -2)).<br>※ <b>PF 내장</b> = 3상 일체형 PF를 외함 앞쪽에 넣는 경우 — PF 없음 외함의 깊이(D) + 500 mm, W·H 그대로 (가정: PF 일체형 크기 + 충전부 이격 225 mm, 제조사 확인).</div>
+      </div>
   </div>
 
   <div class="ref-card" style="grid-column:1/-1;width:100%;max-width:none">
@@ -1869,12 +1895,37 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
     <div style="margin-top:6px;font-size:11px;color:var(--ink2);line-height:1.6">
       ※ 유니트 크기는 보조계전기 2개 포함 크기(제어 TR 없이 보조계전기 1개일 때 적용). 전자접촉기에 NEMA Size를 적용하면 일부 크기가 바뀜. MCCB 구성은 계통 차단용량에 따라 바뀜.<br>
       ※ 모듈 높이 <b>1H = 100 mm</b> (H2 = 200, H3 = 300, H4 = 400 … H14 = 1,400 mm — 사용자 확인 2026-11-26).<br>
-      ※ 분기(동력) MCC별 출력의 'MCC 크기'는 이 표의 비가역(Y-Δ 기동은 Y-Δ) 크기 × 100 mm 합 ÷ 섹션당 1,800 mm(가정)로 계산.
+      ※ 분기(동력) 'MCC 크기'는 직입 = 이 표의 비가역, Y-Δ = Y-Δ 칸을 쓰고, SS·INV·주차단기는 R-09 ①(사용자 SAMPLE 기준)을 씀.
     </div></div>
   </div>
+  <div class="ref-card" style="grid-column:1/-1;width:100%;max-width:none">
+      <div class="ref-card-hdr"><span class="ref-no">R-09</span>MCC 유니트 · MCC 크기 선정 · CT비 · 주차단기 한도 <small>분기(동력) MCC별 출력에 적용 · 유니트 표는 R-08</small></div>
+      <div style="padding:12px;font-size:12px;line-height:1.75">
+        <b>① MCC 유니트 크기</b><br>
+        유니트 = 회로 1개가 들어가는 서랍(칸). 높이는 모듈 단위 <b>1H = 100 mm</b> (H2 = 200, H3 = 300 … H14 = 1,400 mm)<br>
+        · 전동기 회로: R-08에서 전동기 용량(380V kW) 줄의 기동방식 칸 — 직입·비가역 = '비가역', 정·역 운전 = '가역', Y-Δ 기동 = 'Y-Δ' (계산서는 정·역 구분 입력이 없어 Y-Δ 외에는 비가역 적용)<br>
+        · SS(소프트스타터): 15 kW 이하 H6 · 30 kW 이하 H7 · 초과 H10 / INV: 유니트 H3 + 인버터반(W 1,000) 별도 / 주차단기: 100AF 이하 H2 · 225AF 이상 H3 — 사용자 SAMPLE 'MCC 결선도 SAMPLE.dxf' 면수 상세도 기준(가정)<br>
+        · 비전동기(일반 부하)·예비 회로: H2 · 150 kW 초과 전동기: H14 (R-08 범위 밖 — 별도 반 검토)<br>
+        · R-08 크기는 보조계전기 2개 포함 기준 — 제어 TR·NEMA 접촉기·차단용량이 바뀌면 크기가 달라짐(제조사 확인)<br><br>
+        <b>② MCC 크기 선정 기준</b><br>
+        1) 회로별 유니트 높이를 R-08로 정함 (①)<br>
+        2) 주차단기(MAIN) 칸을 맨 위에 두고, 회로 순서대로 섹션 위에서부터 쌓음 — 남은 높이에 안 들어가면 다음 섹션 (유니트는 섹션을 넘지 않음)<br>
+        3) 섹션 = W 600 (유니트 500 + 수직 배선통로 100) × H 2,350 (채널베이스 50 + T/B 300 + 유니트 <b>1,800</b> + NP 200) × D 600 mm · 인버터반 W 1,000 · 케이블 인입구 350 × 250<br>
+        4) MCC 폭 = 섹션 수 × 600 + 인버터반 수 × 1,000 mm — 주차단기 400AT 초과면 동력반을 나눔 (④)<br>
+        ※ 치수는 사용자 SAMPLE 'MCC 결선도 SAMPLE.dxf' 면수 상세도에서 읽은 값(가정) — 회사 표준·제조사 사양이 있으면 그 값으로. 분기(동력) [개별] 'MCC 크기' [확인]에서 면 상세도(정면·평면)·DXF 저장.<br>
+        ※ 동력반 판별 = 반 이름이 MCC·MCP·P로 시작 (전동기가 없어도 동력반) — 그 밖의 반은 MCC 크기 '해당 없음'.<br><br>
+        <b>③ CT비 (전동기 회로)</b><br>
+        CT 1차 = I<sub>B</sub> × 1.5 이상인 가장 작은 표준값, 2차 5A<br>
+        표준값: 10 · 15 · 20 · 30 · 40 · 50 · 75 · 100 · 150 · 200 · 300 · 400 · 500 · 600 · 750 · 1000 · 1200 · 1500 · 2000 · 3000 · 4000 · 5000 (LH 동력계산서 CT 표)<br>
+        근거: LH 설계조건 'CT = I<sub>B</sub> × 1.5 (1.5~2)', 사용자 기준 '설계전류 × 1.5'. MAIN CT = 간선 I<sub>B</sub> × 1.5.<br>
+        ※ R-08 표의 A-CT(전동기 용량별)와 다를 수 있음 (예: 3.7kW 표 10:5, 계산 15:5).<br><br>
+        <b>④ 동력반 주차단기 한도</b><br>
+        간선 주차단기 400AT 초과 → 경고: 400AT 초과 동력반은 지원하지 않음, 부하를 나눠 계획 (일반 분전반은 해당 없음)
+      </div>
+    </div>
   <div class="ref-grid" style="grid-column:1/-1;width:100%;max-width:none">
     <div class="ref-card">
-      <div class="ref-card-hdr"><span class="ref-no">R-09</span>저압 전력용 콘덴서 규격 <small>380V 3P 60Hz 3Φ (업체 카탈로그, 사용자 제공) — 발주 전 제조사 확인</small></div>
+      <div class="ref-card-hdr"><span class="ref-no">R-10</span>저압 전력용 콘덴서 규격 <small>380V 3P 60Hz 3Φ (업체 카탈로그, 사용자 제공) — 발주 전 제조사 확인</small></div>
       <div style="padding:12px;">
       <table class="ref-tbl" style="width:100%;">
         <thead><tr><th>형식명</th><th>용량 [μF]</th><th>용량 [kVar]</th><th>전류 [A]</th></tr></thead>
@@ -1882,23 +1933,16 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
       </table></div>
     </div>
     <div class="ref-card">
-      <div class="ref-card-hdr"><span class="ref-no">R-10</span>CT · 콘덴서 · MCC 크기 계산법 <small>분기(동력) MCC별 출력에 적용</small></div>
+      <div class="ref-card-hdr"><span class="ref-no">R-11</span>전력용 콘덴서 선정법 <small>분기(동력) MCC별 출력의 '콘덴서' 칸에 적용</small></div>
       <div style="padding:12px;font-size:12px;line-height:1.75">
-        <b>① CT비 (전동기 회로)</b><br>
-        CT 1차 = I<sub>B</sub> × 1.5 이상인 가장 작은 표준값, 2차 5A<br>
-        표준값: 10·15·20·30·40·50·75·100·150·200·300·400·500·600·750·1000·1200·1500·2000·3000·4000·5000 (LH 동력계산서 CT 표)<br>
-        근거: LH 설계조건 'CT = I<sub>B</sub> × 1.5 (1.5~2)', 사용자 기준 '설계전류 × 1.5'. MAIN CT = 간선 I<sub>B</sub> × 1.5.<br>
-        ※ R-08 표의 A-CT(전동기 용량별)와 다를 수 있음 (예: 3.7kW 표 10:5, 계산 15:5).<br><br>
-        <b>② 콘덴서 (3상 380V 전동기, 인버터·소프트스타터 제외)</b><br>
+        <b>적용 대상</b> — 3상 380V 전동기 회로 (인버터·소프트스타터 기동 제외)<br><br>
+        <b>① 필요 용량</b><br>
         Q<sub>c</sub> [kVar] = P [kW] × ( √(1/cosθ<sub>1</sub>² − 1) − √(1/cosθ<sub>2</sub>² − 1) )<br>
-        cosθ<sub>1</sub> = 전동기 역률(입력), cosθ<sub>2</sub> = 설계기준 <b>역률 개선 기준값</b> (기준 92%, 92~95%)<br>
-        규격 = R-09 중 <b>Q<sub>c</sub> 이하 가장 큰 값</b> — 콘덴서 전류가 전동기 여자전류보다 크면 차단 뒤 자기여자로 과전압이 생겨 절연 열화 우려(과보상 방지).<br>
-        μF = Q<sub>c</sub> × 10⁹ ÷ (2π × 60 × 380²) (Δ결선 3상 기준 카탈로그 값과 같음).<br><br>
-        <b>③ MCC 크기</b><br>
-        유니트 높이 = R-08 (비가역 / Y-Δ) × 100 mm, 비전동기 H2 · 150kW 초과 H14<br>
-        섹션 수 = Σ유니트 높이 ÷ 1,800 mm(섹션당 실장 높이, 가정) 올림<br><br>
-        <b>④ MCC(동력반) 주차단기 한도</b><br>
-        간선 주차단기 400AT 초과 → 경고 (부하를 나눌 것)
+        cosθ<sub>1</sub> = 전동기 역률(입력), cosθ<sub>2</sub> = 설계기준 <b>역률 개선 기준값</b> (기준 92%, 92~95%에서 조정)<br><br>
+        <b>② 규격 선정</b><br>
+        R-10 중 <b>Q<sub>c</sub> 이하 가장 큰 값</b> — 콘덴서 전류가 전동기 여자전류보다 크면 차단 뒤 자기여자로 과전압이 생겨 절연 열화 우려(과보상 방지).<br><br>
+        <b>③ 정전용량 환산</b><br>
+        μF = Q<sub>c</sub> × 10⁹ ÷ (2π × 60 × 380²) (Δ결선 3상 기준, 카탈로그 값과 같음).
       </div>
     </div>
   </div>
@@ -2026,7 +2070,7 @@ function makeStartOpts(selKey) {
 const START_METHODS_ORIG = JSON.parse(JSON.stringify(START_METHODS));
 const DESIGN_SET_DEFAULT = {
   dolMax:11, dolKey:'DOL',    dolMul:7.2, dolT:2,
-  ssMax:70,  ssKey:'SS3.5',   ssMul:3.5,  ssT:10,
+  ssMax:75,  ssKey:'SS3.5',   ssMul:3.5,  ssT:10,
   invKey:'INV1.5',            invMul:1.5, invT:10,
   fireMax:75, fireT:5,
   optC:1,        // 기동방식 계수 C 적용 (1=적용 IB·β·C/γ, 0=미적용 IB·β/γ)
@@ -2044,7 +2088,14 @@ const DESIGN_SET_DEFAULT = {
 };
 let DESIGN_SET = Object.assign({}, DESIGN_SET_DEFAULT);
 const DM_TABLE_OLD = [{"name": "조명(일반)", "dm": "90", "note": ""}, {"name": "조명(터널)", "dm": "100", "note": ""}, {"name": "조명(비상)", "dm": "100", "note": ""}, {"name": "전열(일반)", "dm": "25", "note": "콘센트 1개당 설비용량 150VA로 한다."}, {"name": "전열(터널)", "dm": "1개소 적용", "note": "단상 1500VA"}, {"name": "냉동기", "dm": "80", "note": "하절기 부하"}, {"name": "보일러", "dm": "80", "note": "동절기 부하"}, {"name": "공조기(환기)", "dm": "78", "note": ""}, {"name": "공조기(급기)", "dm": "78", "note": ""}, {"name": "펌프(오수)", "dm": "60", "note": ""}, {"name": "펌프(배수)", "dm": "60", "note": ""}, {"name": "펌프(급수)", "dm": "60", "note": ""}, {"name": "펌프(예비)", "dm": "0", "note": "예비 부하 제외"}, {"name": "소방", "dm": "0", "note": "소방용 펌프 및 소방용 제연팬"}, {"name": "편의(ES)", "dm": "78", "note": "에스컬레이터"}, {"name": "편의(EV)", "dm": "20~80", "note": "기본 수용률 20%, 고속 엘리베이터 4대 80%, 6대 72%"}, {"name": "편의(WL)", "dm": "20", "note": "휠체어리프트"}, {"name": "전동셔터", "dm": "0", "note": "방범, 소방"}, {"name": "충전기", "dm": "75", "note": ""}, {"name": "UPS", "dm": "75", "note": ""}, {"name": "청소기", "dm": "0", "note": "사용빈도가 적음"}, {"name": "AFC", "dm": "100", "note": ""}, {"name": "전기 온수기", "dm": "80", "note": "동절기 부하"}, {"name": "이동통신", "dm": "100", "note": "터널용 50%"}, {"name": "PSD", "dm": "100", "note": ""}, {"name": "PSD(예비)", "dm": "0", "note": ""}, {"name": "검수설비", "dm": "60", "note": ""}, {"name": "관제설비", "dm": "100", "note": ""}, {"name": "기타", "dm": "100", "note": ""}, {"name": "기타", "dm": "100", "note": ""}];   // 이전 기본표 — 수정 없이 저장된 경우 새 기본표로 교체
-function dmMigrate(S) { try { if (S && JSON.stringify(S.dmTable) === JSON.stringify(DM_TABLE_OLD)) S.dmTable = DESIGN_SET_DEFAULT.dmTable.map(x => Object.assign({}, x)); } catch (e) {} }
+function dsKwSnap(S) {   // 적용 범위 kW = 표준 전동기 용량으로 맞춤 (표준 전동기 판정은 그대로: 이하=아래로, 미만=위로)
+  if (!S) return; const L = MOTOR_KW_LIST;
+  const dn = v => { v = +v; if (L.indexOf(v) >= 0) return v; const a = L.filter(x => x <= v); return a.length ? a[a.length-1] : L[0]; };
+  const up = v => { v = +v; if (L.indexOf(v) >= 0) return v; const a = L.find(x => x >= v); return a === undefined ? L[L.length-1] : a; };
+  if (isFinite(+S.dolMax)) S.dolMax = dn(S.dolMax); if (isFinite(+S.fireMax)) S.fireMax = dn(S.fireMax); if (isFinite(+S.ssMax)) S.ssMax = up(S.ssMax);
+  if (S.ssMax <= S.dolMax) S.ssMax = L.find(x => x > S.dolMax) || S.dolMax;
+}
+function dmMigrate(S) { dsKwSnap(S); try { if (S && JSON.stringify(S.dmTable) === JSON.stringify(DM_TABLE_OLD)) S.dmTable = DESIGN_SET_DEFAULT.dmTable.map(x => Object.assign({}, x)); } catch (e) {} }
 function loadDesignSet() {
   try { const t = localStorage.getItem('kecc_design_set'); if (t) Object.assign(DESIGN_SET, JSON.parse(t)); } catch(e) {}
   dmMigrate(DESIGN_SET);
@@ -2083,6 +2134,7 @@ function syncDesignSetUI() {
     if (sel) { sel.innerHTML = makeStartOpts(S[g+'Key']); }
     set('ds-'+g+'-mul', S[g+'Mul']); set('ds-'+g+'-t', S[g+'T']);
   });
+  ['ds-dol-max','ds-ss-max','ds-fire-max'].forEach(id => { const e = document.getElementById(id); if (e && e.tagName === 'SELECT' && !e.options.length) e.innerHTML = MOTOR_KW_LIST.map(v => '<option value="' + v + '">' + v + '</option>').join(''); });
   set('ds-dol-max', S.dolMax); set('ds-ss-max', S.ssMax);
   set('ds-fire-max', S.fireMax); set('ds-fire-t', S.fireT);
   set('ds-optc', S.optC); set('ds-optyd', S.optYD); set('ds-ydcos', S.ydCos); set('ds-pe', S.pe); set('ds-conduit', S.conduitPct); set('ds-vdmode', S.vdMode || 'seg'); set('ds-coremax', String(S.coreMax || 35));
@@ -2123,7 +2175,7 @@ function onDesignSetInput() {
   const num = (id, d) => { const v = parseFloat(document.getElementById(id)?.value); return isFinite(v) && v > 0 ? v : d; };
   const D = DESIGN_SET_DEFAULT, S = DESIGN_SET;
   S.dolMax = num('ds-dol-max', D.dolMax); S.ssMax = num('ds-ss-max', D.ssMax);
-  if (S.ssMax <= S.dolMax) S.ssMax = S.dolMax + 0.5;   // 구간 역전 방지
+  if (S.ssMax <= S.dolMax) { S.ssMax = MOTOR_KW_LIST.find(x => x > S.dolMax) || S.dolMax; const e = document.getElementById('ds-ss-max'); if (e) e.value = S.ssMax; }   // 구간 역전 방지 (다음 표준 용량)
   ['dol','ss','inv'].forEach(g => {
     S[g+'Key'] = document.getElementById('ds-'+g+'-key')?.value || D[g+'Key'];
     S[g+'Mul'] = num('ds-'+g+'-mul', D[g+'Mul']);
@@ -3470,7 +3522,7 @@ function refreshFeederGroups() {
     }
     const gq = esc(g || '').replace(/'/g, '&#39;');
     const tr = document.createElement('tr'); tr.className = 'grp-hdr fgrp'; tr.dataset.g = g || '';
-    tr.innerHTML = `<td colspan="18" style="background:#1e3a5a;color:white;">
+    tr.innerHTML = `<td colspan="19" style="background:#1e3a5a;color:white;">
       <span class="grp-toggle" onclick="toggleFeederGroup(this)">${FEEDER_FOLD.has(g || '') ? '▶' : '▼'}</span>
       <strong style="color:#fff;letter-spacing:.03em">${esc(g || '(전원 미지정)')}</strong>
       <span class="grp-info">(${kvaTxt}kVA)</span>
@@ -3486,7 +3538,7 @@ function refreshFeederGroups() {
       if (f && !lvs.has(f) && f !== prevFrom) {
         const g = rootLvNameOf(f), kids = rows.filter(c => (c.querySelector('.f-from')?.value || '').trim() === f);
         const tr = document.createElement('tr'); tr.className = 'grp-hdr fgrp fsub'; tr.dataset.g = g || '';
-        tr.innerHTML = `<td colspan="18" style="background:#4b5563;color:#fff;"><strong style="color:#fff">${esc(g || '')} → ${esc(f)}</strong>
+        tr.innerHTML = `<td colspan="19" style="background:#4b5563;color:#fff;"><strong style="color:#fff">${esc(g || '')} → ${esc(f)}</strong>
           <span class="grp-info">간선 ${kids.length}회로 · <b style="color:#fcd34d">수용부하 합계 ${kids.reduce((a, c) => a + (seff.get(c) || 0), 0).toFixed(1)} kVA</b></span></td>`;
         r.before(tr);
       }
@@ -3600,7 +3652,20 @@ function trEffFor(kva, fixed) {   // 용량 이상인 첫 행(없으면 마지�
 }
 function fillTrEffRef() {
   const tb = document.getElementById('tr-eff-tbody'); if (!tb) return;
-  tb.innerHTML = TR_EFF_TAB.map(r => `<tr><td>${r[0]}</td><td>${r[1].toFixed(1)}</td><td>${r[2].toLocaleString('en-US')}</td><td>${r[3].toLocaleString('en-US')}</td><td>${r[4].toFixed(1)}</td></tr>`).join('');
+  // 효성 몰드변압기 외형치수 (3φ 22.9kV-380/220V(Y), 사용자 제공 2026-11-27): kVA → [W, D, H, 중량kg]  (외함은 별도 그룹 표)
+  const HY = {75:[1130,600,1220,650], 100:[1130,600,1220,750], 150:[1200,630,1220,900], 200:[1200,630,1220,1000], 300:[1260,660,1340,1300], 500:[1460,750,1430,1800],
+    750:[1580,810,1600,2500], 1000:[1680,950,1880,3200], 1500:[1910,1050,1860,4300], 2000:[2010,1090,2150,5500], 3000:[2360,1250,2200,7900]};
+  // 사용 용량 → 적용할 치수 (사용자 지시 11-27: 50←75, 160←150, 400←500, 630←750, 1250·1600←1500, 3150←3000, 2500 = 별도 표)
+  const MAP = {50:75, 160:150, 400:500, 630:750, 1250:1500, 1600:1500, 3150:3000};
+  const SZ2500 = [2020,1220,2180,5300];
+  const n = v => v.toLocaleString('en-US'), d = '<td style="color:var(--muted)">-</td>', cell = v => v == null ? d : '<td>' + n(v) + '</td>';
+  tb.innerHTML = TR_EFF_TAB.map(r => { const c = r[0];
+    let z = null, src = '';
+    if (c === 2500) { z = SZ2500; src = '별도 표'; }
+    else if (HY[c]) { z = HY[c]; src = '효성'; }
+    else if (MAP[c]) { z = HY[MAP[c]]; src = '효성 ' + n(MAP[c]); }
+    return '<tr><td>' + n(c) + `</td><td>${r[1].toFixed(1)}</td><td>${n(r[2])}</td><td>${n(r[3])}</td><td>${r[4].toFixed(1)}</td>` + (z ? z.map(cell).join('') : d.repeat(4))
+      + '<td' + (MAP[c] || c === 2500 ? ' style="color:var(--warn,#c98a1a)"' : '') + '>' + (src || '-') + '</td></tr>'; }).join('');
 }
 function typesetTex(root) {
   if (window.MathJax && MathJax.typesetPromise) { try { MathJax.typesetPromise(root ? [root] : undefined).catch(() => {}); } catch (e) {} }
@@ -3816,6 +3881,22 @@ function applyBankUseToFeeders(bankId) {
     if (String(bid) === String(bankId) && setFeederLoadTypeDefault(r)) autoFeederVD(r);
   });
 }
+/* 위치(층) 목록: 지하 B1~Bn · 지상 1F~nF · RF (설계 조건 '건물 규모') */
+function bldFloors() {
+  const b = Math.max(0, parseInt(document.getElementById('bld-b')?.value) || 0), f = Math.max(0, parseInt(document.getElementById('bld-f')?.value) || 0), a = [];
+  for (let i = b; i >= 1; i--) a.push('B' + i);
+  for (let i = 1; i <= f; i++) a.push(i + 'F');
+  if (f > 0) a.push('RF');
+  return a;
+}
+function locOptsHtml(v) {
+  const L = bldFloors(); v = String(v || ''); if (v && L.indexOf(v) < 0) L.push(v);
+  return '<option value="">' + (L.length ? '—' : '(건물 규모 입력)') + '</option>' + L.map(x => '<option value="' + esc(x) + '"' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>').join('');
+}
+function refreshLocOpts() {
+  document.querySelectorAll('#feeder-body select.f-loc, #er-loc').forEach(s => { const v = s.value; s.innerHTML = locOptsHtml(v); s.value = v; });
+}
+document.addEventListener('DOMContentLoaded', () => { try { const e = document.getElementById('er-loc'); if (e && !e.options.length) e.innerHTML = locOptsHtml(''); } catch (x) {} });
 function addFeederRow(preset) {
   feederCount++;
   const p = preset || {};
@@ -3840,6 +3921,7 @@ function addFeederRow(preset) {
     <td class="col-no" style="text-align:center">${feederCount}</td>
     <td><input type="text" class="f-cid" value="${esc(p.cid||'')}" placeholder="자동" title="저압반명 기준 자동 부여 (직접 입력하면 고정, 비우면 다시 자동)" oninput="this.closest('tr').dataset.cidManual = this.value ? '1' : '0'; if (!this.value) renumberFeederIds(); scheduleTrCap();" style="width:62px;font-size:11px;text-align:center"></td>
     <td><input type="text" class="f-name" value="${p.name||'F-'+feederCount}"${REORDER_ON ? '' : ' readonly'} style="width:80px;font-size:11px" onfocus="this.dataset.prev=this.value" onchange="feederNameCommit(this)" onclick="if (!REORDER_ON) feederGoResult(this.value)"></td>
+    <td><select class="f-loc" style="width:58px;font-size:11px" title="위치(층) — 설계 조건의 건물 규모로 목록 생성">${locOptsHtml(p.loc || '')}</select></td>
     <td><select class="f-from" style="width:88px;font-size:11px" onchange="onFeederFromChange(this)"><option value="">— 선택 —</option></select></td>
     <td style="text-align:center"><select class="f-loadtype" style="width:48px;font-size:10px" onchange="this.closest('tr').dataset.ltManual='1';autoFeederVD(this.closest('tr'))">
       <option value="기타동력"${(p.loadtype||'기타동력')==='기타동력'?' selected':''}>동력</option>
@@ -4171,7 +4253,7 @@ function runFeederCalc() {
   if (box) box.innerHTML = '전압강하 배분 적용 · 3/3/2 조정 경로 ' + VDA_LAST.altSet.size + '개 · 굵기 역전(CHECK) ' + VDA_LAST.check.size + '개 · 말단 초과 ' + over + '회로';
 }
 
-if (typeof window !== 'undefined') window.addEventListener('DOMContentLoaded', () => { const o = window.runCalc; if (typeof o === 'function' && !o.__vda) { const w = function () { autoSortDP(); const r = o.apply(this, arguments); try { if (DESIGN_SET.vdMode === 'alloc' && VDA_LAST && !VDA) vdaBranchFinal(VDA_LAST); } catch (e) {} return r; }; w.__vda = 1; window.runCalc = w; } });
+if (typeof window !== 'undefined') window.addEventListener('DOMContentLoaded', () => { const o = window.runCalc; if (typeof o === 'function' && !o.__vda) { const w = function () { if (!window.__LOADING) autoSortDP(); const r = o.apply(this, arguments); try { if (DESIGN_SET.vdMode === 'alloc' && VDA_LAST && !VDA) vdaBranchFinal(VDA_LAST); } catch (e) {} return r; }; w.__vda = 1; window.runCalc = w; } });
 
 // ═══════════════════════════════════════════════════════════════════
 //  F0 — 일반부하(전동기 없음) 간선: 실무판 간선 F0 와 동일한 표·절차 (2026-11-20)
@@ -4761,18 +4843,20 @@ function addRow(preset, lvId) {
   `;
   // 그룹 헤더 다음에 삽입 (같은 그룹 마지막 행 뒤)
   if (lvId) {
-    const lastInGroup = [...document.querySelectorAll(`#input-body tr.circuit-row[data-lv="${lvId}"]`)].pop();
+    const _BL = window.__BULK_LAST;   // 불러오기 일괄 모드: 저압반별 마지막 행을 기억 (전체 문서 검색 생략)
+    const lastInGroup = (_BL && _BL[lvId]) || [...tbody.querySelectorAll(`tr.circuit-row[data-lv="${lvId}"]`)].pop();
     if (lastInGroup) lastInGroup.after(tr);
     else {
-      const hdr = document.querySelector(`#input-body .grp-hdr[data-lv-group="${lvId}"]`);
+      const hdr = tbody.querySelector(`.grp-hdr[data-lv-group="${lvId}"]`);
       if (hdr) hdr.after(tr); else tbody.appendChild(tr);
     }
+    if (_BL) _BL[lvId] = tr;
   } else {
     tbody.appendChild(tr);
   }
   if (isMotor && ie3) { tr.querySelector('.i-eta').dataset.exact = initEta; tr.querySelector('.i-pf').dataset.exact = initPF; }   // 표시는 소수 2자리, 계산은 IE3 정밀값
   setDrvStyle(tr);
-  updateCount();
+  if (!window.__BULK_LAST) updateCount();
 }
 
 // ═══════════════════════════════════════════════════════════════════
@@ -4879,7 +4963,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function updateCount() {
-  const n = document.querySelectorAll('#input-body tr').length;
+  const n = document.getElementById('input-body').rows.length;
   document.getElementById('circuit-count').textContent = n + ' 회로';
 }
 
@@ -4899,10 +4983,11 @@ function collectProjectData() {
   const g = id => document.getElementById(id)?.value || '';
   const data = {
     version: '1.2',
+    brView: (window.BRV ? {mode: BRV.mode, dp: BRV.dp} : undefined),   // 분기(동력) 화면 전체/개별
     general: (window.G0 ? G0.exportState() : undefined),   // 분기(일반) 일반부하 분전반 계산서
     designSet: JSON.parse(JSON.stringify(DESIGN_SET)),
     saved: new Date().toISOString(),
-    project: { name: g('proj-name'), date: g('proj-date') },
+    project: { name: g('proj-name'), date: g('proj-date'), bldB: g('bld-b'), bldF: g('bld-f'), erLoc: g('er-loc') },
     design: {
       srcHV: g('src-hv'), srcMVA: g('src-mva'), srcXR: g('src-xr'),
       srcMode: g('src-mode'), srcBase: g('src-base'), srcROhm: g('src-r-ohm'), srcXOhm: g('src-x-ohm'),
@@ -4931,6 +5016,7 @@ function collectProjectData() {
       cid:    r.querySelector('.f-cid')?.value    || '',
       cidManual: r.dataset.cidManual || '0',
       name:   r.querySelector('.f-name')?.value   || '',
+      loc:    r.querySelector('.f-loc')?.value    || '',
       from:   r.querySelector('.f-from')?.value   || '',
       phase:  r.querySelector('.f-phase')?.value  || '3상3선',
       volt:   r.querySelector('.f-volt')?.value   || '380',
@@ -4997,6 +5083,8 @@ function applyProjectData(data) {
     const sv = (id, val) => { const el=document.getElementById(id); if(el) el.value=val||''; };
     sv('proj-name', data.project?.name);
     sv('proj-date', data.project?.date);
+    sv('bld-b', data.project?.bldB); sv('bld-f', data.project?.bldF);
+    { const e = document.getElementById('er-loc'); if (e) e.innerHTML = locOptsHtml(data.project?.erLoc || ''); }
 
     // 설계조건
     const d = data.design || {};
@@ -5063,13 +5151,112 @@ function applyProjectData(data) {
     const lvIds = [...new Set((data.circuits||[]).map(c => c.lvId).filter(Boolean))];
     lvIds.forEach(id => ensureGroupHeader(id));
     // 회로 추가
-    (data.circuits || []).forEach(c => addRow(c, c.lvId));
+    window.__BULK_LAST = {};
+    try { (data.circuits || []).forEach(c => addRow(c, c.lvId)); } finally { window.__BULK_LAST = null; }
+    updateCount();
 
     updateActiveLVDropdown();
     updateDPDropdowns();
     fillRefTables();
     clearDPFilter();
     autoSortDP();
+    if (window.BRV) { BRV.mode = (data.brView && data.brView.mode) || 'all'; BRV.dp = (data.brView && data.brView.dp) || ''; setTimeout(function(){ if (window.brvApply) brvApply(); }, 60); }
+    if (window.G0 && data.general) { try { G0.importState(data.general); } catch (e) { console.warn('G0 import', e); } }   // 분기(일반)
+    TREE_DEF_OPEN = false; TREE_EXC.clear(); TREE_LAST_DP = null;   // 불러오면 트리 모두 접기(TR·저압반만)
+    renderTree();
+
+}
+
+function __yl(){ return new Promise(function(r){ setTimeout(r, 0); }); }
+function __ldMsg(t){ var e = document.getElementById('load-msg'); if (e) e.textContent = t || ''; }
+async function applyProjectDataAsync(data) {
+    // 프로젝트 정보
+    const sv = (id, val) => { const el=document.getElementById(id); if(el) el.value=val||''; };
+    sv('proj-name', data.project?.name);
+    sv('proj-date', data.project?.date);
+    sv('bld-b', data.project?.bldB); sv('bld-f', data.project?.bldF);
+    { const e = document.getElementById('er-loc'); if (e) e.innerHTML = locOptsHtml(data.project?.erLoc || ''); }
+
+    // 설계조건
+    const d = data.design || {};
+    sv('src-hv',      d.srcHV);
+    sv('src-mva',     d.srcMVA);
+    sv('src-xr',      d.srcXR);
+    // 신규 항목: 구 프로젝트 파일에 없으면 기본값 유지
+    const svd = (id, val) => { if (val !== undefined && val !== null && val !== '') sv(id, val); };
+    svd('src-mode', d.srcMode);  svd('src-base', d.srcBase);  svd('src-r-ohm', d.srcROhm);  svd('src-x-ohm', d.srcXOhm);
+    svd('hv-cable-type', d.hvCableType);  svd('hv-len', d.hvLen);  svd('tr1-cable-type', d.tr1CableType);  svd('tr1-len', d.tr1Len);
+    if (typeof togglePsMode==='function') togglePsMode();
+    sv('src-cmax',    d.srcCmax);
+    sv('src-cmin',    d.srcCmin);
+    sv('tr-voltage',  d.trVoltage);
+    sv('design-temp', d.designTemp);
+    sv('design-vdpct',d.designVdpct);
+    sv('design-cb-margin', d.designCBmargin);
+
+    // 설계기준(기본설정) 복원 — 이전 버전 파일에는 없으므로 있을 때만 적용
+    if (data.designSet) {
+      DESIGN_SET = Object.assign({}, DESIGN_SET_DEFAULT, data.designSet);
+      dmMigrate(DESIGN_SET);
+      saveDesignSet(); applyDesignSet(); syncDesignSetUI();
+    }
+
+    // 변압기 재구성
+    document.getElementById('bank-tbody').innerHTML = '';
+    bankSeq = 0;
+    (data.banks || []).forEach(b => addBank(b));
+    TRCAP_MANUAL = Array.isArray(data.trcapManual) ? data.trcapManual.map(m => ({name: m.name || '', kva: +m.kva || 0, demand: +m.demand || 0, banks: Array.isArray(m.banks) ? m.banks : []})) : [];
+    TRCAP_SPARE = Array.isArray(data.trcapSpare) ? data.trcapSpare.map(m => ({bank: String(m.bank), grp: String(m.grp), name: m.name || 'SPARE', kva: +m.kva || 0, demand: +m.demand || 0})) : [];
+    TRCAP_DM = (data.trcapDm && typeof data.trcapDm === 'object') ? data.trcapDm : {};
+    TRCAP_UNIFY = data.trcapUnify !== false; { const cb = document.getElementById('trcap-unify'); if (cb) cb.checked = TRCAP_UNIFY; }
+    TRCAP_AUTOAPPLY = data.trcapAuto === true;   // 이전 저장본(항목 없음)은 기존 변압기 값을 보존하도록 끔
+    { const cb = document.getElementById('trcap-auto'); if (cb) cb.checked = TRCAP_AUTOAPPLY; }
+    TRCAP_MARGIN = (data.trcapMargin && typeof data.trcapMargin === 'object') ? data.trcapMargin : {};
+    TRCAP_PLAN = (data.trcapPlan && typeof data.trcapPlan === 'object') ? data.trcapPlan : {};
+    renderTrCapManual();
+
+    await __yl();
+    // 저압반 재구성
+    document.getElementById('lv-tbody').innerHTML = '';
+    lvSeq = 0;
+    (data.lvPanels || []).forEach(p => addLVPanel(p));
+    (data.lvPanels || []).forEach((p, i) => {                 // 전원 저압반 연결 복원(이름 기준)
+      if (!p.fromLv) return;
+      const rows = document.querySelectorAll('#lv-tbody tr');
+      const up = Array.from(rows).find((t, j) => j !== i && (t.querySelector('.lv-name')?.value || '') === p.fromLv);
+      if (up && rows[i] && !lvChainHas(up, rows[i].dataset.uid)) rows[i].dataset.fromUid = up.dataset.uid;
+    });
+    syncLVFrom();
+    updateFeederBlocks();
+    recalcCommonDisp();
+
+    await __yl();
+    // 간선 재구성
+    document.getElementById('feeder-body').innerHTML = '';
+    feederCount = 0;
+    (data.feeders || []).forEach(f => addFeederRow(f));
+    updateFromDropdown(); sortFeedersByLV(false); renumberFeederIds();   // 상위 간선(분전반)을 FROM으로 쓰는 행 복원·저압반순 정렬
+
+    await __yl();
+    // 분기회로 재구성
+    document.getElementById('input-body').innerHTML = '';
+    rowCount = 0;
+    // 그룹 헤더 먼저 생성
+    const lvIds = [...new Set((data.circuits||[]).map(c => c.lvId).filter(Boolean))];
+    lvIds.forEach(id => ensureGroupHeader(id));
+    // 회로 추가
+    window.__BULK_LAST = {};
+    const _ib = document.getElementById('input-body'), _ibd = _ib ? _ib.style.display : ''; if (_ib) _ib.style.display = 'none';
+    try { const _cs = data.circuits || []; __ldMsg('회로 0 / ' + _cs.length); await __yl(); const _t = {v: performance.now()}; for (let _i = 0; _i < _cs.length; _i++) { addRow(_cs[_i], _cs[_i].lvId); if (performance.now() - _t.v > 200) { __ldMsg('회로 ' + (_i + 1) + ' / ' + _cs.length); await __yl(); _t.v = performance.now(); } } } finally { window.__BULK_LAST = null; if (_ib) _ib.style.display = _ibd; }
+    __ldMsg('계산 정리 중'); await __yl();
+    updateCount();
+
+    updateActiveLVDropdown();
+    updateDPDropdowns();
+    fillRefTables();
+    clearDPFilter();
+    autoSortDP();
+    if (window.BRV) { BRV.mode = (data.brView && data.brView.mode) || 'all'; BRV.dp = (data.brView && data.brView.dp) || ''; setTimeout(function(){ if (window.brvApply) brvApply(); }, 60); }
     if (window.G0 && data.general) { try { G0.importState(data.general); } catch (e) { console.warn('G0 import', e); } }   // 분기(일반)
     TREE_DEF_OPEN = false; TREE_EXC.clear(); TREE_LAST_DP = null;   // 불러오면 트리 모두 접기(TR·저압반만)
     renderTree();
@@ -5088,9 +5275,16 @@ function loadProject() {
     catch { alert('JSON 파일 파싱 오류. 올바른 KEC 계산서 파일을 선택하세요.'); return; }
     if (!data.version) { alert('KEC 계산서 형식이 아닙니다.'); return; }
 
-    applyProjectData(data);
+    showLoading(true); await new Promise(r => setTimeout(r, 40));   // 로딩 문구 먼저 표시
+    try {
+    window.__LOADING = true;
+    await applyProjectDataAsync(data);
     if (window.G0 && !data.general) { try { G0.importState(null); } catch (e) {} }   // 분기(일반) 없는 이전 파일 → 빈 계산서
+    __ldMsg('분기 계산 중'); await __yl();
+    try { runCalc(); } catch (e) {}
+    __ldMsg('간선 계산 중'); await __yl();
     try { runFeederCalc(); } catch (e) {}
+    } finally { window.__LOADING = false; showLoading(false); }
 
     const st = document.getElementById('save-status');
     if (st) { st.textContent = `✓ "${file.name}" 로드 완료`; setTimeout(() => st.textContent='', 4000); }
@@ -5929,7 +6123,7 @@ document.addEventListener('DOMContentLoaded', () => {
   samplesM.forEach(s => addRow(s, '2'));
   updateDPDropdowns();  // 분전반 드롭다운 최종 갱신
   renderTree();         // 좌측 트리 최초 렌더링
-  restoreAutoSave();    // 이전 작업이 있으면 복원 (샘플 대체)
+  startChoice();       // 2026-11-26 첫 화면: 이어서 작업 / 새 작업 / 저장 파일 불러오기
 });
 
 // ═══════════════════════════════════════════════════════════════════
@@ -6279,7 +6473,7 @@ function runCalc() {
     // ── CB 400A 초과: 경고 행 삽입 후 이 행 스킵 ───────────────
     if (d.cb_over400 || d.par_over) {
       const warnTr = document.createElement('tr');
-      warnTr.dataset.lv = d.lvId;
+      warnTr.dataset.lv = d.lvId; warnTr.dataset.dp = dp || '';
       warnTr.style.cssText = 'background:#3a1515;';
       warnTr.innerHTML =
         '<td class="col-no" style="text-align:center;color:#f87171;">' + rowNo + '</td>' +
@@ -6318,7 +6512,7 @@ function runCalc() {
       + '</td>';
 
     const tr = document.createElement('tr');
-    tr.dataset.lv = d.lvId;
+    tr.dataset.lv = d.lvId; tr.dataset.dp = dp || '';
     const M = d.isMot, dash = '—', mk = ok => ok ? '✓' : '✗', cls = ok => ok ? 'ok' : 'ng';
     const nf = (v, n) => Number(v).toLocaleString('en-US', {minimumFractionDigits:n, maximumFractionDigits:n});
     const sn = x => (x==null || !isFinite(x)) ? dash : (x >= 100 ? nf(x,0) : (x >= 1 ? nf(x,2) : Number(x.toPrecision(3)).toString()));
@@ -6405,7 +6599,7 @@ function runCalc() {
   });
 
   document.getElementById('result-count').textContent = rowNo + ' 회로 계산 완료';
-  const _rs = document.getElementById('result-section'); if (_rs && _rs.scrollIntoView) { try { _rs.scrollIntoView({behavior:'smooth', block:'start'}); } catch(e) {} }
+  const _rs = document.getElementById('result-section'); if (_rs && _rs.scrollIntoView && !window.__LOADING) { try { _rs.scrollIntoView({behavior:'smooth', block:'start'}); } catch(e) {} }
 }
 
 // ═══════════════════════════════════════════════════════════════════
@@ -6675,7 +6869,7 @@ function renderTree() {
     const kvaTxt = lr.querySelector('.lv-kva')?.textContent || '';
 
     html += `<div class="tree-lv-block" data-lvblock="${lvId}">
-      <div class="tree-node tree-lv-node" onclick="treeToggleLV('${lvId}',this)" ondblclick="treeGoLV('${lvId}',this)" title="클릭: 하부 분전반 펼치기/접기 · 더블클릭: 전기실 탭의 저압반으로 이동">
+      <div class="tree-node tree-lv-node" onclick="treeLvClick('${lvId}',this,event)" ondblclick="treeGoLV('${lvId}',this)" title="클릭: 간선(TR→LV)으로 이동 · ▾ 클릭: 펼치기/접기 · 더블클릭: 전기실 탭의 저압반">
         <span class="tn-caret">▾</span><span class="tn-icon"></span><span class="tn-label"><strong>${esc(lvName)}</strong></span>
         <span class="tn-meta">${esc(kvaTxt)}</span>
       </div>
@@ -6853,7 +7047,7 @@ const XL_SHEETS = {
   proj : ['항목','값'],
   tr   : ['변압기명','용도','용량[kVA]'],
   lv   : ['저압반명','전원(FROM)','거리[m]'],
-  fd   : ['회로번호','명칭','FROM(전원)','부하종류','전기방식','전압[V]','용량[kVA]','수용률[%]','역률','도체','공사법','길이[m]','CB종류'],
+  fd   : ['회로번호','명칭','FROM(전원)','부하종류','전기방식','전압[V]','용량[kVA]','수용률[%]','역률','도체','공사법','길이[m]','CB종류','위치'],
   br   : ['저압반','분전반','회로명','분류(G/M)','용도','전기방식','전압[V]','용량(G:kVA/M:kW)','수용률','기동방식(M)','공사법','길이[m]']
 };
 function exportResultsToExcel() {
@@ -6870,7 +7064,7 @@ function exportResultsToExcel() {
   add('프로젝트', XL_SHEETS.proj, [['프로젝트명', D.project.name], ['일자', D.project.date], ['수전 단락용량[MVA]', D.design.srcMVA], ['수전 X/R', D.design.srcXR], ['설계온도[℃]', D.design.designTemp]], [22, 24]);
   add('변압기', XL_SHEETS.tr, D.banks.map(b => [b.name, b.use || '일반', +b.kva]), [14, 8, 12]);
   add('저압반', XL_SHEETS.lv, D.lvPanels.map(l => [l.name, l.fromLv || trName[l.bankId] || '', +l.dist]), [14, 14, 10]);
-  add('간선', XL_SHEETS.fd, D.feeders.map(f => [f.cid || '', f.name, f.from, (f.loadtype === '조명' ? '일반' : '동력'), f.phase, +f.volt, +f.kva, +f.demand, +f.pf, f.ctype, f.method, +f.len, f.cbType]), [10, 14, 14, 10, 9, 8, 10, 9, 7, 8, 8, 9, 9]);
+  add('간선', XL_SHEETS.fd, D.feeders.map(f => [f.cid || '', f.name, f.from, (f.loadtype === '조명' ? '일반' : '동력'), f.phase, +f.volt, +f.kva, +f.demand, +f.pf, f.ctype, f.method, +f.len, f.cbType, f.loc || '']), [10, 14, 14, 10, 9, 8, 10, 9, 7, 8, 8, 9, 9, 8]);
   add('분기', XL_SHEETS.br, D.circuits.map(c => {
     const M = c.loadType === '전동기';
     return [lvName[c.lvId] || '', c.dp, c.name, M ? 'M' : 'G', c.usage, c.phase, +c.volt, M ? +c.kw : +c.kva, +c.demand, M ? c.startKey : '', c.method, +c.len];
@@ -6903,7 +7097,7 @@ function importInputExcel(wb) {
     D.lvPanels = raw.map(x => ({name: x.name, bankId: rootBank(x), dist: x.dist, fromLv: (lvNames.includes(x.src) && x.src !== x.name) ? x.src : ''}));
   }
   const lvIdx = n => { const i = D.lvPanels.findIndex(l => l.name === String(n)); return i >= 0 ? String(i + 1) : ''; };
-  if (fd && fd.length) D.feeders = fd.filter(r => r['명칭']).map(r => ({cid: String(r['회로번호'] || ''), name: String(r['명칭']), from: String(r['FROM(전원)'] !== undefined ? r['FROM(전원)'] : r['FROM(저압반)']), loadtype: ({'일반':'조명','조명':'조명','동력':'기타동력'})[String(r['부하종류']||'').trim()] || '',
+  if (fd && fd.length) D.feeders = fd.filter(r => r['명칭']).map(r => ({cid: String(r['회로번호'] || ''), name: String(r['명칭']), loc: String(r['위치'] || ''), from: String(r['FROM(전원)'] !== undefined ? r['FROM(전원)'] : r['FROM(저압반)']), loadtype: ({'일반':'조명','조명':'조명','동력':'기타동력'})[String(r['부하종류']||'').trim()] || '',
     phase: String(r['전기방식'] || '3상3선'), volt: String(r['전압[V]'] || 380), kva: String(r['용량[kVA]'] || 0), demand: String(r['수용률[%]'] || 80), pf: String(r['역률'] || 0.85),
     ctype: String(r['도체'] || 'XLPE'), method: String(r['공사법'] || 'E'), len: String(r['길이[m]'] || 20), cbType: String(r['CB종류'] || '산업용')}));
   let skipped = 0;
@@ -7440,11 +7634,20 @@ function renderBar(){
   const groups=new Map(); const lvs=kecLvNames();
   S.panels.forEach(p=>{ const lv=rootLvOf(p)||''; if(!groups.has(lv)) groups.set(lv,[]); groups.get(lv).push(p); });
   const order=[...lvs.filter(l=>groups.has(l)),...(groups.has('')?['']:[])];
+  const L=[]; order.forEach(lv=>groups.get(lv).forEach(p=>L.push(p)));
   let h='';
-  order.forEach(lv=>{ h+=`<span class="g0-grp">${lv?esc(lv):'저압반 미연결'} ▸</span>`;
-    groups.get(lv).forEach(p=>{ const R=calcOf(p), w=R.t.nWarn>0, nl=!p._link;
-      h+=`<span class="g0-chip${S.sel===p.id?' on':''}${w?' w':''}${nl?' nl':''}" onclick="G0.go('${p.id}')" title="${esc(p.name||'')}${nl?' · 간선 없음':' · 간선 연동'} · 수용부하 ${(R.t.demand/1000).toFixed(1)} kVA${w?' · 검토 항목 '+R.t.nWarn+'건':''}">${esc(p.name||'(이름 없음)')}${w?' ⚠':''}</span>`; }); });
-  document.getElementById('g0-chips').innerHTML=h||'<span class="g0-grp">분전반 없음 — 오른쪽 [＋ 분전반]</span>';
+  if(!L.length) h='<span class="g0-grp">분전반 없음 — 오른쪽 [＋ 분전반]</span>';
+  else {
+    const i=L.findIndex(p=>p.id===S.sel), cur=i>=0?L[i]:null, pv=i>0?L[i-1]:null, nx=i<0?L[0]:(L[i+1]||null);
+    const nm=p=>esc(p.name||'(이름 없음)');
+    const b=(p,t)=>p?`<button class="g0-nv" onclick="G0.go('${p.id}')">${t}</button>`:`<button class="g0-nv" disabled>${t}</button>`;
+    const R=cur?calcOf(cur):null;
+    h='<span class="g0-grp">이전</span>'+b(pv,'['+(pv?nm(pv):'　')+']')+b(pv,'◀')
+     +'<span class="g0-grp">현재 :</span><select class="g0-cur" title="분전반 바로 가기" onchange="G0.go(this.value)">'+(i<0?'<option value="std" selected>— 설계기준(일반) —</option>':'')+L.map(p=>`<option value="${p.id}"${p.id===S.sel?' selected':''}>${nm(p)}</option>`).join('')+'</select>'
+     +(cur?`<span class="g0-info${R.t.nWarn?' w':''}">${rootLvOf(cur)?esc(rootLvOf(cur))+' · ':''}${kecFeeders().some(f=>f.name===(cur.name||'').trim())?'간선 연동':'간선 없음'} · 수용부하 ${(R.t.demand/1000).toFixed(1)} kVA${R.t.nWarn?' · ⚠ 검토 '+R.t.nWarn+'건':''} · ${i+1}/${L.length}</span>`:`<span class="g0-info">분전반 ${L.length}면</span>`)
+     +b(nx,'▶')+'<span class="g0-grp">다음</span>'+b(nx,'['+(nx?nm(nx):'　')+']');
+  }
+  document.getElementById('g0-chips').innerHTML=h;
   document.querySelectorAll('#g0 [data-g0go="std"]').forEach(x=>x.classList.toggle('on',S.sel==='std'));
   const have=new Set(S.panels.map(p=>(p.name||'').trim()));
   const fs=kecFeeders().filter(f=>!have.has(f.name));
@@ -8071,7 +8274,7 @@ function sldTableHtml(p,D){
 function sldSheetHtml(p,R){ const D=sldData(p,R); return `<div class="sld-sheet2">${sldSvg2(p,D)}</div>`; }
 function boxSldHtml(p,R){
   return `<div class="bx-note" style="margin:0 0 8px">실제 도면(37_101…18_r1.dxf LB1-1A) 좌표·기호 그대로 — 모선 간격 486·줄 간격 1,080, 태그–[R·WH]–차단기 2가닥, ● = 물리는 상(계산서 상 배정 그대로; 한 줄 두 회로가 같은 상이면 한 줄로 관통, 다르면 각자 모선까지 — 겹치면 오른쪽 선을 위로 꺾음), 줄 배치 = 분전반 크기 칸 배치와 같음, 틀 = 틀1(25줄)·틀2(27줄)·그 이상은 줄만 늘림. SIZE는 KEC-FCC 계산값.
-    <button class="btn btn-secondary btn-sm" style="margin-left:8px" onclick="G0.sldPrint()">🖨 결선도 인쇄</button></div>${sldSheetHtml(p,R)}`;
+    <button class="btn btn-secondary btn-sm" style="margin-left:8px" onclick="G0.sldPrint()">🖨 결선도 인쇄</button><button class="btn btn-secondary btn-sm" style="margin-left:6px" onclick="G0.sldDxf()" title="결선도를 DXF(R12, 도면 mm 좌표 그대로)로 저장">⬇ DXF 저장</button></div>${sldSheetHtml(p,R)}`;
 }
 const SLD_CSS=`.sld-sheet2{background:#fff;padding:4px} .sld-sheet2 svg{width:100%;height:auto;display:block}
 .sld-sheet{border:1.5px solid #1b1f23;background:#fff;font-family:'GulimChe','Gulim','Malgun Gothic',sans-serif;font-size:10px;color:#1b1f23;display:inline-block;min-width:100%}
@@ -8079,6 +8282,12 @@ const SLD_CSS=`.sld-sheet2{background:#fff;padding:4px} .sld-sheet2 svg{width:10
 .sld-body{display:grid;grid-template-columns:auto 1fr}.sld-dg{border-right:1px solid #1b1f23;padding:0 6px 4px}.sld-cap{text-align:center;padding:4px 0;border-bottom:1px solid #1b1f23;margin:0 -6px 4px;font-size:10px}
 .sld-tbl{border-collapse:collapse;width:100%;font-size:9.5px}.sld-tbl th,.sld-tbl td{border:1px solid #1b1f23;padding:2px 5px;text-align:center;white-space:nowrap;height:17px}.sld-tbl th{font-weight:400;background:#fff}
 .sld-tbl td.l{text-align:left}.sld-tbl td.r{text-align:right}.sld-tbl tfoot td{font-weight:700}.sld-tbl tr.sp td{color:#555}.sld-tbl b.dv{font-size:8.5px;border:1px solid #1b1f23;padding:0 2px;margin-left:3px}`;
+function sldDxf(asText){
+  const p=curPanel(); if(!p) return; const R=calcOf(p), D=sldData(p,R), g=sldGeo(p,D);
+  if(!window.DXFW){ alert('DXF 모듈을 찾을 수 없습니다.'); return; }
+  const opt={layers:{'ED-TABL-LIN1':7,'ED-TABL-LIN2':8,'ED-LINE':7,'ED-SYMB':3,'ED-LIN3':7,'ED-LEAD':1,'ED-TEXT':2}, font:'malgun.ttf', wf:0.8};
+  return asText ? DXFW.build(g.P,opt) : DXFW.save(g.P,(p.name||'분전반')+'_결선도',opt);
+}
 function sldPrint(){
   const p=curPanel(); if(!p) return; const R=calcOf(p);
   const w=window.open('','_blank','width=1200,height=850'); if(!w){ alert('팝업이 차단되었습니다.'); return; }
@@ -8098,20 +8307,109 @@ function panelPageHtml(p){
   c.removeAttribute('id'); c.classList.add('on');
   S.sel=keep; return c.outerHTML;
 }
+/* ── 분기(일반) 출력 = 분기(동력) MCC별 출력과 같은 스타일 (2026-11-27) ──
+   분전반별 A3 가로 2장 한 쌍: ① 입력 조건 · 계산 결과 / ② 계산 내용 — 29줄 고정, 1·2장 같은 폭·행 높이, 표머리 #2B3137, 쪽 번호 */
+const G0P_NROW = 29;
+const G0P_W1 = [9,20,52,10,8,10,7,10,10,10,9,5,7,7,7,9,7,7,7,27];
+const G0P_W2 = [9,20,10,7,8,8,9,8,8,9,8,7,8,7,7,9,7,7,7,8,8,8,7,8,8,9,9];
+const G0P_HEAD1 = `<tr><th rowspan="2">회로<br>번호</th><th rowspan="2">부하명</th><th colspan="4">◈ 회로·부하 조건</th><th colspan="4">◈ 상별 부하 [VA]</th><th colspan="5">▣ 차단기</th><th colspan="4">▣ 도체</th><th rowspan="2">비고</th></tr>
+ <tr><th>접속부하</th><th>소계<br>[VA]</th><th>수용률<br>[%]</th><th>수용부하<br>[VA]</th><th>상</th><th>L1</th><th>L2</th><th>L3</th><th>TYPE</th><th>P</th><th>AF</th><th>AT</th><th>kA</th><th>TYPE</th><th>굵기<br>[㎟]</th><th>공사</th><th>거리<br>[m]</th></tr>`;
+const G0P_HEAD2 = `<tr><th rowspan="2">회로<br>번호</th><th rowspan="2">부하명</th><th colspan="3">① 설계전류</th><th colspan="4">② 차단기 선정</th><th colspan="7">③ 차단기 검토</th><th colspan="6">④ 도체 선정</th><th colspan="4">⑤ 전압강하</th><th rowspan="2">종합</th></tr>
+ <tr><th>소계<br>[VA]</th><th>전압<br>[V]</th><th>I<sub>B</sub><br>[A]</th><th>여유율</th><th>I<sub>d</sub><br>[A]</th><th>AT<sub>B</sub></th><th>AT</th><th>I<sub>2</sub><br>[A]</th><th>1.45I<sub>Z</sub><br>[A]</th><th>AT<sub>TH</sub></th><th>I<sub>sc</sub><br>[kA]</th><th>t<sub>n</sub><br>[s]</th><th>t<sub>z</sub><br>[s]</th><th>AT<sub>SC</sub></th><th>S<sub>B</sub></th><th>S<sub>CB</sub></th><th>S<sub>SC</sub></th><th>최소</th><th>적용<br>[㎟]</th><th>I<sub>Z</sub><br>[A]</th><th>거리<br>[m]</th><th>e<br>[V]</th><th>VD<br>[%]</th><th>허용<br>[%]</th></tr>`;
+function g0pColg(w){ const t = w.reduce((a, b) => a + b, 0); return '<colgroup>' + w.map(x => `<col style="width:${(x / t * 100).toFixed(3)}%">`).join('') + '</colgroup>'; }
+function g0pTd(v, cls){ const e = (v === '' || v == null || v === '-'); const c = e ? 'dash' : (v === 'Ok' ? 'ok' : (v === 'NG' || v === 'Chk' ? 'ng' : (cls || ''))); return `<td${c ? ' class="' + c + '"' : ''}>${e ? '-' : esc(String(v))}</td>`; }
+function g0pRows(p, R){
+  const P = Object.assign({}, S.std, p), sy = sysOf(P);
+  return p.circuits.map((c, i) => {
+    const r = R.res[i] || {}, lo = !!c.loadOnly || r.at == null;
+    const loads = (c.loads || []).filter(l => String(l.spec || '').trim() || +l.va).map(l => (l.spec || (l.va + 'VA')) + '×' + (l.qty ?? 1)).join(', ');
+    const notes = [c.note, ...(r.warn || [])].filter(Boolean).join(' · ');
+    const ph = v => v ? f0(v) : '';
+    const V = r.poles >= 3 ? 380 : sy.V1;
+    const p1 = [c.no || '', c.title || '', loads, f0(r.va || 0), f1(r.df ?? 100), f0(r.dem || 0), c.phase || '', ph(r.L1), ph(r.L2), ph(r.L3),
+      lo ? '-' : (c.type || ''), lo ? '-' : r.poles, lo ? '-' : r.af, lo ? '-' : r.at, lo ? '-' : r.ka,
+      lo ? '-' : (c.wire || 'HFIX'), lo ? '-' : r.sq, lo ? '-' : (c.method || ''), lo ? '-' : f0(r.dist || 0), notes];
+    const k1 = ['', 'l', 'l', 'calc', '', 'calc', 'calc', 'calc', 'calc', 'calc', '', 'res', 'res', 'res', 'res', '', 'res', '', '', 'l'];
+    const ok = !lo && r.atth && r.atsc && !r.vdOver && !(r.warn || []).length;
+    const p2 = [c.no || '', c.title || '', f0(r.va || 0), V, f1(r.ib || 0),
+      lo ? '-' : f2(r.mg || 1), lo ? '-' : f1(r.id || 0), lo ? '-' : r.atb, lo ? '-' : r.at,
+      lo ? '-' : f1(r.i2 || 0), lo ? '-' : f1(r.lim || 0), lo ? '-' : (r.atth ? 'Ok' : 'Chk'), lo ? '-' : f2(r.isc || 0), lo ? '-' : P.tn, lo ? '-' : (r.tz >= 100 ? f0(r.tz) : f2(r.tz || 0)), lo ? '-' : (r.atsc ? 'Ok' : 'Chk'),
+      lo ? '-' : r.sb, lo ? '-' : r.scb, lo ? '-' : r.ssc, lo ? '-' : (r.minSz || '-'), lo ? '-' : r.sq, lo ? '-' : f1(r.iz || 0),
+      lo ? '-' : f0(r.dist || 0), lo ? '-' : f2(r.e || 0), lo ? '-' : f2(r.vd || 0), lo ? '-' : (P.vdLim || '-'), lo ? '-' : (ok ? 'Ok' : 'NG')];
+    return {p1, p2, k1};
+  });
+}
+function g0pBody(rows, page, from){
+  let h = '';
+  const n = page === 1 ? G0P_W1.length : G0P_W2.length;
+  for (let k = 0; k < G0P_NROW; k++){
+    const it = rows[from + k];
+    if (!it){ h += '<tr>' + '<td></td>'.repeat(n) + '</tr>'; continue; }
+    const a = page === 1 ? it.p1 : it.p2;
+    h += '<tr>' + a.map((v, j) => {
+      if (page === 1){ const c = it.k1[j]; if (c === 'l') return `<td class="l">${esc(String(v ?? ''))}</td>`; return g0pTd(v, c); }
+      return j === 1 ? `<td class="l">${esc(String(v ?? ''))}</td>` : g0pTd(v, j === 0 ? '' : 'calc');
+    }).join('') + '</tr>';
+  }
+  return h;
+}
+function g0pBand(p, R){
+  const t = R.t, m = t.main, P = Object.assign({}, S.std, p);
+  const sysT = {'3P4W': '3φ4W 380/220V', '3P3W': '3φ3W 380V', '1P2W': '1φ2W 220V'}[p.sys] || p.sys || '-';
+  const r1 = [['분전반명', p.name || '-'], ['FROM', p.from || '-'], ['전원방식', sysT], ['간선 거리', (p.len ?? '-') + ' m'], ['구분 · 설치', (p.kind || '일반') + ' · ' + (p.loc || '-') + ' · ' + (p.mount || '매입형')], ['SPD', String(p.spd) === '0' ? '없음' : '있음 (Class II)']];
+  const r2 = [['주위온도', (S.common.ta ?? 30) + ' ℃'], ['분기 원거리', (P.far ?? '-') + ' m'], ['전압강하 기준', (P.vdLim ?? '-') + ' %'], ['최대 단락', (p.iscMax || '-') + ' kA'], ['최소 단락', (p.iscMin || '-') + ' kA'], ['계산 단락', m.iscCalc > 0 ? f2(m.iscCalc) + ' kA' : '-', 'acc'], ['', p._link ? '간선 연동' : '간선 없음']];
+  const tr = (tag, a) => `<tr><td class="tag">${tag}</td>` + a.map(x => `<td${x[2] ? ' class="' + x[2] + '"' : ''}>${esc(x[0] ? x[0] + '  ' : '')}${esc(x[1])}</td>`).join('') + (a.length < 7 ? '<td></td>'.repeat(7 - a.length) : '') + '</tr>';
+  return `<table class="band"><colgroup><col style="width:16mm"></colgroup>${tr('분전반', r1)}${tr('계산기준', r2)}</table>`;
+}
+function g0pFoot(page, p, R){
+  const t = R.t, m = t.main, bx = t.box, mx = Math.max(t.L1, t.L2, t.L3), mn = Math.min(t.L1, t.L2, t.L3), avg = t.total / 3;
+  const unb = avg ? (mx - mn) / avg * 100 : 0, nW = R.res.reduce((a, r) => a + (r.warn || []).length, 0) + (m.over ? 1 : 0);
+  const bxTxt = `${f0(bx.W)} × ${f0(bx.H)} × ${f0(bx.D)} mm` + (bx.level === 'over' ? ' — 불가 (세로 ' + f0(bx.hMax) + ' 초과, 분할)' : (bx.level === 'caution' ? ' — 경고 (세로 ' + f0(bx.hRec) + ' 초과)' : ''));
+  const res = (bx.level === 'over' ? '분전반 크기 불가 — 분할 필요 · ' : (bx.level === 'caution' ? '분전반 크기 경고 · ' : '')) + (nW ? '검토 항목 ' + nW + '건 (비고 참조)' : '모든 회로 Ok (AT_TH · AT_SC · 전압강하)') + (page === 1 ? ' — 계산 근거는 2장' : '');
+  const rc = (nW || bx.level !== 'ok') ? 'w' : 'g';
+  const cb = `${m.type} ${m.p}P ${m.af ? m.af + 'AF / ' : ''}${m.at}AT${m.ka ? ' / ' + m.ka + ' kA' : ''}`;
+  const rows = page === 1 ? [
+    ['상별 부하합계 [VA]', `L1 ${f0(t.L1)} · L2 ${f0(t.L2)} · L3 ${f0(t.L3)} · 합계 ${f0(t.total)} → 수용부하 ${f0(t.demand)} (${f1(t.df * 100)}%)`, '상 불평형률', t.sys === '1P2W' ? '-' : f1(unb) + ' % (기준 30% 이하)', unb > 30 && t.sys !== '1P2W' ? 'w' : 'v'],
+    ['주차단기 / 차단용량', cb + (m.iscCalc > 0 ? ' · 계산 단락 ' + f2(m.iscCalc) + ' kA' : ''), '분전반 크기', bxTxt, bx.level === 'ok' ? 'v' : 'w'],
+    ['간선 / 보호도체 / 전선관', m.src === 'feeder' ? (m.cable || '-') : (p._link ? '간선 계산 전' : '간선 없음 (간선 입력 DATA에 이 분전반 없음)'), '검토 결과', res, rc]]
+   : [
+    ['주차단기 선정', m.src === 'feeder' ? `간선 계산 결과 I_B ${f1(m.ib || 0)} A → ${m.at} AT` : `I = 수용부하 ${f0(t.demand)} ${t.iTxt} = ${f1(t.i)} A × 여유 ${f2(t.mg)} = ${f1(t.id)} A → ${m.at} AT`, '상 불평형 계산', t.sys === '1P2W' ? '-' : `(최대 ${f0(mx)} − 최소 ${f0(mn)}) ÷ 평균 ${f0(avg)} × 100 = ${f1(unb)} %`, 'v'],
+    ['단락 보호', `계산 단락 ${m.iscCalc > 0 ? f2(m.iscCalc) : '-'} kA → 요구 ${m.req ? f2(m.req) : '-'} kA ≤ 선정 ${m.ka || '-'} kA`, '분전반 크기 기준', `세로 경고 ${f0(bx.hRec || 0)} mm · 불가 ${f0(bx.hMax || 0)} mm`, 'v'],
+    ['분기 회로', `${p.circuits.length}회로 · 차단기 선정전류 I_d = I_B × 여유율(공통조건), 도체 = max(S_B, S_CB, S_SC, 최소)`, '검토 결과', res, rc]];
+  const W = page === 1 ? G0P_W1 : G0P_W2, n = W.length, half = Math.floor(n / 2);
+  return `<div class="gap"></div><table class="ft">${g0pColg(W)}` + rows.map(r =>
+    `<tr><td class="k" colspan="3">${r[0]}</td><td class="${r[0] === '상별 부하합계 [VA]' ? 'v' : (r[2] === '검토 결과' ? 'v' : 'v')}" colspan="${half - 3}">${esc(r[1])}</td><td class="kc" colspan="3">${r[2]}</td><td class="${r[4]}" colspan="${n - half - 3}">${esc(r[3])}</td></tr>`).join('') + '</table>';
+}
+function g0pPages(list){
+  let h = '', pno = 0;
+  list.forEach(p => {
+    const R = calcOf(p), rows = g0pRows(p, R);
+    const nPair = Math.max(1, Math.ceil(rows.length / G0P_NROW));
+    for (let s = 0; s < nPair; s++){
+      const sub = nPair > 1 ? ` (${s + 1}/${nPair})` : '';
+      [1, 2].forEach(pg => {
+        pno++;
+        const ttl = pg === 1 ? `① 입력 조건 · 계산 결과 — ${esc(p.name || '')}  ·  FROM ${esc(p.from || '-')}${sub}<span style="margin-left:8mm">1 / 2</span>` : `② 계산 내용 — ${esc(p.name || '')}  ·  1장과 같은 회로 순서${sub}<span style="margin-left:8mm">2 / 2</span>`;
+        h += `<section class="pg">${g0pBand(p, R)}<div class="ttl">${ttl}</div><table class="tb">${g0pColg(pg === 1 ? G0P_W1 : G0P_W2)}<thead>${pg === 1 ? G0P_HEAD1 : G0P_HEAD2}</thead><tbody>${g0pBody(rows, pg, s * G0P_NROW)}</tbody></table>${g0pFoot(pg, p, R)}<div class="pno">- ${pno} -</div></section>`;
+      });
+    }
+  });
+  return h;
+}
+
 function printWindow(all){
   if(!all && S.sel==='std'){ alert('분전반을 선택한 뒤 인쇄하세요. (전체 분전반은 [🖨 전체 분전반])'); return null; }
   const list=all?S.panels.slice():[curPanel()].filter(Boolean); if(!list.length){ alert('인쇄할 분전반이 없습니다.'); return null; }
-  const pages=list.map(p=>`<main class="main g0p">${panelPageHtml(p)}</main>`).join('');
-  renderAll();
+  liveCommon(); syncLinks();
+  const pages=g0pPages(list);
   const t=(S.common.proj||'KEC')+'_분기일반_'+(all?'전체':(list[0].name||''));
-  const w=window.open('','_blank','width=1200,height=850'); if(!w){ alert('팝업이 차단되었습니다. 이 페이지의 팝업을 허용하세요.'); return null; }
+  const w=window.open('','_blank','width=1400,height=900'); if(!w){ alert('팝업이 차단되었습니다. 이 페이지의 팝업을 허용하세요.'); return null; }
   w.document.open();
-  w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>${esc(t)}</title><style>${G0_PRINT_CSS}
-#view-dp,.view{display:flex!important;flex-direction:column;gap:10px;} .main.g0p{min-height:0;border:none;} .main.g0p + .main.g0p{break-before:page;page-break-before:always;}
-@media screen{html,body{background:#7a8087;} .main.g0p{background:#fff;max-width:1560px;margin:12px auto;padding:14px;}}</style></head><body>${pages}<script>setTimeout(function(){window.focus();window.print();},500);<\/script></body></html>`);
+  w.document.write('<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>'+esc(t)+'</title><style>'+(window.MCC_PRINT_CSS||'')+'</style></head><body>'+pages+'<scr'+'ipt>setTimeout(function(){window.focus();window.print();},500);</scr'+'ipt></body></html>');
   w.document.close();
   return w;
 }
+window.__g0pPages = function(all){ const list = all ? S.panels.slice() : [curPanel()].filter(Boolean); liveCommon(); syncLinks(); return '<style>' + (window.MCC_PRINT_CSS || '') + '</style>' + g0pPages(list); };
 function printPanels(all){ return printWindow(!!all); }
 
 /* ════════ KEC-FCC 연결 API ════════ */
@@ -8188,7 +8486,7 @@ function xlImportFile(inp){
 }
 
 window.G0={xlSheets,xlImport,xlExportOnly,xlImportFile,go,open,show,renameLinked,addCircuit,addPanel,addPanelPick,copyPanel,cpC,delC,delPanel,exportJSON,importJSON,lmAdd,lmApply,lmClose,lmDel,lmDm,lmLib,lmMv,lmOpen,lmPick,mvC,
-  resetSample,setMark,sortCircuits,toggleEdit,boxInfo,boxClose,boxTab,sldPrint,sldOpen,addFeederFor,printPanels,printWindow,exportState,importState,onFeederCalc,feederLoad,dpInfo,treeOrphans,pushLoads,
+  resetSample,setMark,sortCircuits,toggleEdit,boxInfo,boxClose,boxTab,sldPrint,sldDxf,sldOpen,addFeederFor,printPanels,printWindow,exportState,importState,onFeederCalc,feederLoad,dpInfo,treeOrphans,pushLoads,
   get state(){ return S; }, calc:p=>calcOf(p)};
 liveCommon(); normAll();
 
@@ -8303,7 +8601,7 @@ function verifyInPractical(idx) {
       M_cable:cable, M_wiring:wiring, M_cores:String(cores), M_arr:'삼각', M_L:+q('.i-len') || 30,
       M_Ta:temp, M_Nc:String(Math.min(6, +q('.i-group') || 1)), M_emax:+q('.i-vdpct') || 3, M_emaxSt:CALC_K.emaxSt};
   }
-  window.open('practical/index.html#kecv=' + encodeURIComponent(JSON.stringify(P)), '_blank');
+  window.open('실무/KEC_분기_실무.html#kecv=' + encodeURIComponent(JSON.stringify(P)), '_blank');
 }
 // Tree 기동방식 키 → 실무 간선판 기동방식 (Soft Start·Inverter 는 β=6.0 기준 전류비로 정의되어 있어 β를 6.0으로 맞춤)
 function startModeForPractical(sk, v) {
@@ -8331,7 +8629,7 @@ function verifyFeederF0(row, f) {
   if (f.rolledUp) notes.push('하위 분전반 합산 수용부하 ' + f.Seff.toFixed(1) + ' kVA를 부하합계×수용률로 환산 입력');
   if (f.cbType === '주택용') notes.push('Tree 차단기 주택용 — 실무판은 산업용 기준');
   const P = {kind: 'F', name: f.name, v, notes, exp: {IB: +(+f.IB).toFixed(1), IN: f.IN, sz: f.sz, pe: f.pe}};
-  window.open('practical/feeder.html#kecv=' + encodeURIComponent(JSON.stringify(P)), '_blank');
+  window.open('실무/KEC_간선_실무.html#kecv=' + encodeURIComponent(JSON.stringify(P)), '_blank');
 }
 function verifyFeederInPractical(idx) {
   const row = document.querySelectorAll('#feeder-body tr.feeder-row')[idx];
@@ -8392,7 +8690,7 @@ function verifyFeederInPractical(idx) {
   const minNote = (DESIGN_SET.fMinCB && rawIN < DESIGN_SET.fMinCB) ? 'Tree 간선 최소 차단기 ' + DESIGN_SET.fMinCB + 'A·최소 도체 ' + DESIGN_SET.fMinSz + '㎟ 적용(설계기준) — 실무판 미적용' : '';
   const P = {kind: 'F', name: f.name, v, notes: [note, motorMsg, minNote].filter(Boolean),
     exp: {IB: +(+f.IB).toFixed(1), IN: f.IN, sz: f.sz, pe: f.pe}};
-  window.open('practical/feeder.html#kecv=' + encodeURIComponent(JSON.stringify(P)), '_blank');
+  window.open('실무/KEC_간선_실무.html#kecv=' + encodeURIComponent(JSON.stringify(P)), '_blank');
 }
 function exportSummaryXlsx() {
   if (typeof XLSX === 'undefined') { alert('Excel 라이브러리를 불러오지 못했습니다.'); return; }
@@ -8548,7 +8846,7 @@ function doPrintAll() {
   const nm = t => String(t || '').split('—').pop().trim();
   PA.jobs = groups.map((g, i) => ({kind: 'main', label: g.map(x => nm(x.title)).join(' · '), ori: g.every(x => x.orientation === 'landscape') ? 'A4 가로' : (g.every(x => x.orientation === 'portrait') ? 'A4 세로' : 'A4 세로·가로'),
     data: {tabNo: 0, sections: g, title: projName || 'KEC 분기계산서', fileTitle: stamp + '-' + (i + 1), date: projDate}, file: stamp + '-' + (i + 1), state: 'wait'}));
-  if (list.includes(3) && document.querySelector('#input-body tr.circuit-row')) PA.jobs.push({kind: 'mcc', label: '분기(동력) MCC별 계산서', ori: 'A3 가로', file: stamp + '-' + (PA.jobs.length + 1), state: 'wait'});
+  if (list.includes(3) && (typeof mccHasAny === 'function' ? mccHasAny() : document.querySelector('#input-body tr.circuit-row'))) PA.jobs.push({kind: 'mcc', label: '분기(동력) MCC별 계산서', ori: 'A3 가로', file: stamp + '-' + (PA.jobs.length + 1), state: 'wait'});
   if (list.includes(7) && window.G0 && G0.state.panels.length) PA.jobs.push({kind: 'g0', label: '분기(일반) 계산서 ' + G0.state.panels.length + '면', ori: 'A3 가로', file: stamp + '-' + (PA.jobs.length + 1), state: 'wait'});
   if (list.includes(6)) {
     const f = stamp + '-' + (PA.jobs.length + 1);
@@ -8570,7 +8868,7 @@ function paOpen(i) {
     catch (e) { alert('데이터 저장 실패 (용량 초과일 수 있습니다): ' + e.message); return; }
     PA.win = window.open('KEC_print.html?tab=all', '_blank', 'width=1000,height=800');
   } else if (j.kind === 'g0') { PA.win = window.G0 ? G0.printWindow(true) : null; }
-  else if (j.kind === 'mcc') { PA.win = (typeof mccPrint === 'function') ? mccPrint() : null; }
+  else if (j.kind === 'mcc') { PA.win = (typeof mccPrint === 'function') ? mccPrint(undefined, 'all') : null; }
   else PA.win = window.open(j.url, '_blank', 'width=900,height=800');
   j.state = 'open';
   paRender();
@@ -8607,19 +8905,23 @@ function paRender() {
 const AUTOSAVE_KEY = 'kec_tree_autosave';
 let AUTOSAVE_READY = false, _asTimer = null;
 function autoSave() {
-  if (!AUTOSAVE_READY) return false;
+  if (!AUTOSAVE_READY || window.__LOADING) return false;
   try { localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(collectProjectData())); return true; } catch (e) { return false; }
 }
 function scheduleAutoSave() { clearTimeout(_asTimer); _asTimer = setTimeout(autoSave, 1500); }
-function restoreAutoSave() {
+async function restoreAutoSave() {
   try {
     const t = localStorage.getItem(AUTOSAVE_KEY);
     if (t) {
       const data = JSON.parse(t);
       if (data && data.version) {
-        applyProjectData(data);
+        window.__LOADING = true;   // 불러오는 동안: 결과표로 화면 이동·두 번째 정렬 생략 (applyProjectData에서 이미 정렬)
+        try { await applyProjectDataAsync(data);
+        __ldMsg('분기 계산 중'); await __yl();
         try { runCalc(); } catch (e) {}
+        __ldMsg('간선 계산 중'); await __yl();
         try { runFeederCalc(); } catch (e) {}
+        } finally { window.__LOADING = false; }
         const st = document.getElementById('save-status');
         if (st) { st.textContent = '✓ 이전 작업 불러옴' + (data.saved ? ' (' + data.saved.slice(0,16).replace('T',' ') + ')' : ''); setTimeout(() => st.textContent = '', 5000); }
       }
@@ -8727,17 +9029,42 @@ function printFeederSummary() {
   const H_MM = 100;
   const unitOf = (kw, key) => { if (!(kw > 0)) return 2 * H_MM; const r = UNIT_T.find(x => kw <= x[0] + 1e-9) || [0, 14, 14]; return (key === 'YD' ? r[2] : r[1]) * H_MM; };
   const SEC_H = 1800;   // 섹션당 유니트 실장 높이 [mm] (가정)
+  // ── MCC 면 구성 (2026-11-27, 사용자 SAMPLE '03_참고자료\MCC 결선도 SAMPLE.dxf' 면수 상세도에서 읽은 치수 — 회사 표준 확정 전 가정) ──
+  //   섹션 W 600 (유니트 500 + 수직 배선통로 100) · 인버터반 W 1,000 · H 2,350 = 채널베이스 50 + T/B 300 + 유니트 1,800 + NP 200 · D 600 · 케이블 구멍 350 × 250
+  const MC = {np: 200, tb: 300, base: 50, sec: 1800, H: 2350, D: 600, W: 600, uW: 500, invW: 1000, holeW: 350, holeD: 250};
+  const SS_T = [[15, 6], [30, 7], [1e9, 10]];   // SAMPLE: SS 11·15 kW = 600, 30 kW = 700, 43·104 kW = 1,000 mm
+  function unitOf2(it){
+    if (!it.isM) return {h: 2 * H_MM, why: '일반 부하·예비 2H'};
+    const k = String((it.r && it.r.startKey) || ''), kw = +it.kw || 0;
+    if (/^INV/.test(k)) return {h: 3 * H_MM, inv: true, why: 'INV — 유니트 3H + 인버터반 W 1,000 별도 (SAMPLE)'};
+    if (/^SS/.test(k)) { const r = SS_T.find(x => kw <= x[0] + 1e-9); return {h: r[1] * H_MM, why: 'SS — ' + (r[0] < 1e8 ? r[0] + ' kW 이하 ' : '30 kW 초과 ') + r[1] + 'H (SAMPLE)'}; }
+    const r = UNIT_T.find(x => kw <= x[0] + 1e-9) || [0, 14, 14];
+    return k === 'YD' ? {h: r[2] * H_MM, why: 'Y-Δ — R-08 ' + r[2] + 'H'} : {h: r[1] * H_MM, why: '직입 — R-08 비가역 ' + r[1] + 'H' + (r[0] ? '' : ' (150 kW 초과)')};
+  }
+  function mccLayout(items, f){
+    const af = f && f.icu && f.icu.af ? +f.icu.af : (f && f.IN ? (+f.IN <= 100 ? 100 : 250) : 100);
+    const mainH = af <= 100 ? 2 * H_MM : 3 * H_MM;
+    const U = [{no: 'MAIN', name: f ? 'MCCB ' + af + 'AF / ' + f.IN + 'AT' : '주차단기', h: mainH, main: true, why: '주차단기 ' + (af <= 100 ? '100AF 이하 2H' : '225AF 이상 3H') + ' (SAMPLE)'}]
+      .concat(items.map(it => { const u = unitOf2(it); return {no: it.no, name: it.name, kw: it.kw, sm: it.isM ? it.p1[12] : '', h: Math.min(u.h, MC.sec), inv: !!u.inv, why: u.why}; }));
+    const secs = []; let cur = null;
+    U.forEach(u => { if (!cur || cur.used + u.h > MC.sec) { cur = {W: MC.W, used: 0, units: [], invs: []}; secs.push(cur); } u.y = cur.used; u.sec = secs.length; cur.units.push(u); cur.used += u.h; if (u.inv) cur.invs.push(u); });
+    const all = []; secs.forEach(x => { all.push(x); x.invs.forEach(u => all.push({W: MC.invW, inv: u, units: []})); });
+    return {secs: all, nU: secs.length, nI: all.length - secs.length, W: all.reduce((a, x) => a + x.W, 0), H: MC.H, D: MC.D, U, sum: U.reduce((a, u) => a + u.h, 0), mainH, af};
+  }
+  let WORK = false;
   const W1 = [9,17,5,6,7,6,6,7,5.5,5.5,6.5,7,6,5,5,6,6,5,5.5,5,7,5.5,4,5,5,5,6,7,5.5,7,7,6,5.5,22.5];
   const W2 = [9,17,5.5,5.5,6,5.5,5.5,5.5,5,5,5.5,5,5,5.5,6,6,5,5.5,5.5,5.5,6.5,6.5,6.5,5.5,5.5,5.5,5,6,5.5,6,6,6,6,5.5,7,10,6];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const D = v => (v == null || v === '' || (typeof v === 'number' && !isFinite(v))) ? '-' : v;
   const nf = (v, n) => (v == null || !isFinite(+v)) ? '-' : Number(v).toLocaleString('en-US', {minimumFractionDigits: n, maximumFractionDigits: n});
   const sn = x => (x == null || !isFinite(x)) ? '-' : (x >= 100 ? nf(x, 0) : (x >= 1 ? nf(x, 2) : String(Number((+x).toPrecision(3)))));
+  const isPower = n => /^(MCC|MCP|P)/i.test(String(n || '').trim());   // 동력반 = 이름이 MCC·MCP·P로 시작 (전동기가 없어도 동력반) · 그 밖(L1-1A 등) = 일반 분전반
+  window.mccIsPower = isPower;
   const PH = {'1상2선': '1φ2W', '3상3선': '3φ3W', '3상4선': '3φ4W'};
   const CSS = `
-  @page{size:A3 landscape;margin:18mm 8mm 19mm 8mm}
+  @page{size:A3 landscape;margin:14mm 8mm 13mm 8mm}
   *{box-sizing:border-box} body{margin:0;font-family:'Malgun Gothic','맑은 고딕',sans-serif;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .pg{width:404mm;height:260mm;position:relative;overflow:hidden;page-break-after:always;break-after:page}
+  .pg{width:404mm;height:268mm;position:relative;overflow:hidden;page-break-after:always;break-after:page}
   .pg:last-child{page-break-after:auto;break-after:auto}
   .pg table{border-collapse:collapse;width:100%;table-layout:fixed}
   .pg td,.pg th{font-size:8pt;font-weight:400;padding:0 .5mm;white-space:nowrap;overflow:hidden;text-overflow:clip;vertical-align:middle;line-height:1.15}
@@ -8753,20 +9080,24 @@ function printFeederSummary() {
   .gap{height:2.84mm}
   .ft td{height:6.81mm;border:1px solid #808080;text-align:left} .ft td.k{background:#eef1ee} .ft td.kc{background:#eef1ee;text-align:center}
   .ft td.v{color:#9a5a06} .ft td.g{color:#2e7d4f} .ft td.w{color:#c03030}
-  .pno{position:absolute;left:0;right:0;bottom:-12mm;text-align:center;font-size:8pt}
-  @media screen{body{background:#7a8087;padding:10px} .pg{background:#fff;margin:0 auto 14px;padding:0;overflow:visible} .pno{bottom:-9mm}}`;
+  .pno{position:absolute;left:0;right:0;bottom:1mm;text-align:center;font-size:8pt}
+  @media screen{body{background:#7a8087;padding:10px} .pg{background:#fff;margin:0 auto 14px;padding:0;overflow:visible}}`;
 
+  window.MCC_PRINT_CSS = CSS;   // 분기(일반) 출력도 같은 스타일 사용 (11-27)
   function cellCls(v, base){ if (v === '-' || v === '' || v == null) return 'dash'; if (v === 'Ok' || v === 'OK') return 'ok'; if (v === 'NG') return 'ng'; return base || ''; }
   function tdv(v, base, l){ const c = cellCls(v, base) + (l ? ' l' : ''); return `<td${c.trim() ? ' class="' + c.trim() + '"' : ''}>${esc(D(v))}</td>`; }
   function colg(w){ const t = w.reduce((a, b) => a + b, 0); return '<colgroup>' + w.map(x => `<col style="width:${(x / t * 100).toFixed(3)}%">`).join('') + '</colgroup>'; }
 
   // 입력 행 + 계산 결과 모으기 (LAST_RES 순서 = 입력 행 순서)
-  function collect(){
-    try { runCalc(); } catch (e) {}
+  function collect(noCalc, all){
     const rows = [...document.querySelectorAll('#input-body tr.circuit-row')];
+    // 계산 결과(LAST_RES)가 없거나 행 수와 다르면(불러온 직후 등) 먼저 계산 — 11-27 [개별] '회로가 없습니다' 오류 수정
+    const stale = (typeof LAST_RES === 'undefined') || !LAST_RES || LAST_RES.length !== rows.length;
+    if ((!noCalc || stale) && !collect.busy) { collect.busy = true; try { runCalc(); } catch (e) {} finally { collect.busy = false; } }
     const res = (typeof LAST_RES !== 'undefined' ? LAST_RES : []);
     const G = new Map();
     rows.forEach((row, i) => {
+      if (!all && row.classList.contains('brv-hide')) return;   // [개별] 화면: 선택한 MCC만 출력 (전체 인쇄는 all=true로 전부)
       const q = s => row.querySelector(s), r = res[i] && res[i].d; if (!r) return;
       const dp = (q('.i-dp')?.value || '').trim() || '(PNL. NAME 미지정)';
       const isM = r.isMot, phase = q('.s-phase')?.value || r.phase;
@@ -8781,7 +9112,7 @@ function printFeederSummary() {
       const ct = isM ? ctOf(r.IB) : 0;
       const cap = (isM && is3 && !/^(SS|INV)/.test(r.startKey) && Math.abs((+q('.i-volt')?.value || 380) - 380) < 1) ? capOf(+kw, pf0) : null;
       const okVD = r.VD_pct <= r.vdpct, ok = r.ok_IZ_IB && r.ok_IN_IZ && r.ok_coord && r.ok_cb_t && okVD && r.ok_eSt && r.ok_start && r.icu && r.icu.ok && !r.cb_over400 && !r.par_over;
-      const it = {no: (row.querySelector('.col-cno')?.textContent || '').trim() || String(i + 1), name: r.name, isM, kw, r, ok, okVD,
+      const it = {row, no: (row.querySelector('.col-cno')?.textContent || '').trim() || String(i + 1), name: r.name, isM, kw, r, ok, okVD,
         p1: [null, null, isM ? 'M' : 'G', q('.s-usage')?.value || '-', PH[phase] || phase, +q('.i-volt')?.value || r.volt, kw ? +kw : '-', nf(+q('.i-kva')?.value || r.kva, 2),
              nf(+q('.i-eta')?.value, 2), nf(+q('.i-pf')?.value, 2), Math.round((+q('.i-demand')?.value || 0) * 100), nf(+q('.i-dkva')?.value, 2),
              isM ? sm : '-', isM ? r.startmul : '-', isM ? D(r.starttime) : '-',
@@ -8792,7 +9123,8 @@ function printFeederSummary() {
              r.sz_vd > r.sz_curr ? r.sz_vd : '-', nf(r.VD_V, 2), nf(r.VD_pct, 2), isM ? nf(r.e_st, 2) : '-',
              r.F1max_kA ? nf(r.F1max_kA, 1) : '-', nf(r.Isc_max, 0), nf(r.Isc_min, 0), r.icu && r.icu.req ? nf(r.icu.req, 1) : '-', (r.icu && r.icu.icu) || '-', nf(r.delta_c, 1), sn(r.tn), sn(r.t_allow), r.ok_cb_t ? 'Ok' : 'NG',
              r.pe, ((r.cond && r.cond.core) || '-') + '×' + ((r.cond && r.cond.qty) || '-'), r.cond ? nf(r.cond.area, 0) : '-', (r.cond && r.cond.size) || 'CHECK', r.cond && r.cond.size ? nf(r.cond.fill, 1) : '-', ct ? nf(r.IB * CT_K, 1) : '-', cap ? nf(cap.q, 2) : '-', ok ? 'Ok' : 'NG'],
-        kva: +q('.i-kva')?.value || r.kva || 0, dkva: +q('.i-dkva')?.value || 0, unit: unitOf(isM ? +kw : 0, r.startKey)};
+        kva: +q('.i-kva')?.value || r.kva || 0, dkva: +q('.i-dkva')?.value || 0, unit: 0};
+      it.unit = unitOf2(it).h;
       if (!G.has(dp)) G.set(dp, []); G.get(dp).push(it);
     });
     return G;
@@ -8818,29 +9150,31 @@ function printFeederSummary() {
   function feederOfName(n){ try { return (LAST_FEEDERS || []).find(f => String(f.name).trim() === n) || null; } catch (e) { return null; } }
   function band(name, f, bus){
     const ta = parseFloat(document.getElementById('design-temp')?.value) || 40;
-    const r1 = [['동력반명', name], ['FROM', f ? f.from : (bus && bus.from) || '-'], ['전원방식', f ? ((PH[f.phase] || f.phase) + ' ' + f.volt + 'V') : '-'], ['간선 거리', f ? f.L + ' m' : '-'], ['간선 용량', f ? nf(f.kva, 1) + ' kVA' : '-'], ['수용률', f ? Math.round((+f.demand || 1) > 1 ? +f.demand : (+f.demand || 1) * 100) + ' %' : '-']];
-    const r2 = [['주위온도', ta + ' ℃'], ['기동 시 VD', (typeof CALC_K !== 'undefined' ? CALC_K.emaxSt : '-') + ' %'], ['최대 단락', bus ? nf(bus.max, 2) + ' kA' : '-'], ['최소 단락', bus ? nf(bus.min, 2) + ' kA' : '-'], ['계산 단락', f && f.F1kA ? nf(f.F1kA, 1) + ' kA' : '-', 'acc'], ['주차단기 한도', '400 AT'], ['', f ? '간선 연동' : '간선 없음']];
+    const pw = isPower(name);
+    const r1 = [[pw ? '동력반명' : '분전반명', name], ['FROM', f ? f.from : (bus && bus.from) || '-'], ['전원방식', f ? ((PH[f.phase] || f.phase) + ' ' + f.volt + 'V') : '-'], ['간선 거리', f ? f.L + ' m' : '-'], ['간선 용량', f ? nf(f.kva, 1) + ' kVA' : '-'], ['수용률', f ? Math.round((+f.demand || 1) > 1 ? +f.demand : (+f.demand || 1) * 100) + ' %' : '-']];
+    const r2 = [['주위온도', ta + ' ℃'], ['기동 시 VD', (typeof CALC_K !== 'undefined' ? CALC_K.emaxSt : '-') + ' %'], ['최대 단락', bus ? nf(bus.max, 2) + ' kA' : '-'], ['최소 단락', bus ? nf(bus.min, 2) + ' kA' : '-'], ['계산 단락', f && f.F1kA ? nf(f.F1kA, 1) + ' kA' : '-', 'acc'], ['주차단기 한도', pw ? '400 AT' : '해당 없음(분전반)'], ['', f ? '간선 연동' : '간선 없음']];
     const tr = (tag, a) => `<tr><td class="tag">${tag}</td>` + a.map(x => `<td${x[2] ? ' class="' + x[2] + '"' : ''}>${esc(x[0] ? x[0] + '  ' : '')}${esc(x[1])}</td>`).join('') + (a.length < 7 ? '<td></td>'.repeat(7 - a.length) : '') + '</tr>';
-    return `<table class="band"><colgroup><col style="width:16mm"></colgroup>${tr('MCC', r1)}${tr('계산기준', r2)}</table>`;
+    return `<table class="band"><colgroup><col style="width:16mm"></colgroup>${tr(pw ? 'MCC' : '분전반', r1)}${tr('계산기준', r2)}</table>`;
   }
-  function foot(page, items, f){
+  function foot(page, items, f, name){
+    const pw = isPower(name);
     const tk = items.reduce((a, x) => a + (+x.kw || 0), 0), tc = items.reduce((a, x) => a + x.kva, 0), td = items.reduce((a, x) => a + x.dkva, 0);
     const mot = items.filter(x => x.isM).sort((a, b) => b.kw - a.kw)[0];
-    const nNG = items.filter(x => !x.ok).length, over = f && f.IN > 400;
+    const nNG = items.filter(x => !x.ok).length, over = pw && f && f.IN > 400;
     const ic = f && f.icu || {};
-    const res = (over ? '경고 — 주차단기 ' + f.IN + 'AT > 400AT: 부하를 나눌 것 · ' : '') + (nNG ? '검토 필요 ' + nNG + '회로' : '모든 회로 Ok') + (page === 1 ? ' — 계산 근거는 2장' : '');
+    const res = (over ? '경고 — 주차단기 ' + f.IN + 'AT > 400AT: 400AT 초과 동력반은 지원하지 않음, 부하를 나눠 계획할 것 · ' : '') + (nNG ? '검토 필요 ' + nNG + '회로' : '모든 회로 Ok') + (page === 1 ? ' — 계산 근거는 2장' : '');
     const rc = (over || nNG) ? 'w' : 'g';
     const rows = page === 1 ? [
       ['연결부하 / 수용부하', nf(tk, 1) + ' kW · ' + nf(tc, 2) + ' kVA → 수용률 ' + (tc ? nf(td / tc * 100, 1) : '-') + '% · 수용부하 ' + nf(td, 2) + ' kVA', '최대 전동기', mot ? mot.no + ' ' + mot.name + ' ' + mot.kw + ' kW · ' + mot.p1[12] + ' · ' + mot.p1[14] + ' s' : '-', 'v'],
-      ['주차단기 / 차단용량', f ? (f.IN > 630 ? 'ACB' : 'MCCB') + ' ' + (ic.af ? ic.af + 'AF / ' : '') + f.IN + 'AT / ' + D(ic.icu) + ' kA' + (ic.req ? ' (요구 ' + nf(ic.req, 1) + ' kA)' : '') + ' · MAIN CT ' + ctOf(f.IB) + '/5' : '간선 없음 — 간선 입력 DATA에 이 동력반이 없음', 'MCC 크기', (function(){ const U = items.reduce((a, x) => a + x.unit, 0); return '유니트 합 ' + nf(U, 0) + ' mm → ' + Math.max(1, Math.ceil(U / SEC_H)) + '섹션 (유니트 = 참조 R-08, 1H = 100mm, 섹션당 ' + nf(SEC_H, 0) + ' mm 가정)'; })(), 'v'],
+      ['주차단기 / 차단용량', f ? (f.IN > 630 ? 'ACB' : 'MCCB') + ' ' + (ic.af ? ic.af + 'AF / ' : '') + f.IN + 'AT / ' + D(ic.icu) + ' kA' + (ic.req ? ' (요구 ' + nf(ic.req, 1) + ' kA)' : '') + ' · MAIN CT ' + ctOf(f.IB) + '/5' : '간선 없음 — 간선 입력 DATA에 이 동력반이 없음', pw ? 'MCC 크기' : '반 종류', pw ? (function(){ const L = mccLayout(items, f); return '유니트 합 ' + nf(L.sum, 0) + ' mm (MAIN 포함) → ' + L.nU + '섹션' + (L.nI ? ' + 인버터반 ' + L.nI : '') + ' · W ' + nf(L.W, 0) + ' × H ' + nf(L.H, 0) + ' × D ' + nf(L.D, 0) + ' mm (섹션 W 600 · 유니트 1,800 mm/섹션)'; })() : '일반 분전반 — MCC 유니트·400AT 한도 해당 없음', 'v'],
       ['간선 / 보호도체 / 전선관', f ? (f.isBD ? 'BUS-DUCT ' + f.sz + 'A' : 'XLPE ' + f.sz + '㎟ ' + D(f.cond && f.cond.core) + 'C × ' + D(f.cond && f.cond.qty) + ' / E ' + f.pe + '㎟ / ' + (f.cond && f.cond.size ? 'ST ' + f.cond.size + 'C' : '전선관 규격 초과')) : '-', '검토 결과', res, rc]]
      : [
       ['주차단기 선정', f ? 'I<sub>B</sub> ' + nf(f.IB, 1) + ' A → I<sub>N</sub> ' + f.IN + ' A · MAIN CT I<sub>B</sub>×1.5 = ' + nf(f.IB * CT_K, 1) + ' → ' + ctOf(f.IB) + '/5' : '-', '간선 전압강하', f ? nf(f.VD_pct, 2) + ' % (허용 ' + D(f.vdUsed) + ' %)' : '-', 'v'],
-      ['주차단기 한도', f ? (f.IN + 'AT ' + (over ? '> 400AT — 경고: MCC를 나누거나 부하를 분리' : '≤ 400AT — Ok')) : '-', '분기 합계', '분기 차단기 AT 합 ' + items.reduce((a, x) => a + (+x.r.IN || 0), 0) + ' A (참고)', 'v'],
+      ['주차단기 한도', !pw ? '해당 없음 (일반 분전반)' : f ? (f.IN + 'AT ' + (over ? '> 400AT — 경고: MCC를 나누거나 부하를 분리' : '≤ 400AT — Ok')) : '-', '분기 합계', '분기 차단기 AT 합 ' + items.reduce((a, x) => a + (+x.r.IN || 0), 0) + ' A (참고)', 'v'],
       ['단락 보호', f ? 'F1 ' + (f.F1kA ? nf(f.F1kA, 1) : '-') + ' kA → Icu 요구 ' + (ic.req ? nf(ic.req, 1) : '-') + ' kA ≤ 선정 ' + D(ic.icu) + ' kA' : '-', '검토 결과', res, rc]];
     const n = page === 1 ? W1.length : W2.length, half = Math.floor(n / 2);
     return `<div class="gap"></div><table class="ft">${colg(page === 1 ? W1 : W2)}` + rows.map(r =>
-      `<tr><td class="k" colspan="3">${r[0]}</td><td class="${r[0] === '주차단기 한도' && over ? 'w' : 'v'}" colspan="${half - 3}">${r[1]}</td><td class="kc" colspan="3">${r[2]}</td><td class="${r[2] === '검토 결과' ? r[4] : 'v'}" colspan="${n - half - 3}">${esc(r[3])}</td></tr>`).join('') + '</table>';
+      `<tr><td class="k" colspan="3">${r[0]}</td><td class="${r[0] === '주차단기 한도' && over ? 'w' : 'v'}" colspan="${half - 3}">${r[1]}</td><td class="kc" colspan="3">${r[2]}</td><td class="${r[2] === '검토 결과' ? r[4] : 'v'}" colspan="${n - half - 3}">${WORK && r[2] === 'MCC 크기' ? '<button class="bxbtn mcc-bx" style="margin:0 6px 0 0" data-dp="' + esc(name) + '" onclick="mccBoxOpen(this.dataset.dp)" title="MCC 크기 계산 과정 · 면 상세도(정면·평면) · DXF 저장">확인</button>' : ''}${esc(r[3])}</td></tr>`).join('') + '</table>';
   }
   function pages(G){
     let h = '', pno = 0;
@@ -8852,15 +9186,23 @@ function printFeederSummary() {
         [1, 2].forEach(pg => {
           pno++;
           const ttl = pg === 1 ? `① 입력 조건 · 계산 결과 — ${esc(name)}  ·  FROM ${esc(f ? f.from : (bus && bus.from) || '-')}${sub}<span style="margin-left:8mm">1 / 2</span>` : `② 계산 내용 — ${esc(name)}  ·  1장과 같은 회로 순서${sub}<span style="margin-left:8mm">2 / 2</span>`;
-          h += `<section class="pg">${band(name, f, bus)}<div class="ttl">${ttl}</div><table class="tb">${colg(pg === 1 ? W1 : W2)}<thead>${pg === 1 ? HEAD1 : HEAD2}</thead><tbody>${body(items, pg, s * NROW)}</tbody></table>${foot(pg, items, f)}<div class="pno">- ${pno} -</div></section>`;
+          h += `<section class="pg">${band(name, f, bus)}<div class="ttl">${ttl}</div><table class="tb">${colg(pg === 1 ? W1 : W2)}<thead>${pg === 1 ? HEAD1 : HEAD2}</thead><tbody>${body(items, pg, s * NROW)}</tbody></table>${foot(pg, items, f, name)}<div class="pno">- ${pno} -</div></section>`;
         });
       }
     });
     return h;
   }
-  window.mccPrint = function(auto){
-    const G = collect();
-    if (!G.size){ alert('분기(동력) 회로가 없습니다.'); return null; }
+  // 출력 대상 = 작성된 반만 (2026-11-27): PNL. NAME 지정 + 내용 있는 회로(회로명 또는 kW·kVA)가 1개 이상. 빈 회로·미지정 회로는 출력 안 함
+  const NONE_DP = '(PNL. NAME 미지정)';
+  function written(G){
+    const out = new Map();
+    G.forEach((items, dp) => { if (dp === NONE_DP) return; const it2 = items.filter(x => String(x.name || '').trim() || (+x.kw || 0) > 0 || (+x.kva || 0) > 0); if (it2.length) out.set(dp, it2); });
+    return out;
+  }
+  window.mccHasAny = function(){ try { return written(collect(true, true)).size > 0; } catch (e) { return false; } };
+  window.mccPrint = function(auto, scope){
+    const G = written(collect(false, scope === 'all'));
+    if (!G.size){ alert('출력할 MCC가 없습니다. (PNL. NAME이 지정되고 내용이 있는 분기(동력) 회로가 없음)'); return null; }
     const proj = document.getElementById('proj-name')?.value?.trim() || 'KEC';
     const w = window.open('', '_blank', 'width=1400,height=900'); if (!w){ alert('팝업이 차단되었습니다. 이 페이지의 팝업을 허용하세요.'); return null; }
     w.document.open();
@@ -8868,9 +9210,695 @@ function printFeederSummary() {
     w.document.close();
     return w;
   };
-  window.mccPrintHtml = function(){ return '<style>' + CSS + '</style>' + pages(collect()); };
+  // [개별] 화면 아래 MCC 합계 (2026-11-27) — 계산은 다시 돌리지 않고 마지막 결과(LAST_RES·LAST_FEEDERS)로
+  window.mccSummary = function(dp){
+    const items = collect(true).get(dp) || [];
+    const f = feederOfName(dp);
+    const kw = items.reduce((a, x) => a + (+x.kw || 0), 0), kva = items.reduce((a, x) => a + x.kva, 0), dkva = items.reduce((a, x) => a + x.dkva, 0);
+    const mot = items.filter(x => x.isM).sort((a, b) => b.kw - a.kw)[0] || null;
+    const L = mccLayout(items, f), U = L.sum;
+    let IN = f ? +f.IN : 0, est = false;
+    if (!f && dkva > 0) { const ib = dkva * 1000 / (Math.sqrt(3) * 380); const STD = [16,20,25,32,40,50,63,75,100,125,150,175,200,225,250,300,350,400,500,600,630,700,800,1000,1200]; IN = STD.find(x => x >= ib * 1.25) || Math.ceil(ib * 1.25); est = true; }
+    return {n: items.length, kw, kva, dkva, mot: mot ? {no: mot.no, name: mot.name, kw: mot.kw} : null, unit: U, sec: L.nU, inv: L.nI, W: L.W,
+      f: f ? {IN: f.IN, af: f.icu && f.icu.af, icu: f.icu && f.icu.icu, IB: f.IB, ct: ctOf(f.IB), sz: f.sz, isBD: f.isBD, vd: f.VD_pct} : null,
+      IN, est, power: isPower(dp), over: isPower(dp) && IN > 400, nNG: items.filter(x => !x.ok).length};
+  };
+  window.mccViewHtml = function(dp){
+    const items = collect(true).get(dp);
+    const body = items && items.length ? pages(new Map([[dp, items]])) : '<div class="none">' + esc(dp) + ' — 분기(동력) 회로가 없습니다. [＋ 회로 추가]로 회로를 넣으세요.</div>';
+    return '<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><style>' + CSS + '\n@media screen{body{background:#5d636a;padding:12px 0} .none{color:#fff;font-size:14px;padding:30px}}</style></head><body>' + body
+      + '<script>(function(){function fit(){var w=document.querySelector(".pg");if(!w){document.body.style.zoom=1;return;}document.body.style.zoom=1;var z=Math.min(1,(window.innerWidth-16)/w.offsetWidth);document.body.style.zoom=z;}fit();window.addEventListener("resize",fit);})();<\/script></body></html>';
+  };
+  // ── [개별] 작업 화면 (2026-11-27): 출력 ①장 구성 그대로, 입력 칸은 바로 고칠 수 있게 (원래 입력 행의 칸에 그대로 반영) ──
+  const EDIT = {1: '.i-name', 2: '.s-load', 3: '.s-usage', 4: '.s-phase', 5: '.i-volt', 6: 'kw', 7: '.i-kva', 8: '.i-eta', 9: '.i-pf', 10: '.i-demand', 12: '.s-start', 15: '.s-ctype', 16: '.s-method', 17: '.i-group', 18: '.i-len', 19: '.i-parallel', 20: '.s-cbtype', 21: '.i-vdpct'};
+  function edCell(it, j, v){
+    let f = EDIT[j]; if (!f) return null;
+    if (f === 'kw') f = it.isM ? '.s-motor-kw' : '.i-kw';
+    if (f === '.s-start' && !it.isM) return null;
+    const el = it.row.querySelector(f); if (!el || el.readOnly || el.disabled) return null;
+    if (f === '.s-motor-kw' && Math.abs((+el.value || 0) - (+it.kw || 0)) > 1e-6) return null;   // 목록에 없는 전동기 용량(직접 입력값)은 읽기 전용으로 표시
+    const a = ' class="wv' + (el.classList.contains('drv-v') ? ' drv' : '') + '" data-rid="' + esc(it.row.dataset.id) + '" data-f="' + f + '"';
+    if (el.tagName === 'SELECT') return '<td class="ed"><select' + a + '>' + el.innerHTML + '</select></td>';
+    const val = f === '.i-demand' ? Math.round((+el.value || 0) * 1000) / 10 : el.value;
+    return '<td class="ed' + (j === 1 ? ' l' : '') + '"><input' + a + ' type="' + (el.type === 'number' ? 'number' : 'text') + '" value="' + esc(val) + '"' + (el.step ? ' step="' + (f === '.i-demand' ? 5 : el.step) + '"' : '') + '></td>';
+  }
+  window.mccWorkHtml = function(dp){
+    const items = collect(true).get(dp) || [];
+    const f = feederOfName(dp), bus = (window.FEEDER_BUS || {})[dp];
+    if (!items.length) return '<div class="mw-none">' + esc(dp) + ' — 분기(동력) 회로가 없습니다. [＋ 회로 추가]로 회로를 넣으세요.</div>';
+    const padRows1 = ('<tr class="mw-blank">' + '<td></td>'.repeat(W1.length) + '</tr>').repeat(Math.max(0, 5 - items.length));
+    const rows1 = items.map(it => '<tr>' + tdv(it.no) + (edCell(it, 1, it.name) || tdv(it.name, '', true)) + it.p1.slice(2).map((v, k) => {
+      const j = k + 2, e = edCell(it, j, v); if (e) return e;
+      const ro = j === 11 ? 'ro dk' : ((EDIT[j] && j !== 12) || j === 13 ? 'ro' : '');   // [전체]처럼 자동 계산 칸 = 회색 칸
+      const base = ro || (K1[j] === 'res' ? 'res' : (K1[j] === 'calc' ? 'calc' : ''));
+      return tdv(v === 'CHECK' ? 'NG' : v, base, j === it.p1.length - 1);
+    }).join('') + '</tr>').join('') + padRows1;
+    const MINR = 5, padN = Math.max(0, MINR - items.length);   // [개별] 화면 최소 5줄 — 모자라면 빈 줄 (11-27)
+    const pad = n => ('<tr class="mw-blank">' + '<td></td>'.repeat(n) + '</tr>').repeat(padN);
+    const rows2 = items.map(it => '<tr>' + tdv(it.no) + tdv(it.name, '', true) + it.p2.slice(2).map(v => tdv(v === 'CHECK' ? 'NG' : v, 'calc')).join('') + '</tr>').join('') + pad(W2.length);
+    const from = esc(f ? f.from : (bus && bus.from) || '-');
+    WORK = true; try {
+    return '<div class="mw">' + band(dp, f, bus)
+      + '<div class="ttl">① 입력 조건 · 계산 결과 — ' + esc(dp) + '  ·  FROM ' + from + '<span class="hint">흰 칸은 바로 고칠 수 있음 · 회색 칸은 자동 계산 · 고치면 자동 계산</span></div>'
+      + '<table class="tb">' + colg(W1) + '<thead>' + HEAD1 + '</thead><tbody>' + rows1 + '</tbody></table>' + foot(1, items, f, dp)
+      + '<div class="gap2"></div><div class="ttl">② 계산 내용 — ' + esc(dp) + '  ·  ①과 같은 회로 순서</div>'
+      + '<table class="tb">' + colg(W2) + '<thead>' + HEAD2 + '</thead><tbody>' + rows2 + '</tbody></table>' + foot(2, items, f, dp) + '</div>';
+    } finally { WORK = false; }
+  };
+  window.__mccInt = {collect, feederOfName, mccLayout, MC, nf, esc, isPower};
+  window.mccPrintHtml = function(scope){ return '<style>' + CSS + '</style>' + pages(written(collect(false, scope === 'all'))); };
 })();
 
 </script>
+<style>#brv-work .bxbtn,.mw .bxbtn{font-size:10px;padding:0 6px;margin-left:8px;border:1px solid var(--accent);background:#fff;color:var(--accent-dark);cursor:pointer;line-height:16px;font-family:var(--sans)!important}#brv-work .bxbtn:hover,.mw .bxbtn:hover{background:var(--accent);color:#fff}#mccbx{position:fixed;inset:0;background:rgba(20,24,28,.55);z-index:9000;display:none;align-items:flex-start;justify-content:center;padding:50px 16px;overflow:auto}#mccbx.open{display:flex}#mccbx .lm-box{background:var(--surface);color:var(--text);border:1px solid var(--frame);box-shadow:0 10px 40px rgba(0,0,0,.35)}#mccbx .card-header{display:flex;align-items:center;gap:8px}#mccbx .sp{flex:1}#mccbx .mbx-grid{display:grid;grid-template-columns:minmax(380px,1fr) minmax(460px,1.25fr);gap:18px;align-items:start}#mccbx .mbx-tbl{border-collapse:collapse;width:100%;font-size:11.5px;margin-bottom:10px}#mccbx .mbx-tbl th,#mccbx .mbx-tbl td{border:1px solid var(--border);padding:4px 8px;text-align:left;vertical-align:top}#mccbx .mbx-tbl th{background:var(--surface2);font-weight:600;white-space:nowrap;width:110px}#mccbx .mbx-tbl td b{color:var(--accent-dark);font-family:var(--num)}#mccbx .mbx-u th{width:auto;text-align:center;background:var(--tbl-head,#2b3137);color:#eef1f3;font-weight:500;border-color:#485058}#mccbx .mbx-u td{text-align:center;padding:2px 6px}#mccbx .mbx-u td.l{text-align:left}#mccbx .mbx-n{font-size:10.5px;color:var(--muted)}@media print{#mccbx{display:none!important}}</style>
+<script>
+/* ── MCC 크기 확인 팝업 (2026-11-27): 계산 과정 · 면 상세도(정면·평면) · DXF 저장 ──
+   치수 기준 = 사용자 SAMPLE '03_참고자료\MCC 결선도 SAMPLE.dxf' 면수 상세도 (mcc_print.js MC·mccLayout) */
+(function(){
+  const I = () => window.__mccInt;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const nf = (v, n) => (v == null || !isFinite(+v)) ? '-' : Number(v).toLocaleString('en-US', {minimumFractionDigits: n || 0, maximumFractionDigits: n || 0});
+  let CUR = null;   // {dp, L, G}
+
+  // ── 도면 요소 (mm, y 위쪽 +) : L(선) · T(글자) — 화면 SVG와 DXF가 같은 요소를 씀 ──
+  function geom(dp, L){
+    const MC = I().MC, G = {L: [], T: []};
+    const ln = (x1, y1, x2, y2, ly) => G.L.push([x1, y1, x2, y2, ly || 'MCC-LINE']);
+    const rc = (x, y, w, h, ly) => { ln(x, y, x + w, y, ly); ln(x + w, y, x + w, y + h, ly); ln(x + w, y + h, x, y + h, ly); ln(x, y + h, x, y, ly); };
+    const tx = (x, y, h, s, al, ly) => G.T.push([x, y, h, String(s), al || 'c', ly || 'MCC-TEXT']);
+    const yU = MC.base + MC.tb, yT = yU + MC.sec, H = MC.H, W = L.W;
+    // 정면도
+    rc(0, 0, W, MC.base, 'MCC-LINE');                     // 채널 베이스
+    let x = 0;
+    L.secs.forEach((s, i) => {
+      rc(x, MC.base, s.W, H - MC.base);
+      ln(x, yU, x + s.W, yU); ln(x, yT, x + s.W, yT);
+      tx(x + s.W / 2, MC.base + MC.tb / 2, 60, 'T/B');
+      if (s.inv) {
+        tx(x + s.W / 2, yU + MC.sec / 2 + 50, 70, 'INVERTER');
+        tx(x + s.W / 2, yU + MC.sec / 2 - 60, 60, '(' + s.inv.no + ')');
+        rc(x + s.W / 2 - 145, yT + 65, 290, 70); tx(x + s.W / 2, yT + 100, 45, 'N  P');
+      } else {
+        ln(x + MC.uW, MC.base, x + MC.uW, H);            // 수직 배선통로(100)
+        s.units.forEach(u => {
+          const top = yT - u.y, bot = top - u.h, cx = x + MC.uW / 2;
+          ln(x, bot, x + MC.uW, bot);
+          if (u.h >= 300) { tx(cx, (top + bot) / 2 + 35, 60, u.no); tx(cx, (top + bot) / 2 - 55, 40, u.main ? (L.af + 'AF') : (u.kw ? u.kw + 'kW ' + (u.sm || '') : '')); }
+          else tx(cx, (top + bot) / 2, 60, u.no);
+        });
+        const rest = MC.sec - s.used;
+        if (rest >= 100) tx(x + MC.uW / 2, yU + rest / 2, 55, 'SPACE');
+        if (i === 0) { rc(x + MC.uW / 2 - 145, yT + 65, 290, 70); tx(x + MC.uW / 2, yT + 100, 45, 'N  P'); }
+      }
+      x += s.W;
+    });
+    // 반 이름
+    rc(0, H + 120, Math.max(900, dp.length * 75 + 160), 160, 'MCC-TEXT'); tx(80, H + 200, 100, dp, 'l');
+    // 치수 (왼쪽 높이, 아래 폭)
+    const dx = -250, dx2 = -450, D = 'MCC-DIM';
+    [[0, MC.base], [MC.base, yU], [yU, yT], [yT, H]].forEach(([a, b]) => { ln(dx, a, dx, b, D); ln(dx - 40, a, dx + 40, a, D); tx(dx - 60, (a + b) / 2, 50, nf(b - a), 'r', D); });
+    ln(dx - 40, H, dx + 40, H, D);
+    ln(dx2, 0, dx2, H, D); ln(dx2 - 40, 0, dx2 + 40, 0, D); ln(dx2 - 40, H, dx2 + 40, H, D); tx(dx2 - 60, H / 2, 60, nf(H), 'r', D);
+    const dy = -200; x = 0;
+    L.secs.forEach(s => { ln(x, dy, x + s.W, dy, D); ln(x, dy - 40, x, dy + 40, D); tx(x + s.W / 2, dy + 30, 50, nf(s.W), 'c', D); x += s.W; });
+    ln(W, dy - 40, W, dy + 40, D);
+    ln(0, dy - 160, W, dy - 160, D); ln(0, dy - 200, 0, dy - 120, D); ln(W, dy - 200, W, dy - 120, D); tx(W / 2, dy - 130, 60, 'W ' + nf(W), 'c', D);
+    tx(30, -95, 40, 'CHANNEL BASE 100x50x5t', 'l', D);
+    // 평면도 (아래)
+    const py = dy - 450 - MC.D;
+    rc(0, py, W, MC.D); x = 0;
+    L.secs.forEach(s => {
+      ln(x, py, x, py + MC.D);
+      const hx = x + (s.inv ? s.W / 2 : MC.uW / 2) - MC.holeW / 2, hy = py + 120;
+      if (!s.inv || true) { rc(hx, hy, MC.holeW, MC.holeD); ln(hx, hy, hx + MC.holeW, hy + MC.holeD); ln(hx, hy + MC.holeD, hx + MC.holeW, hy); }
+      tx(hx + MC.holeW / 2, hy + MC.holeD + 40, 40, MC.holeW + 'x' + MC.holeD, 'c', D);
+      x += s.W;
+    });
+    ln(dx, py, dx, py + MC.D, D); ln(dx - 40, py, dx + 40, py, D); ln(dx - 40, py + MC.D, dx + 40, py + MC.D, D); tx(dx - 60, py + MC.D / 2, 50, 'D ' + nf(MC.D), 'r', D);
+    tx(W / 2, py - 140, 60, 'PLAN  (CABLE HOLE ' + MC.holeW + 'x' + MC.holeD + ')', 'c');
+    tx(W / 2, H + 470, 70, dp + '  FRONT VIEW  -  ' + L.nU + ' SECTION' + (L.nU > 1 ? 'S' : '') + (L.nI ? ' + INVERTER ' + L.nI : '') + '  /  W ' + nf(W) + ' x H ' + nf(H) + ' x D ' + nf(MC.D) + ' mm', 'c');
+    return G;
+  }
+
+  function svg(G){
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    G.L.forEach(l => { x0 = Math.min(x0, l[0], l[2]); x1 = Math.max(x1, l[0], l[2]); y0 = Math.min(y0, l[1], l[3]); y1 = Math.max(y1, l[1], l[3]); });
+    G.T.forEach(t => { y1 = Math.max(y1, t[1] + t[2]); y0 = Math.min(y0, t[1] - t[2]); x0 = Math.min(x0, t[0] - (t[4] === 'r' ? t[3].length * t[2] * 0.6 : 0)); x1 = Math.max(x1, t[0] + (t[4] === 'l' ? t[3].length * t[2] * 0.75 : t[3].length * t[2] * 0.35)); });
+    const m = 120; x0 -= m; y0 -= m; x1 += m; y1 += m;
+    const col = ly => ly === 'MCC-DIM' ? '#4b6a88' : '#1f2328';
+    let h = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0} ${-y1} ${x1 - x0} ${y1 - y0}" style="width:100%;max-height:calc(100vh - 220px);background:#fff;border:1px solid var(--border)" font-family="Arial Narrow, Malgun Gothic, sans-serif">`;
+    G.L.forEach(l => { h += `<line x1="${l[0]}" y1="${-l[1]}" x2="${l[2]}" y2="${-l[3]}" stroke="${col(l[4])}" stroke-width="${l[4] === 'MCC-DIM' ? 3 : 5}"/>`; });
+    G.T.forEach(t => { h += `<text x="${t[0]}" y="${-t[1]}" font-size="${t[2] * 1.15}" fill="${col(t[5])}" text-anchor="${t[4] === 'l' ? 'start' : t[4] === 'r' ? 'end' : 'middle'}" dominant-baseline="middle">${esc(t[3])}</text>`; });
+    return h + '</svg>';
+  }
+
+  // ── DXF (AutoCAD R12 ASCII, mm) — 선·글자만, 한글 = \U+XXXX ──
+  function dxfStr(s){ return String(s).replace(/[^\x20-\x7e]/g, c => '\\U+' + c.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0')); }
+  function dxf(G){
+    const o = [], p = (c, v) => o.push(String(c), String(v));
+    const LY = [['MCC-LINE', 7], ['MCC-TEXT', 2], ['MCC-DIM', 3]];
+    p(0, 'SECTION'); p(2, 'HEADER'); p(9, '$ACADVER'); p(1, 'AC1009'); p(9, '$DWGCODEPAGE'); p(3, 'ANSI_949'); p(9, '$INSUNITS'); p(70, 4); p(0, 'ENDSEC');
+    p(0, 'SECTION'); p(2, 'TABLES');
+    p(0, 'TABLE'); p(2, 'LTYPE'); p(70, 1); p(0, 'LTYPE'); p(2, 'CONTINUOUS'); p(70, 0); p(3, 'Solid line'); p(72, 65); p(73, 0); p(40, 0.0); p(0, 'ENDTAB');
+    p(0, 'TABLE'); p(2, 'LAYER'); p(70, LY.length + 1);
+    [['0', 7]].concat(LY).forEach(l => { p(0, 'LAYER'); p(2, l[0]); p(70, 0); p(62, l[1]); p(6, 'CONTINUOUS'); });
+    p(0, 'ENDTAB');
+    p(0, 'TABLE'); p(2, 'STYLE'); p(70, 1); p(0, 'STYLE'); p(2, 'KOR'); p(70, 0); p(40, 0.0); p(41, 0.8); p(50, 0.0); p(71, 0); p(42, 2.5); p(3, 'malgun.ttf'); p(4, ''); p(0, 'ENDTAB');
+    p(0, 'ENDSEC');
+    p(0, 'SECTION'); p(2, 'ENTITIES');
+    const f = v => (Math.round(v * 1000) / 1000).toString();
+    G.L.forEach(l => { p(0, 'LINE'); p(8, l[4]); p(10, f(l[0])); p(20, f(l[1])); p(30, 0); p(11, f(l[2])); p(21, f(l[3])); p(31, 0); });
+    G.T.forEach(t => { const ha = t[4] === 'l' ? 0 : t[4] === 'r' ? 2 : 1;
+      p(0, 'TEXT'); p(8, t[5]); p(10, f(t[0])); p(20, f(t[1])); p(30, 0); p(40, f(t[2])); p(1, dxfStr(t[3])); p(7, 'KOR'); p(41, 0.8);
+      if (ha) { p(72, ha); p(73, 2); p(11, f(t[0])); p(21, f(t[1])); p(31, 0); } else { p(73, 2); p(11, f(t[0])); p(21, f(t[1])); p(31, 0); } });
+    p(0, 'ENDSEC'); p(0, 'EOF');
+    return o.join('\r\n') + '\r\n';
+  }
+
+  function ensure(){
+    if (document.getElementById('mccbx')) return;
+    const d = document.createElement('div'); d.className = 'lm-back no-print'; d.id = 'mccbx';
+    d.onclick = e => { if (e.target === d) window.mccBoxClose(); };
+    d.innerHTML = '<div class="lm-box" role="dialog" aria-modal="true" style="width:min(1280px,100%)"><div class="card-header"><span class="card-dot"></span><h3 id="mccbx-title">MCC 크기 확인</h3><span class="sp"></span>'
+      + '<button class="btn btn-secondary btn-sm" onclick="mccBoxDxf()" title="면 상세도(정면·평면)를 DXF(R12, mm)로 저장">⬇ DXF 저장</button> '
+      + '<button class="btn btn-secondary btn-sm" onclick="mccBoxClose()">✕</button></div><div id="mccbx-body" style="padding:14px 16px;max-height:calc(100vh - 160px);overflow:auto"></div></div>';
+    document.body.appendChild(d);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && d.classList.contains('open')) window.mccBoxClose(); });
+  }
+  window.mccBoxClose = () => { const d = document.getElementById('mccbx'); if (d) d.classList.remove('open'); };
+  window.mccBoxOpen = function(dp){
+    const X = I(); if (!X) return;
+    const items = X.collect(true, true).get(dp) || [], f = X.feederOfName(dp), L = X.mccLayout(items, f), MC = X.MC;
+    const G = geom(dp, L); CUR = {dp, L, G};
+    ensure();
+    document.getElementById('mccbx-title').textContent = 'MCC 크기 확인 — ' + dp;
+    const rows = L.U.map(u => `<tr><td>${esc(u.no)}</td><td style="text-align:left">${esc(u.name || '')}</td><td>${u.kw ? esc(u.kw) : '-'}</td><td>${esc(u.sm || (u.main ? '주차단기' : '-'))}</td><td><b>${nf(u.h)}</b></td><td>${u.sec}</td><td style="text-align:left;color:var(--muted)">${esc(u.why)}</td></tr>`).join('');
+    const secTxt = L.secs.map((s, i) => s.inv ? '인버터반(' + esc(s.inv.no) + ') W 1,000' : '섹션 ' + (L.secs.slice(0, i + 1).filter(z => !z.inv).length) + ': ' + nf(s.used) + ' / 1,800 mm').join(' · ');
+    const nSec = L.secs.filter(z => !z.inv).length;
+    const grp = {}; L.U.filter(u => !u.main).forEach(u => { const k = u.why.split(' — ')[0] + ' ' + nf(u.h); grp[k] = (grp[k] || 0) + 1; });
+    const info = `<table class="mbx-tbl">
+      <tr><th>주차단기</th><td>${esc(L.U[0].name)} → MAIN 칸 <b>${nf(L.mainH)}</b> mm <span class="mbx-n">(${esc(L.U[0].why)})</span></td></tr>
+      <tr><th>유니트 (회로)</th><td>${Object.entries(grp).map(([k, v]) => esc(k) + ' mm × ' + v).join('<br>') || '-'}</td></tr>
+      <tr><th>유니트 합</th><td><b>${nf(L.sum)}</b> mm (MAIN 포함, ${L.U.length - 1}회로)</td></tr>
+      <tr><th>섹션 구성</th><td>${secTxt}</td></tr>
+      <tr><th>섹션 치수</th><td>W ${MC.W} (유니트 ${MC.uW} + 배선통로 ${MC.W - MC.uW}) × H ${nf(MC.H)} (베이스 ${MC.base} + T/B ${MC.tb} + 유니트 ${nf(MC.sec)} + NP ${MC.np}) × D ${MC.D}</td></tr>
+      <tr><th>인버터반</th><td>${L.nI ? L.nI + '면 × W 1,000 (INV 회로마다, 해당 섹션 옆)' : '없음'}</td></tr>
+      <tr><th>외형</th><td><b>W ${nf(L.W)} × H ${nf(L.H)} × D ${nf(L.D)} mm</b> = 섹션 ${nSec} × 600${L.nI ? ' + 인버터반 ' + L.nI + ' × 1,000' : ''}</td></tr>
+    </table>`;
+    document.getElementById('mccbx-body').innerHTML =
+      `<div class="mbx-grid"><div>${info}
+        <table class="mbx-tbl mbx-u"><thead><tr><th>회로</th><th>회로명</th><th>kW</th><th>기동</th><th>높이</th><th>섹션</th></tr></thead><tbody>${L.U.map(u => `<tr><td>${esc(u.no)}</td><td class="l">${esc(u.name || '')}</td><td>${u.kw ? esc(u.kw) : '-'}</td><td>${esc(u.sm || (u.main ? 'MAIN' : '-'))}</td><td><b>${nf(u.h)}</b></td><td>${u.sec}</td></tr>`).join('')}</tbody></table>
+        <div class="mbx-n" style="margin-top:8px;line-height:1.65">
+        치수 = 사용자 SAMPLE 'MCC 결선도 SAMPLE.dxf' 면수 상세도 (회사 표준·제조사 사양 확정 전 <b>가정</b>)<br>
+        유니트 높이: 직입 = R-08 비가역 · Y-Δ = R-08 Y-Δ · SS = 15 kW 이하 600 / 30 kW 이하 700 / 초과 1,000 · INV = 300 + 인버터반 · 일반 부하·예비 200 · MAIN 100AF 이하 200 / 225AF 이상 300<br>
+        쌓기: MAIN 맨 위 → 회로 순서대로 위에서부터, 남은 높이에 안 들어가면 다음 섹션 (유니트는 섹션을 넘지 않음)<br>
+        ※ SAMPLE과 R-08 차이: 직입 55 kW — SAMPLE 1,000 / R-08 700 (R-08 적용)</div>
+      </div><div>${svg(G)}</div></div>`;
+    document.getElementById('mccbx').classList.add('open');
+    return L;
+  };
+  const toP = G => G.L.map(l => ({t: 'l', x1: l[0], y1: l[1], x2: l[2], y2: l[3], ly: l[4]})).concat(G.T.map(t => ({t: 'tx', x: t[0], y: t[1], h: t[2], s: t[3], al: t[4], va: 'm', ly: t[5]})));
+  const DXO = {layers: {'MCC-LINE': 7, 'MCC-TEXT': 2, 'MCC-DIM': 3}};
+  window.mccBoxDxf = function(){ if (!CUR) return; if (window.DXFW) DXFW.save(toP(CUR.G), CUR.dp + '_MCC면상세도', DXO); else alert('DXF 모듈을 찾을 수 없습니다.'); };
+  window.__mccDxf = dp => { window.mccBoxOpen(dp); return window.DXFW ? DXFW.build(toP(CUR.G), DXO) : dxf(CUR.G); };
+})();
+
+</script>
+
+<div id="load-ov" class="no-print" style="position:fixed;inset:0;background:rgba(20,24,28,.72);z-index:9800;display:flex;align-items:center;justify-content:center">
+  <div style="background:#fff;color:#1b1f23;padding:18px 26px;border-radius:6px;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.4);display:flex;align-items:center;gap:12px">
+    <span class="ld-spin" style="width:18px;height:18px;border:3px solid #cfd6df;border-top-color:#c9780c;border-radius:50%;display:inline-block;animation:ldspin 0.9s linear infinite"></span>
+    <span>계산서를 로딩 중입니다. 잠시만 기다려 주세요.<br><small id='load-msg' style='color:#6b7280;font-size:12px'></small></span>
+  </div>
+</div>
+<div id="start-modal" class="no-print">
+  <div class="pa-box" style="min-width:440px">
+    <div class="pa-head"><strong>KEC-FCC</strong> <small style="color:var(--muted)">Feeder &amp; Circuit Calculator · 리비전 <b>v2611271801</b></small></div>
+    <div class="pa-body">
+      <div>작업할 방법을 고르세요.</div>
+      <div id="start-info" style="padding:8px 10px;border:1px solid var(--border);background:var(--surface2);font-size:12px"></div>
+    </div>
+    <div class="pa-foot" style="flex-wrap:wrap">
+      <button class="btn-run" onclick="startPick('resume')">이어서 작업</button>
+      <button class="btn btn-secondary btn-sm" onclick="startPick('new')" title="처음 실행할 때와 같은 기본 샘플로 시작 (자동저장은 새로 입력하면 덮어씀)">새 작업</button>
+      <button class="btn btn-secondary btn-sm" onclick="startPick('file')">저장 파일 불러오기 (.json)</button>
+    </div>
+  </div>
+</div>
+<style>
+#start-modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9700;display:none;align-items:center;justify-content:center;}
+#start-modal.open{display:flex;}
+@keyframes ldspin{to{transform:rotate(360deg)}}
+.rev-tag{margin-left:6px;font-family:var(--mono,monospace);font-size:10px;opacity:.75}
+</style>
+<script>
+const KEC_REV = 'v2611271801';
+setTimeout(function(){ const m=document.getElementById('start-modal'); if(!(m&&m.classList.contains('open'))&&typeof AUTOSAVE_READY!=='undefined'&&AUTOSAVE_READY) showLoading(false); }, 12000);   // 안전장치
+function showLoading(on){ const o=document.getElementById('load-ov'); if(o) o.style.display=on?'flex':'none'; if(on) __ldMsg(''); }
+function withLoading(fn){ showLoading(true); setTimeout(function(){ Promise.resolve().then(fn).catch(function(e){ console.warn(e); }).then(function(){ showLoading(false); }); }, 40); }
+function startChoice(){
+  let d=null; try{ const t=localStorage.getItem(AUTOSAVE_KEY); if(t) d=JSON.parse(t); }catch(e){}
+  if(!d || !d.version){ AUTOSAVE_READY=true; showLoading(false); return; }
+  const g=(d.general&&d.general.panels)?d.general.panels:[];
+  const info='<b>자동저장된 작업</b> · ' + ((d.project&&d.project.name)||'(이름 없음)') + (d.saved?' · '+(function(){ const t=new Date(d.saved); if(isNaN(t)) return String(d.saved).slice(0,16).replace('T',' '); const p=n=>String(n).padStart(2,'0'); return t.getFullYear()+'-'+p(t.getMonth()+1)+'-'+p(t.getDate())+' '+p(t.getHours())+':'+p(t.getMinutes()); })():'')
+    + '<br>저압반 ' + ((d.lvPanels||[]).length) + ' · 간선 ' + ((d.feeders||[]).length) + ' · 분기(동력) ' + ((d.circuits||[]).length) + '회로 · 분기(일반) ' + g.length + '면';
+  document.getElementById('start-info').innerHTML=info;
+  showLoading(false); document.getElementById('start-modal').classList.add('open');
+}
+function startPick(k){
+  document.getElementById('start-modal').classList.remove('open');
+  if(k==='resume'){ withLoading(restoreAutoSave); return; }
+  AUTOSAVE_READY=true;
+  if(k==='file') loadProject();
+}
+</script>
+<style>
+.brv-seg{display:inline-flex;border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-right:4px}
+.brv-btn{border:0;background:transparent;color:var(--ink2);font-size:12px;padding:4px 12px;cursor:pointer}
+.brv-btn.on{background:var(--accent);color:#fff}
+#brv-chips{flex-wrap:wrap;gap:5px;align-items:center;padding:6px 14px;border-bottom:1px solid var(--border);background:var(--accent-light)}
+.brv-lv{font-size:11px;color:var(--ink2);margin:0 2px 0 8px}
+.brv-chip{border:1px solid var(--border);background:var(--surface,#fff);color:var(--ink);border-radius:12px;padding:2px 10px;font-size:12px;cursor:pointer}
+.brv-chip small{color:var(--ink2);margin-left:3px}
+#brv-sum{margin:8px 14px;border:1px solid var(--border);border-radius:6px;padding:8px 12px;background:var(--surface,#fff)}
+#brv-sum .bs-ttl{font-size:13px;color:var(--ink);margin-bottom:6px}#brv-sum .bs-ttl small{color:var(--ink2);font-size:11px}
+#brv-sum .bs-row{display:flex;flex-wrap:wrap;gap:6px 18px}#brv-sum .bs-it{font-size:12px}#brv-sum .bs-k{color:var(--ink2);margin-right:6px}
+#brv-sum .bs-it.bad .bs-v{color:#d9534f}#brv-sum .bs-it.warn .bs-v{color:#c98a1a}
+#brv-sum .bs-alert{margin-top:8px;padding:6px 10px;border-radius:4px;background:#fdecea;color:#b02a37;font-size:12px}
+.brv-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}.brv-chip.on small{color:#fff}
+tr.brv-hide{display:none!important}
+.brv-lbl{font-size:12px;color:var(--ink2);margin:0 2px 0 6px}
+.brv-go{border:1px solid var(--border);background:var(--surface,#fff);color:var(--ink);border-radius:4px;padding:2px 9px;font-size:12px;cursor:pointer}
+.brv-go:disabled{opacity:.4;cursor:default}
+.brv-cur{font-size:13px;font-weight:600;padding:2px 6px;margin:0 2px}
+.brv-kind{font-size:11px;color:var(--ink2);margin:0 8px 0 4px}.brv-kind.pw{color:#c98a1a}
+#tab3.brv-one-mode:not(.br-editing) #calc-table,#tab3.brv-one-mode #result-section,#tab3.brv-one-mode tr.dp-subtotal,#tab3.brv-one-mode #input-body tr.grp-hdr,#tab3.brv-one-mode #dp-sync-status,#tab3.brv-one-mode .t2-toolbar button[onclick="sortByDP()"]{display:none!important}
+#brv-work{margin:6px 14px 10px;background:#fff;color:#000;padding:8px;border-radius:4px;overflow-x:auto;font-family:'Malgun Gothic','맑은 고딕',sans-serif}
+#brv-work .mw{min-width:1300px}
+#brv-work .mw-none{padding:24px;color:#454e57;font-size:13px}
+#brv-work table{border-collapse:collapse;width:100%;table-layout:fixed}
+#brv-work td,#brv-work th{font-size:12px;font-weight:400;padding:0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;line-height:1.2;color:#000}
+#brv-work .band{border:1.6px solid #000;margin-bottom:8px}#brv-work .band td{height:26px;text-align:left;border:none;padding:0 6px}
+#brv-work .band tr+tr td{background:#eef1ee;border-top:1px dashed #cfd6df}
+#brv-work .band td.tag{text-align:center;border-right:1px solid #808080}#brv-work .band tr:first-child td.tag{background:#f5ead8;color:#9a5a06}#brv-work .band tr+tr td.tag{background:#fff;color:#454e57}
+#brv-work .band .acc{color:#9a5a06}
+#brv-work .ttl{height:26px;border:1px solid #808080;border-bottom:none;padding:0 6px;font-size:12px;display:flex;align-items:center}
+#brv-work .ttl .hint{margin-left:auto;color:#6b7580;font-size:11px}
+#brv-work .tb th{background:#2b3137;color:#eef1f3;border:1px solid #485058;text-align:center;vertical-align:middle;white-space:normal;font-family:'Arial Narrow','Liberation Sans Narrow',Pretendard,'Nanum Gothic','Malgun Gothic','맑은 고딕',sans-serif;font-size:10.5px;font-weight:600;line-height:1.25;letter-spacing:-.01em;padding:5px 2px;height:26px}
+#brv-work .tb thead tr:first-child th[rowspan]{color:#fff}
+#brv-work .tb thead tr+tr th{font-weight:500;height:36px}   /* 표머리 = 간선·분기(동력) 전체 표머리와 같은 스타일 (11-27) */
+#brv-work .tb td{height:26px;border:1px solid #808080;text-align:center;background:#fcfdfb}
+#brv-work .tb td.l{text-align:left}#brv-work .tb td.calc{color:#1b3a5c}#brv-work .tb td.res{color:#9a5a06}#brv-work .tb td.ok{color:#2e7d4f}#brv-work .tb td.ng{color:#c03030}#brv-work .tb td.dash{color:#9aa5b1}
+#brv-work .tb td.ed{padding:0}
+#brv-work .wv{width:100%;height:25px;border:0;border-bottom:1px dotted #7d8a97;background:transparent;color:#000;font:inherit;font-size:12px;text-align:center;padding:0 2px;-moz-appearance:textfield}
+#brv-work .wv::-webkit-inner-spin-button{display:none}
+#brv-work td.l .wv{text-align:left}
+#brv-work select.wv{text-align-last:center;cursor:pointer;-webkit-appearance:none;appearance:none;background-image:none}
+#brv-work .wv:focus{outline:2px solid #3b82f6;outline-offset:-2px;background:#eef5ff}
+#brv-work .gap{height:8px}#brv-work .gap2{height:16px}
+#brv-work .ft td{height:26px;border:1px solid #808080;text-align:left}#brv-work .ft td.k{background:#eef1ee}#brv-work .ft td.kc{background:#eef1ee;text-align:center}
+#brv-work .ft td.v{color:#9a5a06}#brv-work .ft td.g{color:#2e7d4f}#brv-work .ft td.w{color:#c03030}
+/* 11-27 [개별] = [전체] 입력 표와 같은 스타일 (행 높이 31px · 글자 10.5px · 테두리 · 입력 칸 · 회색 자동계산 칸) */
+#brv-work{margin:0;padding:6px 0 10px;background:transparent;border-radius:0;color:var(--text);font-family:var(--sans)}
+#brv-work td,#brv-work th{font-size:10.5px;color:var(--text)}
+#brv-work .band{border:1px solid #485058}#brv-work .band td{height:31px}
+#brv-work .band tr+tr td{background:var(--surface2);border-top:1px solid var(--border)}
+#brv-work .band td.tag{border-right:1px solid var(--border)}
+#brv-work .ttl{height:31px;border:1px solid var(--border);border-bottom:none;font-size:11px;background:var(--surface)}
+#brv-work .tb td{height:31px;box-sizing:border-box;border:1px solid var(--border);background:var(--tbl-row);padding:3px 2px;line-height:1.3;font-family:'Arial Narrow','Liberation Sans Narrow',Pretendard,'Nanum Gothic','Malgun Gothic',sans-serif}
+#brv-work .tb tbody tr:nth-child(2n) td{background:var(--tbl-row-alt)}
+#brv-work .tb tbody tr:hover td{background:var(--tbl-hover)}
+#brv-work .tb td.ed{padding:3px 2px}
+#brv-work .tb td.calc{color:var(--text)}
+#brv-work .tb td.ro,#brv-work .tb tbody tr td.ro{background:var(--surface2);background-clip:content-box;color:var(--muted)}
+#brv-work .tb td.ro.dk{color:#2e7d4f}
+#brv-work .wv{height:23px;min-height:23px;box-sizing:border-box;border:1px solid transparent;background:transparent;color:var(--text);font:inherit;font-size:10.5px;padding:2px;text-align:center;outline:none;transition:border-color .12s,background-color .12s}
+#brv-work select.wv{-webkit-appearance:none;appearance:none;background-image:none;text-align-last:center;cursor:pointer;padding:2px 1px}
+#brv-work .wv:hover{border-color:var(--border)}
+#brv-work .wv:focus{outline:none;background:#fffaf1;border-color:var(--accent)}
+#brv-work .wv.drv{font-weight:700}
+#brv-work .ft td{height:31px;border:1px solid var(--border)}#brv-work .ft td.k,#brv-work .ft td.kc{background:var(--surface2)}
+/* 11-27 17:40 [개별] 작업 화면 = 분기(일반) 작업 화면과 같은 크기 (행 25px · 글자 11px · 입력 22px · 표머리 10.5px/500) */
+#brv-work td,#brv-work th{font-size:11px}
+#brv-work .tb th{font-size:10.5px!important;font-weight:500!important;padding:4px 3px!important;line-height:1.25}
+#brv-work .tb thead tr:first-child th{height:auto}
+#brv-work .tb thead tr+tr th{height:30px}
+#brv-work .tb td{height:27px;padding:2px 3px;line-height:1.3}
+#brv-work .tb td.ed{padding:1px 2px}
+#brv-work .wv{height:22px;min-height:22px;font-size:11px}
+#brv-work .band td,#brv-work .ttl,#brv-work .ft td{height:25px}
+#brv-work .ttl{font-size:11px}
+
+</style>
+<script>
+/* 2026-11-26 분기(동력) 화면 [전체]/[개별] 이원화 — 데이터는 하나, 화면만 MCC(PNL. NAME)별로 걸러 보기
+   2026-11-27 [개별]: 위 = 이전 ◀ 현재 ▶ 다음 이동줄, 작업 화면 = MCC별 출력 ①②장 구성(입력 칸 바로 수정, 폭은 화면에 맞춤) — 기존 입력표·결과표는 숨김(회로 편집 때만 입력표 표시) */
+(function(){
+  const NONE='(미지정)';
+  window.BRV = window.BRV || {mode:'all', dp:''};
+  const dpOf = r => ((r.querySelector('.i-dp')||{}).value||'').trim() || NONE;
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const isPw=n=>(typeof mccIsPower==='function')?mccIsPower(n):/^(MCC|MCP|P)/i.test(n);
+  // 개별 보기 순서: 입력(저압반 → 간선 순으로 정렬된) 순서 + 간선에만 있고 회로 없는 반(분기(일반) 계산서가 있는 반 제외) + (미지정)
+  function list(){
+    const L=[], cnt={}; let none=0;
+    document.querySelectorAll('#input-body tr.circuit-row').forEach(r=>{ const dp=dpOf(r); if(dp===NONE){ none++; return; } if(!(dp in cnt)){ cnt[dp]=0; L.push(dp); } cnt[dp]++; });
+    document.querySelectorAll('#feeder-body tr.feeder-row .f-name').forEach(el=>{ const n=el.value.trim(); let g=null; try{ g=window.G0&&G0.dpInfo(n); }catch(e){}
+      if(n&&!(n in cnt)&&!g){ cnt[n]=0; L.push(n); } });
+    if(none){ cnt[NONE]=none; L.push(NONE); }
+    return {L,cnt};
+  }
+  // 이전 [ ] ◀ 현재 : MCC-TV1A ▶ 다음 [MCC-TV2A]
+  function nav(){
+    const box=document.getElementById('brv-chips'); if(!box) return;
+    if(BRV.mode!=='one'){ box.style.display='none'; return; }
+    const {L,cnt}=list();
+    if(!L.length){ box.innerHTML='<span class="brv-lbl">분기(동력) 회로가 없습니다</span>'; box.style.display='flex'; return; }
+    if(!L.includes(BRV.dp)) BRV.dp=L[0];
+    const k=L.indexOf(BRV.dp), pv=L[k-1], nx=L[k+1];
+    const kind=d=>d===NONE?'PNL. NAME 없음':(isPw(d)?'동력반':'분전반');
+    const btn=(d,txt)=>d!==undefined?'<button class="brv-go" data-dp="'+esc(d)+'">'+txt+'</button>':'<button class="brv-go" disabled>'+txt+'</button>';
+    box.innerHTML='<span class="brv-lbl">이전</span>'+btn(pv,'['+(pv!==undefined?esc(pv):'　')+']')+btn(pv,'◀')
+      +'<span class="brv-lbl">현재 :</span><select class="brv-cur" title="반 바로 가기">'+L.map(d=>'<option value="'+esc(d)+'"'+(d===BRV.dp?' selected':'')+'>'+esc(d)+'</option>').join('')+'</select>'
+      +'<span class="brv-kind'+(isPw(BRV.dp)?' pw':'')+'">'+kind(BRV.dp)+' · '+(cnt[BRV.dp]||0)+'회로 · '+(k+1)+'/'+L.length+'</span>'
+      +btn(nx,'▶')+'<span class="brv-lbl">다음</span>'+btn(nx,'['+(nx!==undefined?esc(nx):'　')+']');
+    box.style.display='flex';
+  }
+  // 작업 화면 = MCC별 출력 ①②장 구성(폭은 화면에 맞춤). 입력 칸 = 원래 입력 행 칸의 대리 칸(값·이벤트를 원래 칸으로 전달)
+  let lastHtml='', recalcT=null;
+  function keyOf(el){ return el&&el.classList&&el.classList.contains('wv') ? el.dataset.rid+'|'+el.dataset.f : null; }
+  function view(){
+    const w=document.getElementById('brv-work'); if(!w) return;
+    if(BRV.mode!=='one'||!BRV.dp||typeof mccWorkHtml!=='function'){ w.style.display='none'; lastHtml=''; return; }
+    let h=''; try{ h=mccWorkHtml(BRV.dp); }catch(e){ h='<p>작업 화면 오류: '+esc(e.message)+'</p>'; }
+    w.style.display='block';
+    if(h===lastHtml) return;
+    const ae=document.activeElement, k=keyOf(ae), sel=(ae&&ae.selectionStart!=null)?[ae.selectionStart,ae.selectionEnd]:null;
+    lastHtml=h; w.innerHTML=h;
+    w.querySelectorAll('select.wv').forEach(s=>{ const o=orig(s); if(o) s.value=o.value; });
+    if(k){ const n=[...w.querySelectorAll('.wv')].find(x=>keyOf(x)===k); if(n){ n.focus(); try{ if(n.select) n.select(); }catch(e){} } }
+  }
+  function orig(px){ const r=document.querySelector('#input-body tr.circuit-row[data-id="'+px.dataset.rid+'"]'); return r&&r.querySelector(px.dataset.f); }
+  function push(px, ev){
+    const o=orig(px); if(!o) return;
+    o.value = px.dataset.f==='.i-demand' ? String((+px.value||0)/100) : px.value;
+    o.dispatchEvent(new Event(ev,{bubbles:true}));
+  }
+  document.addEventListener('input',e=>{ const t=e.target; if(t&&t.classList&&t.classList.contains('wv')&&t.tagName==='INPUT') push(t,'input'); });
+  document.addEventListener('change',e=>{ const t=e.target; if(!(t&&t.classList&&t.classList.contains('wv'))) return;
+    push(t, 'change'); if(t.tagName==='INPUT') push(t,'input');
+    clearTimeout(recalcT); recalcT=setTimeout(()=>{ try{ runCalc(); }catch(err){} later(); },0); });
+  document.addEventListener('keydown',e=>{ const t=e.target; if(e.key==='Enter'&&t&&t.classList&&t.classList.contains('wv')&&t.tagName==='INPUT'){ e.preventDefault(); t.dispatchEvent(new Event('change',{bubbles:true})); } });
+  let busy=false;
+  function apply(){
+    if(busy) return; busy=true;
+    try{
+      const one=BRV.mode==='one';
+      if(one && !BRV.dp){ const f=document.querySelector('#input-body tr.circuit-row'); BRV.dp=f?dpOf(f):''; }
+      const want=BRV.dp, lvHas=new Set();
+      document.querySelectorAll('#input-body tr.circuit-row').forEach(r=>{
+        const ok=!one || dpOf(r)===want; r.classList.toggle('brv-hide',!ok); if(ok) lvHas.add(r.dataset.lv||'');
+      });
+      document.querySelectorAll('#input-body tr.grp-hdr').forEach(h=>h.classList.toggle('brv-hide', one && !lvHas.has(h.dataset.lvGroup||'')));
+      // 결과표: dp-grp-hdr 순서로 소속 판정
+      let cur=NONE, keep=false;
+      document.querySelectorAll('#result-body > tr').forEach(tr=>{
+        if(tr.classList.contains('grp-hdr')){ cur=NONE; return; }
+        if(tr.classList.contains('dp-grp-hdr')){ const s=tr.querySelector('strong'); cur=s?s.textContent.trim():NONE; tr.classList.toggle('brv-hide', one && cur!==want); return; }
+        const dp=tr.dataset.dp!==undefined ? (tr.dataset.dp||NONE) : cur;
+        const ok=!one || dp===want; tr.classList.toggle('brv-hide',!ok); if(ok) keep=true;
+      });
+      // 결과표 저압반 머리줄: 아래에 보이는 행이 있을 때만
+      if(one){ let hdr=null, vis=false; const fin=()=>{ if(hdr) hdr.classList.toggle('brv-hide',!vis); };
+        document.querySelectorAll('#result-body > tr').forEach(tr=>{ if(tr.classList.contains('grp-hdr')){ fin(); hdr=tr; vis=false; } else if(!tr.classList.contains('brv-hide')) vis=true; }); fin();
+      } else document.querySelectorAll('#result-body > tr.grp-hdr').forEach(h=>h.classList.remove('brv-hide'));
+      const ba=document.getElementById('brv-all'), bo=document.getElementById('brv-one');
+      if(ba) ba.classList.toggle('on',!one); if(bo) bo.classList.toggle('on',one);
+      const t=document.getElementById('tab3'); if(t) t.classList.toggle('brv-one-mode',one);
+      nav(); view();
+    } finally { busy=false; }
+  }
+  let tm=null; const later=()=>{ clearTimeout(tm); tm=setTimeout(apply,30); };
+  window.brView=function(m){ BRV.mode=(m==='one')?'one':'all'; apply(); if(typeof scheduleAutoSave==='function') try{scheduleAutoSave();}catch(e){} };
+  window.brPick=function(dp){ BRV.mode='one'; BRV.dp=dp; apply(); const t=document.getElementById('calc-table'); if(t&&t.scrollIntoView) t.scrollIntoView({block:'start'}); };
+  window.brvApply=apply;
+  document.addEventListener('click',e=>{ const c=e.target.closest&&e.target.closest('.brv-go'); if(c&&!c.disabled&&c.dataset.dp!==undefined) brPick(c.dataset.dp); });
+  document.addEventListener('change',e=>{ if(e.target&&e.target.classList&&e.target.classList.contains('brv-cur')) brPick(e.target.value); });
+  document.addEventListener('change',e=>{ if(e.target&&e.target.classList&&e.target.classList.contains('i-dp')&&BRV.mode==='one'){ later(); } });
+  function obs(){
+    ['input-body','result-body'].forEach(id=>{ const el=document.getElementById(id); if(el) new MutationObserver(()=>{ if(!busy) later(); }).observe(el,{childList:true}); });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',obs); else obs();
+  // 트리 연동 (2026-11-27): MCC 클릭 — [전체] 간선의 해당 동력반 행(기존 동작) / [개별] 해당 MCC 개별 화면
+  function hasBr(dp){ return [...document.querySelectorAll('#input-body tr.circuit-row')].some(r=>dpOf(r)===dp); }
+  function goOne(dp,el){ if(typeof switchTab==='function') switchTab(3, document.createElement('button')); if(typeof clearDPFilter==='function') clearDPFilter(); if(typeof selectTreeNode==='function'&&el) selectTreeNode(el); brPick(dp||NONE); }
+  const _gdp=window.treeGoDP, _dpc=window.treeDPClick;
+  if(typeof _gdp==='function') window.treeGoDP=function(lvId,dpName,el){ dpName=String(dpName||'').replace(/&#39;/g,"'"); if(BRV.mode==='one') return goOne(dpName,el); return _gdp.apply(this,arguments); };
+  if(typeof _dpc==='function') window.treeDPClick=function(lvId,dpName,el){ const d=String(dpName||'').replace(/&#39;/g,"'"); if(BRV.mode==='one'&&hasBr(d)) return goOne(d,el); return _dpc.apply(this,arguments); };
+  window.treeLvClick=function(lvId,el,ev){
+    if(ev&&ev.target&&ev.target.closest&&ev.target.closest('.tn-caret')){ treeToggleLV(lvId,el); return; }
+    const id=String(lvId); if(typeof treeLvOpen==='function'&&!treeLvOpen(id)){ if(TREE_EXC.has(id)) TREE_EXC.delete(id); else TREE_EXC.add(id); applyTreeCollapse(); }
+    treeGoFeeder(lvId,el);
+  };
+  // 개별 모드에서 회로 추가 → 선택한 MCC 자동 지정
+  const _add=window.addRowToActiveLV;
+  if(typeof _add==='function'){
+    window.addRowToActiveLV=function(preset,forceLv){
+      if(BRV.mode!=='one'||!BRV.dp||BRV.dp===NONE) return _add.apply(this,arguments);
+      const same=[...document.querySelectorAll('#input-body tr.circuit-row')].filter(r=>dpOf(r)===BRV.dp).pop();
+      const r0=_add.call(this,preset,forceLv||(same&&same.dataset.lv)||undefined);
+      const nr=[...document.querySelectorAll('#input-body tr.circuit-row')].filter(r=>!(r.querySelector('.i-dp')||{}).value).pop();
+      const sel=nr&&nr.querySelector('.i-dp');
+      if(sel){ sel.dataset.init=BRV.dp; if(![...sel.options].some(o=>o.value===BRV.dp)){ const o=document.createElement('option'); o.value=o.textContent=BRV.dp; sel.appendChild(o); }
+        sel.value=BRV.dp; if(typeof onCircuitDPChange==='function') try{ onCircuitDPChange(sel); }catch(e){} }
+      later(); return r0;
+    };
+  }
+})();
+
+</script>
+<style>
+#tab6 .ref-card-hdr{display:grid!important;grid-template-columns:auto 1fr;column-gap:10px;row-gap:1px;align-items:center;padding:5px 14px 5px 0!important}
+#tab6 .ref-card-hdr .ref-no{grid-row:1 / span 2;align-self:stretch;margin:-5px 0}
+#tab6 .ref-card-hdr small{grid-column:2;display:block;line-height:1.35}   /* 참조 카드 머리: 굵은 제목 줄 + 다음 줄 상세 (11-27) */
+.tr-size-tbl td{font-family:var(--sans)!important;font-size:11px!important}   /* R-07 표 안 글자 한 글꼴·한 크기 (11-27) */
+.tr-size-tbl td,.tr-size-tbl th{white-space:nowrap!important;overflow-wrap:normal!important;word-break:keep-all!important;padding-left:3px!important;padding-right:3px!important}
+#g0 .g0-nv{border:1px solid var(--border2);background:#fff;color:var(--ink);border-radius:4px;padding:2px 9px;font-size:12px;cursor:pointer}
+#g0 .g0-nv:disabled{opacity:.4;cursor:default}
+#g0 .g0-cur{font-size:13px;font-weight:600;padding:2px 6px}
+#g0 .g0-info{font-size:11px;color:var(--ink2);margin:0 6px 0 2px}#g0 .g0-info.w{color:var(--err)}
+</style>
+<div id="stb-modal" class="no-print">
+  <div class="pa-box" style="min-width:540px">
+    <div class="pa-head"><strong>분기(동력) 기동방식 일괄 수정</strong></div>
+    <div class="pa-body" style="display:grid;grid-template-columns:90px 1fr;gap:8px 10px;align-items:center;font-size:12px">
+      <label>대상</label><select id="stb-scope" onchange="stBulkPreview()"></select>
+      <label>적용 방식</label><select id="stb-method" onchange="stBulkPreview()"></select>
+      <div id="stb-rule-box" style="grid-column:2">
+        <table class="stb-ds"><thead><tr><th>구분</th><th>적용 범위 (정격출력)</th><th>기동방식</th></tr></thead><tbody>
+          <tr><td>소용량</td><td>≤ <select data-ds="ds-dol-max"></select> kW</td><td><select data-ds="ds-dol-key"></select></td></tr>
+          <tr><td>중용량</td><td><span id="stb-mid-lo"></span> kW 초과 ~ <select data-ds="ds-ss-max"></select> kW 미만</td><td><select data-ds="ds-ss-key"></select></td></tr>
+          <tr><td>대용량</td><td><span id="stb-hi-lo"></span> kW 이상</td><td><select data-ds="ds-inv-key"></select></td></tr>
+          <tr><td>소방용</td><td>≤ <select data-ds="ds-fire-max"></select> kW</td><td>직입(DOL)</td></tr>
+        </tbody></table>
+        <div style="color:var(--muted);font-size:10.5px;margin-top:3px">설계기준(기동방식 표)과 같은 값 — 여기서 바꾸면 설계기준도 바뀜 (기동전류 배율·시간은 설계기준 화면에서)</div>
+      </div>
+      <label id="stb-fire-row" style="display:none;grid-column:2"><input type="checkbox" id="stb-fire" onchange="stBulkPreview()"> 소방용 전동기도 바꿈 (끄면 소방용은 그대로)</label>
+      <div id="stb-prev" style="grid-column:2;padding:6px 8px;background:var(--surface2);border:1px solid var(--border)"></div>
+    </div>
+    <div class="pa-foot stb-foot"><button class="btn btn-secondary" onclick="stBulkClose()">취소</button><button id="stb-apply" class="btn-run" onclick="stBulkApply()">적용</button></div>
+  </div>
+</div>
+<style>#stb-modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9650;display:none;align-items:center;justify-content:center}#stb-modal.open{display:flex}#stb-modal select{height:28px;font-size:12px}#stb-modal .stb-ds{border-collapse:collapse;width:100%;font-size:11.5px}#stb-modal .stb-ds th{background:var(--tbl-head,#2b3137);color:#eef1f3;font-weight:500;padding:4px 6px;border:1px solid #485058}#stb-modal .stb-ds td{border:1px solid var(--border);padding:3px 6px;text-align:center;white-space:nowrap}#stb-modal .stb-ds select{height:24px;font-size:11.5px}#stb-modal .stb-ds td select[data-ds$="-max"]{width:72px}#stb-modal .stb-foot{display:flex!important;justify-content:center!important;gap:10px}#stb-modal .stb-foot>button{width:120px;height:34px;justify-content:center;text-align:center;font-size:12.5px;padding:0;margin:0}#stb-modal .stb-foot>button:disabled{opacity:.5;cursor:default}</style>
+<script>/* 2026-11-27 분기(동력) 기동방식 일괄 수정 — 기본 = 설계기준 적용(용량별 자동) */
+(function(){
+  function motorRows(){ return Array.prototype.filter.call(document.querySelectorAll('#input-body tr.circuit-row'), function(r){ return (r.querySelector('.s-load') || {}).value === '전동기' && r.querySelector('.s-start'); }); }
+  function dpOf(r){ return ((r.querySelector('.i-dp') || {}).value || '').trim(); }
+  function kwOf(r){ return parseFloat((r.querySelector('.i-kw') || {}).value) || 0; }
+  function isFire(r){ return (r.querySelector('.s-usage') || {}).value === '소방'; }
+  function lab(k){ return (START_METHODS[k] && START_METHODS[k].label) || k; }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function plan(){
+    var scope = document.getElementById('stb-scope').value, mode = document.getElementById('stb-method').value, fire = document.getElementById('stb-fire').checked;
+    var rows = motorRows().filter(function(r){ return scope === '__all' || dpOf(r) === scope; });
+    var out = [];
+    rows.forEach(function(r){
+      var k = mode === 'auto' ? autoStartKey(kwOf(r), isFire(r)) : ((isFire(r) && !fire) ? null : mode);
+      var sel = r.querySelector('.s-start');
+      if (k && START_METHODS[k] && sel.value !== k) out.push({r: r, sel: sel, k: k});
+    });
+    return {rows: rows, ch: out};
+  }
+  function preview(){
+    var mode = document.getElementById('stb-method').value;
+    document.getElementById('stb-fire-row').style.display = mode === 'auto' ? 'none' : '';
+    document.getElementById('stb-rule-box').style.display = mode === 'auto' ? '' : 'none';
+    var p = plan(), cnt = {};
+    p.ch.forEach(function(x){ cnt[x.k] = (cnt[x.k] || 0) + 1; });
+    var br = Object.keys(cnt).map(function(k){ return lab(k) + ' ' + cnt[k]; }).join(' · ');
+    document.getElementById('stb-prev').innerHTML = '대상 전동기 <b>' + p.rows.length + '</b>대 · 바뀌는 회로 <b>' + p.ch.length + '</b>대' + (br ? ' (' + esc(br) + ')' : '');
+    document.getElementById('stb-apply').disabled = !p.ch.length;
+  }
+  window.stBulkOpen = function(){
+    var rows = motorRows(), dps = [], n = {};
+    rows.forEach(function(r){ var d = dpOf(r); if (!(d in n)) { n[d] = 0; dps.push(d); } n[d]++; });
+    var cur = (window.BRV && BRV.mode === 'one' && BRV.dp && (BRV.dp in n)) ? BRV.dp : '__all';
+    document.getElementById('stb-scope').innerHTML = '<option value="__all">전체 동력반 (전동기 ' + rows.length + '대)</option>'
+      + dps.map(function(d){ return '<option value="' + esc(d) + '"' + (d === cur ? ' selected' : '') + '>' + esc(d || '(분전반 없음)') + ' (' + n[d] + '대)</option>'; }).join('');
+    if (cur === '__all') document.getElementById('stb-scope').value = '__all';
+    var S = DESIGN_SET;
+    document.getElementById('stb-method').innerHTML = '<option value="auto" selected>설계기준 적용 — 용량별 자동 (기본)</option><optgroup label="모두 같은 방식으로">' + makeStartOpts('') + '</optgroup>';
+    dsSync();
+    document.getElementById('stb-fire').checked = false;
+    document.getElementById('stb-modal').classList.add('open');
+    preview();
+  };
+  // 설계기준 기동방식 표를 창 안에서 바로 수정 — 설계기준 화면의 원래 칸(ds-*)에 그대로 반영
+  function dsSync(){
+    document.querySelectorAll('#stb-modal select[data-ds]').forEach(function(px){
+      var o = document.getElementById(px.dataset.ds); if (!o) return;
+      if (px.innerHTML !== o.innerHTML) px.innerHTML = o.innerHTML;
+      px.value = o.value;
+    });
+    var S = DESIGN_SET;
+    var a = document.getElementById('stb-mid-lo'), b = document.getElementById('stb-hi-lo');
+    if (a) a.textContent = S.dolMax; if (b) b.textContent = S.ssMax;
+  }
+  document.addEventListener('change', function(e){
+    var px = e.target; if (!px || !px.dataset || !px.dataset.ds || !px.closest('#stb-modal')) return;
+    var o = document.getElementById(px.dataset.ds); if (!o) return;
+    o.value = px.value; o.dispatchEvent(new Event('change', {bubbles: true}));
+    dsSync(); preview();
+  });
+  window.stBulkPreview = preview;
+  window.stBulkClose = function(){ document.getElementById('stb-modal').classList.remove('open'); };
+  window.stBulkApply = function(){
+    var p = plan();
+    p.ch.forEach(function(x){ x.sel.value = x.k; try { onStartMethodChange(x.sel); } catch (e) {} });
+    window.stBulkClose();
+    try { runCalc(); } catch (e) {}
+    try { if (window.brvApply && window.BRV && BRV.mode === 'one') brvApply(); } catch (e) {}
+    try { scheduleAutoSave(); } catch (e) {}
+    var st = document.getElementById('save-status');
+    if (st) { st.textContent = '✓ 기동방식 일괄 수정: ' + p.ch.length + '개 회로'; setTimeout(function(){ st.textContent = ''; }, 5000); }
+    return p.ch.length;
+  };
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && document.getElementById('stb-modal')?.classList.contains('open')) window.stBulkClose(); });
+})();
+</script>
+<style id="hdr-fix">
+.page-header{position:sticky;top:0;z-index:300}
+.tab-bar-actions{position:sticky;top:var(--hdr1,58px);z-index:299}
+.sidebar{top:var(--hdr,95px)!important;height:calc(100vh - var(--hdr,95px) - var(--ftr,0px))!important}
+.main-content{min-height:calc(100vh - var(--hdr,95px) - var(--ftr,0px))}
+#g0 .g0-bar{top:var(--hdr,95px)}
+html{scroll-padding-top:calc(var(--hdr,95px) + 6px)}
+@media print{.page-header,.tab-bar-actions{position:static!important}.sidebar{height:auto!important}}
+</style>
+<script>(function(){function m(){var h=document.querySelector('.page-header'),a=document.querySelector('.tab-bar-actions');if(!h)return;var h1=h.offsetHeight,h2=a?a.offsetHeight:0;var r=document.documentElement.style;r.setProperty('--hdr1',h1+'px');r.setProperty('--hdr',(h1+h2)+'px');var f=document.querySelector('.disclaimer');r.setProperty('--ftr',(f?f.offsetHeight:0)+'px');}
+document.addEventListener('DOMContentLoaded',function(){m();try{var ro=new ResizeObserver(m);var h=document.querySelector('.page-header'),a=document.querySelector('.tab-bar-actions');if(h)ro.observe(h);if(a)ro.observe(a);}catch(e){window.addEventListener('resize',m);}});})();</script>
+<style>#start-modal .pa-foot{display:grid!important;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}#start-modal .pa-foot>button{width:100%;height:34px;justify-content:center;text-align:center;font-size:12.5px;padding:0 8px;margin:0}#start-modal .pa-foot>button[style*='display: none']{display:none}</style>\n<script>
+/* ── DXF 쓰기 (2026-11-27): AutoCAD R12 ASCII · 단위 mm · 한글 = \U+XXXX (AutoCAD가 읽는 유니코드 표기) ──
+   도형 목록 P: {t:'l',x1,y1,x2,y2} · {t:'pl',pts:[[x,y]…],closed} · {t:'c',x,y,r,f(채움)} · {t:'a',x,y,r,a0,a1(도, 반시계)}
+               · {t:'r',x0,y0,x1,y1,cap(양끝 둥근)} · {t:'tx',x,y,s,h,al:'l'|'c'|'r',va:'m'|'b'}   공통: ly(레이어), lt('HIDDEN')
+   window.DXFW.build(P, {layers:{이름:색}}) → 문자열 · window.DXFW.save(P, 파일명, opt) → 내려받기 */
+(function(){
+  // 한글 = CP949(ANSI_949) 바이트로 저장 (사용자 SAMPLE DXF와 같은 코드페이지) — 브라우저 'euc-kr'(=windows-949) 디코더로 역표 생성, 표에 없는 글자만 \U+XXXX
+  let CP = null;
+  function cpMap(){ if (CP) return CP; CP = new Map();
+    try { const td = new TextDecoder('euc-kr'), b = new Uint8Array(2);
+      for (let h = 0x81; h <= 0xFE; h++) for (let l = 0x41; l <= 0xFE; l++) { b[0] = h; b[1] = l; const c = td.decode(b); if (c.length === 1 && c !== '\uFFFD' && !CP.has(c)) CP.set(c, [h, l]); }
+    } catch (e) {}
+    return CP; }
+  const enc = s => { const M = cpMap(); return String(s == null ? '' : s).replace(/[^\x20-\x7e]/g, c => M.has(c) ? c : '\\U+' + c.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0')); };
+  function bytes(str){ const M = cpMap(), out = []; for (const c of str) { const k = c.charCodeAt(0); if (k < 128) out.push(k); else { const m = M.get(c); if (m) out.push(m[0], m[1]); else out.push(63); } } return new Uint8Array(out); }
+  const f = v => { const n = Math.round((+v || 0) * 1000) / 1000; return String(Object.is(n, -0) ? 0 : n); };
+  function build(P, opt){
+    opt = opt || {};
+    const o = [], p = (c, v) => o.push(String(c), String(v));
+    const LYC = Object.assign({}, opt.layers || {});
+    P.forEach(e => { const ly = e.ly || '0'; if (!(ly in LYC)) LYC[ly] = 7; });
+    if (!('0' in LYC)) LYC['0'] = 7;
+    // 범위
+    let x0 = 1e18, y0 = 1e18, x1 = -1e18, y1 = -1e18; const ext = (x, y) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); };
+    P.forEach(e => { if (e.t === 'l') { ext(e.x1, e.y1); ext(e.x2, e.y2); } else if (e.t === 'pl') e.pts.forEach(q => ext(q[0], q[1])); else if (e.t === 'r') { ext(e.x0, e.y0); ext(e.x1, e.y1); } else if (e.x != null) ext(e.x, e.y); });
+    if (x0 > x1) { x0 = y0 = 0; x1 = y1 = 1000; }
+    p(0, 'SECTION'); p(2, 'HEADER');
+    p(9, '$ACADVER'); p(1, 'AC1009'); p(9, '$DWGCODEPAGE'); p(3, 'ANSI_949'); p(9, '$INSUNITS'); p(70, 4);
+    p(9, '$EXTMIN'); p(10, f(x0)); p(20, f(y0)); p(30, 0); p(9, '$EXTMAX'); p(10, f(x1)); p(20, f(y1)); p(30, 0);
+    p(9, '$LTSCALE'); p(40, opt.ltscale || 1);
+    p(0, 'ENDSEC');
+    p(0, 'SECTION'); p(2, 'TABLES');
+    p(0, 'TABLE'); p(2, 'LTYPE'); p(70, 2);
+    p(0, 'LTYPE'); p(2, 'CONTINUOUS'); p(70, 0); p(3, 'Solid line'); p(72, 65); p(73, 0); p(40, 0.0);
+    const hd = opt.hidden || [160, -90];
+    p(0, 'LTYPE'); p(2, 'HIDDEN'); p(70, 0); p(3, '__ __ __'); p(72, 65); p(73, 2); p(40, f(Math.abs(hd[0]) + Math.abs(hd[1]))); p(49, f(hd[0])); p(49, f(hd[1]));
+    p(0, 'ENDTAB');
+    const lys = Object.keys(LYC);
+    p(0, 'TABLE'); p(2, 'LAYER'); p(70, lys.length);
+    lys.forEach(n => { p(0, 'LAYER'); p(2, enc(n)); p(70, 0); p(62, LYC[n]); p(6, 'CONTINUOUS'); });
+    p(0, 'ENDTAB');
+    p(0, 'TABLE'); p(2, 'STYLE'); p(70, 1); p(0, 'STYLE'); p(2, 'KOR'); p(70, 0); p(40, 0.0); p(41, opt.wf || 0.8); p(50, 0.0); p(71, 0); p(42, 2.5); p(3, opt.font || 'malgun.ttf'); p(4, ''); p(0, 'ENDTAB');
+    p(0, 'ENDSEC');
+    p(0, 'SECTION'); p(2, 'ENTITIES');
+    const head = (t, e) => { p(0, t); p(8, enc(e.ly || '0')); if (e.lt === 'HIDDEN') p(6, 'HIDDEN'); };
+    const poly = (e, pts, closed, w) => { head('POLYLINE', e); p(66, 1); p(10, 0); p(20, 0); p(30, 0); p(70, closed ? 1 : 0); if (w) { p(40, f(w)); p(41, f(w)); }
+      pts.forEach(q => { p(0, 'VERTEX'); p(8, enc(e.ly || '0')); p(10, f(q[0])); p(20, f(q[1])); p(30, 0); if (q[2]) p(42, f(q[2])); });
+      p(0, 'SEQEND'); p(8, enc(e.ly || '0')); };
+    P.forEach(e => {
+      if (e.t === 'l') { head('LINE', e); p(10, f(e.x1)); p(20, f(e.y1)); p(30, 0); p(11, f(e.x2)); p(21, f(e.y2)); p(31, 0); }
+      else if (e.t === 'pl') poly(e, e.pts, !!e.closed);
+      else if (e.t === 'c') {
+        if (e.f) poly(e, [[e.x - e.r / 2, e.y, 1], [e.x + e.r / 2, e.y, 1]], true, e.r);   // 채운 점 = 폭 있는 원형 폴리라인
+        else { head('CIRCLE', e); p(10, f(e.x)); p(20, f(e.y)); p(30, 0); p(40, f(e.r)); }
+      }
+      else if (e.t === 'a') { head('ARC', e); p(10, f(e.x)); p(20, f(e.y)); p(30, 0); p(40, f(e.r)); p(50, f(e.a0)); p(51, f(e.a1)); }
+      else if (e.t === 'r') {
+        const ya = Math.min(e.y0, e.y1), yb = Math.max(e.y0, e.y1), xa = Math.min(e.x0, e.x1), xb = Math.max(e.x0, e.x1);
+        if (e.cap) { const rr = (yb - ya) / 2; poly(e, [[xa + rr, ya], [xb - rr, ya, 1], [xb - rr, yb], [xa + rr, yb, 1]], true); }
+        else poly(e, [[xa, ya], [xb, ya], [xb, yb], [xa, yb]], true);
+      }
+      else if (e.t === 'tx') {
+        const ha = e.al === 'l' ? 0 : e.al === 'r' ? 2 : 1, va = e.va === 'b' ? 0 : 2;
+        head('TEXT', e); p(10, f(e.x)); p(20, f(e.y)); p(30, 0); p(40, f(e.h || 250)); p(1, enc(e.s)); p(7, 'KOR'); p(41, opt.wf || 0.8);
+        if (ha || va) { if (ha) p(72, ha); p(11, f(e.x)); p(21, f(e.y)); p(31, 0); if (va) p(73, va); }
+      }
+    });
+    p(0, 'ENDSEC'); p(0, 'EOF');
+    return o.join('\r\n') + '\r\n';
+  }
+  function save(P, name, opt){
+    const s = build(P, opt), blob = new Blob([bytes(s)], {type: 'application/dxf'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = (name || 'drawing') + '.dxf';
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    return s.length;
+  }
+  window.DXFW = {build, save, enc, bytes};
+})();
+
+</script>
+<style id="br-card-css">
+#tab3{padding:20px 24px 28px}
+#tab3 .t2-toolbar.br-card{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:34px;padding:0 14px 0 0;background:var(--surface2);border:1px solid var(--frame);margin:0 0 12px}
+#tab3 .t2-toolbar.br-card .card-dot{align-self:stretch;min-height:34px}
+#tab3 .t2-toolbar.br-card h3{font-size:12.5px;font-weight:700;padding:7px 0;margin:0 6px 0 2px;white-space:nowrap}
+#tab3 .t2-toolbar.br-card .circuit-count{font-size:11px;color:var(--ink2)}
+#tab3 .sec-title{margin:16px 2px 6px}
+#tab3 #brv-chips{margin:0 0 8px}
+@media print{#tab3{padding:0}}
+</style>
+<style id="g0-card-css">
+#g0 .g0-bar.g0-card{position:static;margin:20px 24px 0;padding:0 14px 0 0;min-height:34px;background:var(--surface2);border:1px solid var(--frame);gap:6px 8px}
+#g0 .g0-bar.g0-card .card-dot{align-self:stretch;min-height:34px;width:34px;border-right:1px solid var(--frame);position:relative;flex:0 0 auto}
+#g0 .g0-bar.g0-card .card-dot::before{content:'';position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-5px 0 0 -5px;border:1.5px solid var(--accent);background:var(--accent-light)}
+#g0 .g0-h3{font-size:12.5px;font-weight:700;padding:7px 0;margin:0 6px 0 4px;white-space:nowrap}
+#g0 .g0-h3 span{font-size:10.5px;color:var(--muted);font-weight:400;margin-left:8px}
+@media (max-width:1760px){#g0 .g0-h3 span{display:none}}
+#g0 .g0-bar.g0-card{flex-wrap:wrap}
+#g0 .g0-nav{margin:12px 24px 0;padding:6px 14px;background:var(--accent-light);border-bottom:1px solid var(--border)}
+#g0 .g0-nav:empty,#g0 .g0-nav:has(.g0-chips:empty){display:none}
+#g0 .g0-main{padding:12px 24px 28px}
+#g0 .ds-tag.ds-dot{width:11px;height:11px;padding:0;border:1.5px solid var(--accent);background:var(--accent-light);display:inline-block;margin:0 4px 0 2px}
+</style>
 </body>
 </html>
