@@ -943,7 +943,7 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
 <body>
 
 <header class="page-header no-print" role="banner">
-  <div class="tb-cell tb-mark"><span class="tb-mark-sym" aria-hidden="true"></span><div><b>KEC-FCC</b><small>Feeder &amp; Circuit Calculator <span class="rev-tag" title="리비전 (년월일시분)">v2612021600</span></small></div></div>
+  <div class="tb-cell tb-mark"><span class="tb-mark-sym" aria-hidden="true"></span><div><b>KEC-FCC</b><small>Feeder &amp; Circuit Calculator <span class="rev-tag" title="리비전 (년월일시분)">v2612021650</span></small></div></div>
   <div class="tb-cell tb-title"><span class="tb-k">계산서명</span><h1 id="tb-title" title="클릭하면 계산서명 변경 (설계기준 > 프로젝트 정보의 계산서명과 같음)" style="cursor:pointer">간선·분기회로 과전류보호장치 및 도체 선정 계산서</h1></div>
   <div class="tb-cell tb-proj"><span class="tb-k">공사명</span><span class="tb-v empty" id="tb-proj">미입력</span></div>
   <div class="tb-cell tb-std"><span class="tb-k">적용 기준</span><span class="tb-v mono">KS C IEC 60364-5-52 / KEC 232</span></div>
@@ -9762,7 +9762,7 @@ function printFeederSummary() {
 </div>
 <div id="start-modal" class="no-print">
   <div class="pa-box" style="min-width:440px">
-    <div class="pa-head"><strong>KEC-FCC</strong> <small style="color:var(--muted)">Feeder &amp; Circuit Calculator · 리비전 <b>v2612021600</b></small></div>
+    <div class="pa-head"><strong>KEC-FCC</strong> <small style="color:var(--muted)">Feeder &amp; Circuit Calculator · 리비전 <b>v2612021650</b></small></div>
     <div class="pa-body">
       <div>작업할 방법을 고르세요.</div>
       <div id="start-info" style="padding:8px 10px;border:1px solid var(--border);background:var(--surface2);font-size:12px"></div>
@@ -9781,7 +9781,7 @@ function printFeederSummary() {
 .rev-tag{margin-left:6px;font-family:var(--mono,monospace);font-size:10px;opacity:.75}
 </style>
 <script>
-const KEC_REV = 'v2612021600';
+const KEC_REV = 'v2612021650';
 setTimeout(function(){ const m=document.getElementById('start-modal'); if(!(m&&m.classList.contains('open'))&&typeof AUTOSAVE_READY!=='undefined'&&AUTOSAVE_READY) showLoading(false); }, 12000);   // 안전장치
 function showLoading(on){ const o=document.getElementById('load-ov'); if(o) o.style.display=on?'flex':'none'; if(on) __ldMsg(''); }
 function withLoading(fn){ showLoading(true); setTimeout(function(){ Promise.resolve().then(fn).catch(function(e){ console.warn(e); }).then(function(){ showLoading(false); }); }, 40); }
