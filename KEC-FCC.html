@@ -418,7 +418,7 @@ tr.fgrp td b{color:#fff3c4;}
 .calc-table td.col-no,.calc-table th.col-no{position:sticky;left:0;z-index:5;background:var(--surface);min-width:36px;text-align:center;}
 .calc-table td.col-no{font-family:var(--mono);font-size:10.5px;color:var(--muted);}
 .row-btns{display:flex;gap:2px;justify-content:center;}
-#tab3:not(.br-editing) .row-btns,#tab3:not(.br-editing) .br-ed{display:none!important;}
+#tab3:not(.br-editing) .row-btns,#tab3:not(.br-editing) .br-ed,#tab3:not(.br-editing) #calc-table .col-ed{display:none!important;} #calc-table .col-ed{min-width:86px;} #calc-table td.col-ed{background:var(--surface);} #calc-table th.col-ed{font-size:10px;line-height:1.3;} @media print{#calc-table .col-ed{display:none!important;}}
 .calc-table td.col-cno,.calc-table th.col-cno{position:sticky;left:36px;z-index:5;background:var(--surface);width:66px;min-width:66px;max-width:66px;text-align:center;white-space:nowrap;overflow:hidden;}
 .calc-table td.col-cno{font-family:var(--num,var(--mono));font-size:11px;color:var(--ink);}
 .calc-table td.col-name,.calc-table th.col-name{position:sticky;left:102px;z-index:5;background:var(--surface);min-width:100px;}
@@ -943,13 +943,19 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
 <body>
 
 <header class="page-header no-print" role="banner">
-  <div class="tb-cell tb-mark"><span class="tb-mark-sym" aria-hidden="true"></span><div><b>KEC-FCC</b><small>Feeder &amp; Circuit Calculator <span class="rev-tag" title="리비전 (년월일시분)">v2611271818</span></small></div></div>
-  <div class="tb-cell tb-title"><span class="tb-k">계산서명</span><h1>간선·분기회로 과전류보호장치 및 도체 선정 계산서</h1></div>
+  <div class="tb-cell tb-mark"><span class="tb-mark-sym" aria-hidden="true"></span><div><b>KEC-FCC</b><small>Feeder &amp; Circuit Calculator <span class="rev-tag" title="리비전 (년월일시분)">v2612021600</span></small></div></div>
+  <div class="tb-cell tb-title"><span class="tb-k">계산서명</span><h1 id="tb-title" title="클릭하면 계산서명 변경 (설계기준 > 프로젝트 정보의 계산서명과 같음)" style="cursor:pointer">간선·분기회로 과전류보호장치 및 도체 선정 계산서</h1></div>
   <div class="tb-cell tb-proj"><span class="tb-k">공사명</span><span class="tb-v empty" id="tb-proj">미입력</span></div>
   <div class="tb-cell tb-std"><span class="tb-k">적용 기준</span><span class="tb-v mono">KS C IEC 60364-5-52 / KEC 232</span></div>
   <div class="tb-cell tb-cond"><span class="tb-k">도체 조건</span><span class="tb-v mono">XLPE 90°C Cu, Ta 기준 30°C</span></div>
   <div class="tb-cell tb-date"><span class="tb-k">작성일</span><span class="tb-v mono" id="tb-date">&nbsp;</span></div>
   <div class="tb-cell tb-act" style="gap:6px;">
+    <span id="save-status" class="hb-status"></span>
+    <button class="hb" onclick="saveProject()" title="프로젝트 저장 (.json)"><span class="hi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3"/><rect x="8" y="13" width="8" height="6"/></svg></span><span class="hl">저장</span></button>
+    <button class="hb" onclick="openAnyFile()" title="불러오기 — 프로젝트(.json) 또는 엑셀 입력 DATA(.xlsx)"><span class="hi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5h6l2 2h8v3"/><path d="M3 7v12h15l3-9H6l-3 9"/></svg></span><span class="hl">불러오기</span></button>
+    <button class="hb" onclick="exportResultsToExcel()" title="엑셀(.xlsx)로 내보내기 — 입력 DATA·결과"><span class="hi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v6h16v-6"/><path d="M12 15V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/></svg></span><span class="hl">내보내기</span></button>
+    <input type="file" id="excel-import-input" accept=".xlsx,.xls" style="display:none" onchange="importLoadsFromExcel(this)">
+    <span class="hb-sep"></span>
     <button class="hb" id="btn-fs" onclick="toggleFullscreen()" title="전체화면 (F11)"><span class="hi">⛶</span><span class="hl">전체화면</span></button>
     <button class="hb" onclick="openPrintAll()" title="인쇄할 구간을 선택하여 한 번에 출력"><span class="hi">🖨</span><span class="hl">인쇄</span></button>
     <button class="hb" onclick="exitApp()" title="저장 후 종료"><span class="hi">⏻</span><span class="hl">종료</span></button>
@@ -957,29 +963,22 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
 </header>
 
 <div class="tab-bar-actions no-print">
-  <div class="act-grp"><span class="act-k">프로젝트</span>
-    <button class="btn btn-secondary btn-sm" onclick="saveProject()">저장 (.json)</button>
-    <button class="btn btn-secondary btn-sm" onclick="loadProject()">불러오기 (.json)</button>
-    <span id="save-status"></span>
-  </div>
-  <div class="act-grp"><span class="act-k">Excel</span>
-    <button class="btn btn-secondary btn-sm" onclick="document.getElementById('excel-import-input').click()" title="업로드한 분전반에 부하를 일괄 추가">가져오기</button>
-    <input type="file" id="excel-import-input" accept=".xlsx,.xls" style="display:none" onchange="importLoadsFromExcel(this)">
-    <button class="btn btn-secondary btn-sm" onclick="exportResultsToExcel()">내보내기</button>
-  </div>
-  <div class="act-grp"><span class="act-k">이동</span>
-    <button class="btn btn-secondary btn-sm" onclick="navTo(5)" title="프로젝트 정보·설계조건·설계기준(기본설정)">설계기준</button>
-    <button class="btn btn-secondary btn-sm" onclick="navTo(1)" title="전기실: 전원조건·변압기·저압반">전기실</button>
-    <button class="btn btn-secondary btn-sm" onclick="navTo(2)" title="간선 계산">간선</button>
-    <button class="btn btn-secondary btn-sm" onclick="navTo(3)" title="분기회로(동력) 계산">분기(동력)</button>
-    <button class="btn btn-secondary btn-sm" onclick="navTo(7)" title="분기(일반) — 일반부하 분전반 계산서">분기(일반)</button>
-  </div>
   <div class="act-grp"><span class="act-k">TREE</span>
     <button class="btn btn-secondary btn-sm" onclick="treeExpandAll(true)" title="트리 전체 펼치기">▾ 펼치기</button>
     <button class="btn btn-secondary btn-sm" onclick="treeExpandAll(false)" title="트리를 저압반 단계까지 접기">▸ 접기</button>
+    <button class="btn btn-secondary btn-sm" id="tree-edit-btn" onclick="treeToggleEdit()" title="TREE 편집: 분전반 성질(부하(동력)·부하(일반)·기타(단독)) 설정 · 이중 전원(ATS) 지정 · 분전반을 꾸욱 눌러 끌어다 놓으면 전원(FROM) 변경">✎ 편집</button>
+  </div>
+  <div class="act-grp" id="nav-grp"><span class="act-k">이동</span>
+    <button class="btn btn-secondary btn-sm nav-b" data-tab="5" onclick="navTo(5)" title="프로젝트 정보·설계조건·설계기준(기본설정)">설계기준</button>
+    <button class="btn btn-secondary btn-sm nav-b" data-tab="1" onclick="navTo(1)" title="전기실: 전원조건·변압기·저압반">전기실</button>
+    <button class="btn btn-secondary btn-sm nav-b" data-tab="2" onclick="navTo(2)" title="간선 계산">간선</button>
+    <button class="btn btn-secondary btn-sm nav-b" data-tab="3" onclick="navTo(3)" title="분기회로(동력) 계산">분기(동력)</button>
+    <button class="btn btn-secondary btn-sm nav-b" data-tab="7" onclick="navTo(7)" title="분기(일반) — 일반부하 분전반 계산서">분기(일반)</button>
   </div>
   <span class="act-spacer"></span>
   <div class="act-grp" style="border-right:none;border-left:1px solid var(--app-line);">
+    <button class="btn btn-secondary btn-sm" id="cc-btn" onclick="ccOpen()" title="저압반·간선·분기(동력)·분기(일반) 사이 전원 연결 누락·불일치 점검">⚠ 연결 점검</button>
+    <button class="btn btn-secondary btn-sm" onclick="blockDiagramOpen()" title="전력간선 BLOCK DIAGRAM — 특고압반 → 변압기 → 저압반 → 분전반·동력반 → 서브분전반">▦ BLOCK DIAGRAM</button>
     <button class="btn btn-secondary btn-sm" id="print-btn-tab" onclick="printCurrentTab()">현재화면 인쇄</button>
     <button class="btn-run no-print" onclick="runCalc();runFeederCalc();">전체 계산 실행</button>
   </div>
@@ -995,6 +994,7 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
     <div class="tree-node" onclick="goStaticTab(5,this)" data-statictab="5"><span class="tn-icon"></span><span class="tn-label">설계기준(기본설정)</span></div>
   </div>
   <div class="tree-static">단선 구성 (클릭하여 이동)</div>
+  <div class="tree-edit-bar" id="tree-edit-bar">TREE 편집 — 성질 버튼으로 지정 · 분전반을 <b>꾸욱 눌러</b> 저압반·분전반 위에 놓으면 전원(FROM) 변경 <button onclick="treeToggleEdit(false)">완료</button></div>
   <div id="tree-root"></div>
   <div class="sidebar-section">
     <div class="tree-node" onclick="goStaticTab(6,this)" data-statictab="6"><span class="tn-icon"></span><span class="tn-label">참조 DATA</span></div>
@@ -1088,11 +1088,12 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
   </div>
 
   <!-- 저압반 구성 (LV Panel) -->
-  <div class="card">
+  <div class="card" id="lv-card">
     <div class="card-header">
       <div class="card-dot"></div><h3>저압반 구성</h3>
-      <span style="margin-left:auto">
-        <button class="btn btn-secondary btn-sm" onclick="addLVPanel()">＋ 저압반 추가</button>
+      <span style="margin-left:auto;display:flex;gap:6px" class="no-print">
+        <button class="btn btn-secondary btn-sm lv-ed" onclick="addLVPanel()">＋ 저압반 추가</button>
+        <button class="btn btn-secondary btn-sm" id="lv-edit-btn" onclick="lvToggleEdit()" title="저압반 추가·순서 이동(▲▼)·삭제 버튼 표시">✎ 편집</button>
       </span>
     </div>
     <div style="padding:10px 16px 14px">
@@ -1229,6 +1230,7 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
     <button class="btn btn-secondary btn-sm br-ed" onclick="addRowToActiveLV()" title="새 회로 추가 (분전반 지정 후 자동 정렬)">＋ 회로 추가</button>
     <span class="brv-seg no-print"><button class="brv-btn on" id="brv-all" onclick="brView('all')" title="모든 MCC 회로를 한 화면에">전체</button><button class="brv-btn" id="brv-one" onclick="brView('one')" title="MCC(PNL. NAME)별로 골라 보기 · 추가하는 회로는 선택한 MCC로 자동 지정">개별</button></span>
     <button class="btn btn-primary btn-sm" id="br-edit-btn" onclick="brToggleEdit()" title="행 이동·복사·삭제 버튼 표시">✎ 회로 편집</button>
+    <span class="br-ed br-optbar"><button class="btn btn-secondary btn-sm br-opt-btn" data-opt="fr" onclick="brOptMark('fr')" title="정·역 회로 지정 — 누른 뒤 회로를 클릭 (다시 클릭하면 해제)">정·역</button><button class="btn btn-secondary btn-sm br-opt-btn" data-opt="DOL" onclick="brOptMark('DOL')" title="인버터(INV) 회로의 BY-PASS = 직입">BY-PASS : 직입</button><button class="btn btn-secondary btn-sm br-opt-btn" data-opt="YD" onclick="brOptMark('YD')" title="인버터(INV) 회로의 BY-PASS = Y-D 기동">BY-PASS : Y-D</button><button class="btn btn-secondary btn-sm br-opt-btn" data-opt="SS" onclick="brOptMark('SS')" title="인버터(INV) 회로의 BY-PASS = Soft Start">BY-PASS : S·S</button><span class="br-opt-hint" id="br-opt-hint"></span></span>
     <button class="btn btn-secondary btn-sm no-print" onclick="stBulkOpen()" title="전동기 기동방식을 한 번에 바꿈 — 기본: 설계기준(용량별 자동) 적용">⚡ 기동방식 일괄</button>
     <button class="btn btn-secondary btn-sm no-print" onclick="sortByDP()" title="저압반 순서 → 간선 순서로 분전반/동력반끼리 묶고, 분전반별 부하합계·최대 전동기를 간선에 자동 반영">⇅ 분전반 정렬</button>
     <button class="btn-run no-print" onclick="runCalc()">계산 실행</button>
@@ -1242,6 +1244,7 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
   <table class="calc-table" id="calc-table">
   <thead>
     <tr class="g-header">
+      <th rowspan="2" class="col-ed">이동·복사<br>삭제</th>
       <th rowspan="2" class="col-no">No.</th>
       <th rowspan="2" class="col-cno">회로<br>번호</th>
       <th rowspan="2" class="col-name">회로명<span class="no-print flt-btn" data-tbl="B" data-col="name" onclick="openColFilter('B','name',this)" title="필터">▾</span></th>
@@ -1250,7 +1253,7 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
       <th colspan="7" class="ih">◈ 부하 상세</th>
       <th colspan="5" class="ih">◈ 케이블·공사 조건</th>
       <th colspan="2" class="ih">◈ 보호장치</th>
-      <th rowspan="2" style="background:#2a2a27;border:1px solid #444;">비고</th>
+      <th rowspan="2" class="col-opt">정·역<br>BY-PASS</th>
     </tr>
     <tr class="col-header">
       <th class="col-cat">분류</th>
@@ -1336,13 +1339,8 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
     <select id="g0-add-sel" title="추가할 분전반: 간선(PNL. NAME) 중 아직 계산서가 없는 것"></select>
     <button class="btn btn-secondary btn-sm" onclick="G0.addPanelPick()">＋ 분전반</button>
     <button class="btn btn-secondary btn-sm" onclick="G0.printPanels(true)" title="모든 분전반 계산서 인쇄 (A3 가로, 분전반별 1장)">🖨 전체 분전반</button>
-    <button class="btn btn-secondary btn-sm" onclick="G0.xlExportOnly()" title="분기(일반) 분전반·회로를 엑셀로 (시트 '분전반(일반)', '회로(일반)') — 고친 뒤 [엑셀 가져오기]로 다시 읽음">엑셀 내보내기</button>
-    <button class="btn btn-secondary btn-sm" onclick="document.getElementById('g0-xl-in').click()" title="분기(일반) 엑셀(시트 '분전반(일반)', '회로(일반)')로 현재 분기(일반) 계산서 교체">엑셀 가져오기</button>
     <input type="file" id="g0-xl-in" accept=".xlsx,.xls" style="display:none" onchange="G0.xlImportFile(this)">
-    <button class="btn btn-secondary btn-sm" onclick="G0.exportJSON()" title="분기(일반)만 JSON으로 저장">JSON 내보내기</button>
-    <button class="btn btn-secondary btn-sm" onclick="document.getElementById('g0-file-in').click()" title="분기(일반) 단독 파일(KEC-DB·G0 저장 JSON)에서 분전반 가져오기">JSON 가져오기</button>
     <input type="file" id="g0-file-in" accept=".json" style="display:none" onchange="G0.importJSON(this)">
-    <button class="btn btn-secondary btn-sm" onclick="G0.resetSample()">샘플 복원</button>
   </div>
   <div class="g0-nav no-print"><span id="g0-chips" class="g0-chips"></span></div>
   <div class="g0-main">
@@ -1370,6 +1368,9 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
       <div class="field"><label>순시동작시간 t<sub>N</sub> [s]</label><input class="num" type="number" step="any" data-s="tn"><span class="unit">AT<sub>SC</sub>, S<sub>SC</sub> (0.01~0.05)</span></div>
       <div class="field"><label>S<sub>SC</sub> 여유계수</label><input class="num" type="number" step="any" data-s="kMargin"><span class="unit">1.0 ~ 1.25</span></div>
       <div class="field"><label>조명제어반(별도장치) 추가 높이 [mm]</label><input class="num" type="number" step="any" data-s="boxExtraH"><span class="unit">기본 250 (릴레이 12CH 1단 기준) — [확인] 팝업에서 250/300 비교</span></div>
+      <div class="field"><label>ATS 추가 높이 [mm]</label><input class="num" type="number" step="any" data-s="atsH"><span class="unit">기본 300 — 이중 전원(ATS) 분전반 (ATS 본체 H 174 + 위·아래 배선, 가정)</span></div>
+      <div class="field"><label>ATS 분전반 깊이 [mm]</label><input class="num" type="number" step="any" data-s="atsD"><span class="unit">기본 200 — ATS 깊이 118 + 단자 25 = 143 mm</span></div>
+      <div class="field"><label>분할(격벽) 분전반 깊이 [mm]</label><input class="num" type="number" step="any" data-s="splitD"><span class="unit">기본 180 — (A)/(B)·(1)/(2) 한 면 (사용자 L-E 결선도)</span></div>
       <div class="field"><label>배선 여유 — 상단 [mm]</label><input class="num" type="number" step="any" data-s="boxTopGap"><span class="unit">주차단기 위</span></div>
       <div class="field"><label>배선 여유 — 하단 [mm]</label><input class="num" type="number" step="any" data-s="boxBotGap"><span class="unit">맨 아래 · 단자대(GT·NT)·올림 나머지 포함</span></div>
       <div class="field"><label>기타 추가 높이 [mm]</label><input class="num" type="number" step="any" data-s="boxEtc"><span class="unit">기본 0 — 단자대(GT·NT)는 배선 여유(하)에 포함</span></div>
@@ -1399,6 +1400,7 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
     <label title="간선 연동 시 이 분전반 간선의 상(1φ2W·3φ3W·3φ4W)으로 자동 지정">전원방식<select data-p="sys"><option value="3P4W">3상 4선 380/220V</option><option value="3P3W">3상 3선 380V</option><option value="1P2W">1상 2선 220V</option></select></label>
     <label title="FROM(상위 저압반·분전반) → 이 분전반 간선 길이 (간선 연동 시 간선 입력 DATA의 길이)">거리<input class="num" type="number" step="any" data-p="len" style="width:52px">m</label>
     <label title="분전반 내부 별도 장치(조명제어반 등) 공간 — 자동: 조명제어(R) 회로가 있으면 추가. 추가 높이는 설계기준에서 설정">별도장치<select data-p="boxExtra"><option value="">자동(R 회로)</option><option value="0">없음</option><option value="1">있음</option></select></label>
+    <label title="이중 전원(ATS) — 자동: 간선에서 상용/예비로 지정된 분전반 · 있으면 세로 + ATS 높이(기본 300), 깊이 ATS 깊이(기본 200)">ATS<select data-p="atsBox"><option value="">자동(간선)</option><option value="0">없음</option><option value="1">있음</option></select></label>
     <button class="btn btn-secondary btn-sm no-print" onclick="G0.sldOpen()" title="분전반 결선도 (실제 도면 양식: CONNECTION DIAGRAM + 회로표)">결선도</button>
     <label title="SPD(서지보호장치) + 보호용 차단기(전원방식 극수) — 주차단기 아래 한 줄 (조명제어 전원 MCCB와 같은 줄)">SPD<select data-p="spd"><option value="1">있음 (ClassⅡ)</option><option value="0">없음</option></select></label>
     <span class="sp"></span>
@@ -1533,6 +1535,7 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
       <colgroup><col style="width:24%"><col style="width:30%"><col style="width:46%"></colgroup>
       <thead><tr><th>항목</th><th>값</th><th>비고</th></tr></thead>
       <tbody>
+        <tr><td class="cfg-lbl">계산서명</td><td><input id="proj-title" type="text" placeholder="간선·분기회로 과전류보호장치 및 도체 선정 계산서"></td><td class="cfg-rem">머리 띠 '계산서명' — 비우면 기본 이름 (예: 102정거장 간선·분기회로 …)</td></tr>
         <tr><td class="cfg-lbl">공사명</td><td><input id="proj-name" type="text" placeholder="공사명 입력"></td><td class="cfg-rem"></td></tr>
         <tr><td class="cfg-lbl">작성일</td><td><input id="proj-date" type="date"></td><td class="cfg-rem"></td></tr>
         <tr><td class="cfg-lbl">건물 규모</td><td style="white-space:nowrap">지하 <input id="bld-b" type="number" min="0" max="30" step="1" style="display:inline-block;width:42px!important;min-width:0!important" oninput="refreshLocOpts()"> / 지상 <input id="bld-f" type="number" min="0" max="200" step="1" style="display:inline-block;width:42px!important;min-width:0!important" oninput="refreshLocOpts()"> 층</td><td class="cfg-rem">간선 입력 DATA '위치' 목록 (B1~ · 1F~ · RF)</td></tr>
@@ -2647,7 +2650,7 @@ function addLVPanel(preset) {
     <td class="lv-kva" style="text-align:right;font-family:var(--mono);font-weight:600">—</td>
     <td class="lv-wiring-disp">—</td>
     <td><input type="number" class="lv-dist" value="${p.dist||20}" min="1" step="5" style="width:60px" oninput="recalcCommonDisp()"></td>
-    <td style="text-align:center;white-space:nowrap"><button class="btn btn-secondary btn-sm" style="padding:2px 6px" onclick="moveLVPanel(this,-1)" title="위로">▲</button> <button class="btn btn-secondary btn-sm" style="padding:2px 6px" onclick="moveLVPanel(this,1)" title="아래로">▼</button>${id===1?'':` <button class="btn btn-danger btn-sm" onclick="removeLVPanel(this)">✕</button>`}</td>
+    <td style="text-align:center;white-space:nowrap"><span class="lv-ed"><button class="btn btn-secondary btn-sm" style="padding:2px 6px" onclick="moveLVPanel(this,-1)" title="위로">▲</button> <button class="btn btn-secondary btn-sm" style="padding:2px 6px" onclick="moveLVPanel(this,1)" title="아래로">▼</button>${id===1?'':` <button class="btn btn-danger btn-sm" style="margin-left:14px" onclick="removeLVPanel(this)" title="저압반 삭제 (확인 창)">✕</button>`}</span></td>
   `;
   tbody.appendChild(tr);
   document.querySelectorAll('#lv-tbody tr').forEach((t, i) => { const c = t.querySelector('.cfg-num'); if (c) c.textContent = 'LV-' + (i + 1); });
@@ -2667,14 +2670,24 @@ function moveLVPanel(btn, dir) {
   if (!sib) return;
   if (dir < 0) tb.insertBefore(tr, sib); else tb.insertBefore(sib, tr);
   document.querySelectorAll('#lv-tbody tr').forEach((t, i) => { const c = t.querySelector('.cfg-num'); if (c) c.textContent = 'LV-' + (i + 1); });
-  syncLVFrom();
-  updateFeederBlocks();
-  if (typeof updateActiveLVDropdown === 'function') updateActiveLVDropdown();
-  sortFeedersByLV(true);
-  recalcCommonDisp();
+  tr.classList.remove('lv-moved'); void tr.offsetWidth; tr.classList.add('lv-moved');
+  // 12-02: 화면 순서는 바로 바꾸고, 무거운 재계산(약 0.7초)은 마지막 클릭 0.4초 뒤 한 번만 — 연속 클릭 때 화면이 멈춰 ✕가 눌리던 문제
+  if (window.SYNC && SYNC.hold) { SYNC.dirty = true; if (typeof syncTag === 'function') syncTag(); return; }   // 12-02 편집 중: 연동 계산 보류 → [편집 완료] 때 1번
+  clearTimeout(window._lvMvT);
+  window._lvMvT = setTimeout(() => {
+    syncLVFrom();
+    updateFeederBlocks();
+    if (typeof updateActiveLVDropdown === 'function') updateActiveLVDropdown();
+    sortFeedersByLV(true);
+    recalcCommonDisp();
+    if (typeof scheduleAutoSave === 'function') scheduleAutoSave();
+  }, 400);
 }
 function removeLVPanel(btn) {
   const rm = btn.closest('tr');
+  const nm0 = (rm.querySelector('.lv-name')?.value || '').trim() || '(이름 없음)';
+  const nFd = [...document.querySelectorAll('#feeder-body tr.feeder-row .f-from')].filter(e => (e.value || '').trim() === nm0).length;
+  if (!confirm('저압반 ' + nm0 + ' 을(를) 삭제합니다.' + (nFd ? '\n이 저압반이 전원인 간선 ' + nFd + '개는 FROM이 비게 됩니다.' : '') + '\n\n되돌릴 수 없습니다. 계속할까요?')) return;   // 12-02 삭제 확인
   const rmUid = rm.dataset.uid;
   const rootBank = lvRootBank(rm);
   document.querySelectorAll('#lv-tbody tr').forEach(t => {   // 이 반을 전원으로 쓰던 반은 최상위 변압기로 되돌림
@@ -2685,10 +2698,12 @@ function removeLVPanel(btn) {
     tr.dataset.lv = i+1;
     tr.querySelector('.cfg-num').textContent = 'LV-'+(i+1);
   });
+  if (window.SYNC && SYNC.hold) { SYNC.dirty = true; if (typeof syncTag === 'function') syncTag(); return; }   // 편집 중: 연동 계산 보류
   syncLVFrom();
   updateFeederBlocks();
   recalcCommonDisp();
   if (typeof renderTree === 'function') renderTree();
+  if (typeof scheduleAutoSave === 'function') scheduleAutoSave();
 }
 
 // ── 저압반 전원(FROM): 변압기 또는 다른 저압반(ATS 상시전원·확장 등) ──
@@ -2985,7 +3000,9 @@ function brToggleEdit(on) {
   const t = document.getElementById('tab3'); if (!t) return;
   const v = on === undefined ? !t.classList.contains('br-editing') : !!on;
   t.classList.toggle('br-editing', v);
+  if (typeof syncHold === 'function') syncHold('br', v);
   const b = document.getElementById('br-edit-btn'); if (b) b.textContent = v ? '✔ 편집 완료' : '✎ 회로 편집';
+  if (!v && typeof brOptMark === 'function' && window.BR_OPT) brOptMark(null);
 }
 function addRowToActiveLV(preset, forceLv) {
   const sel = document.getElementById('active-lv-sel');
@@ -3015,7 +3032,7 @@ function ensureGroupHeader(lvId) {
   const hdrTr = document.createElement('tr');
   hdrTr.className = 'grp-hdr';
   hdrTr.dataset.lvGroup = lvId;
-  hdrTr.innerHTML = `<td colspan="25" style="background:#1e3a5a;color:white;">
+  hdrTr.innerHTML = `<td colspan="26" style="background:#1e3a5a;color:white;">
     <span class="grp-toggle" onclick="toggleGroup('${lvId}',this)">▼</span>
     <strong style="color:#fff;letter-spacing:.03em">${nm}</strong>
     <span class="grp-info">(${kva}kVA)</span>
@@ -3315,7 +3332,7 @@ function rootLvNameOf(from) {
   const lvs = lvNameSet(); let cur = String(from || '').trim();
   for (let i = 0; i < 25 && cur; i++) {
     if (lvs.has(cur)) return cur;
-    const par = feederRows().find(r => (r.querySelector('.f-name')?.value || '').trim() === cur);
+    const pars = feederRows().filter(r => (r.querySelector('.f-name')?.value || '').trim() === cur), par = pars.find(r => r.dataset.ats === '1') || pars[0];   // ATS: 상용 행 기준
     if (!par) return cur;
     cur = (par.querySelector('.f-from')?.value || '').trim();
   }
@@ -3909,6 +3926,8 @@ function addFeederRow(preset) {
   tr.dataset.ltManual    = (p.ltManual !== undefined ? String(p.ltManual) : (p.loadtype ? '1' : '0'));
   tr.dataset.cidManual   = (p.cidManual !== undefined ? p.cidManual === '1' || p.cidManual === true : !!p.cid) ? '1' : '0';
   tr.dataset.mot         = (p.motor && typeof p.motor === 'object') ? JSON.stringify(p.motor) : '';
+  tr.dataset.kind        = /^(P|G|E)$/.test(p.kind || '') ? p.kind : '';
+  tr.dataset.ats         = /^[12]$/.test(String(p.ats || '')) ? String(p.ats) : '';   // 이중 전원(ATS): 1 = 상용, 2 = 예비 (같은 이름 간선 행끼리 한 면)   // 분전반 성질 (12-02): P=부하(동력) G=부하(일반) E=기타(단독) · 빈칸=자동(이름)
   tr.className = 'feeder-row';
 
   const phase  = p.phase  || '3상4선';
@@ -4732,6 +4751,8 @@ function addRow(preset, lvId) {
   tr.dataset.lv          = lvId || '';
   tr.dataset.forcedCB    = p.forcedCB    || '0';
   tr.dataset.forcedCable = p.forcedCable || '0';
+  tr.dataset.fr = (p.fr === true || p.fr === '1') ? '1' : '';   // 정·역 (12-02)
+  tr.dataset.bp = /^(DOL|YD|SS)$/.test(p.bp || '') ? p.bp : '';   // BY-PASS 기동: 직입·Y-D·S·S (INV 회로만 유효)
   tr.className = 'circuit-row';
 
   const loadType  = p.loadType || '비전동기';
@@ -4763,6 +4784,14 @@ function addRow(preset, lvId) {
     `<option value="${kw}"${kw === initKW ? ' selected' : ''}>${kw}</option>`).join('');
 
   tr.innerHTML = `
+    <td class="col-rem col-ed" style="text-align:center;min-width:86px">
+      <div class="row-btns">
+        <button class="btn btn-secondary btn-sm" onclick="moveRow(this,-1)" title="위로" style="padding:2px 5px;font-size:10px;line-height:1;">▲</button>
+        <button class="btn btn-secondary btn-sm" onclick="moveRow(this,1)"  title="아래로" style="padding:2px 5px;font-size:10px;line-height:1;">▼</button>
+        <button class="btn btn-secondary btn-sm" onclick="copyRow(this)"   title="복사" style="padding:2px 5px;font-size:10px;line-height:1;background:#1a2a3a;color:#8ec8e8;border-color:#2a4a6a;">⧉</button>
+        <button class="btn btn-danger btn-sm"    onclick="removeRow(this)" title="삭제" style="padding:2px 5px;font-size:10px;line-height:1;">✕</button>
+      </div>
+    </td>
     <td class="col-no" style="text-align:center">${rowCount}</td>
     <td class="col-cno"></td>
 
@@ -4832,14 +4861,7 @@ function addRow(preset, lvId) {
     <td><input type="number" class="i-parallel w36" value="${p.parallel||1}" min="1" max="6" step="1"></td>
     <td>${makeSelect('s-cbtype',[['주택용','주택용'],['산업용','산업용'],['누전차단기','ELB']],'산업용')}</td>
     <td><input type="number" class="i-vdpct w50" value="${p.vdpct||(isMotor?3:2)}" min="0.5" max="5" step="0.5" title="말단 분기 기본: 일반부하 2%, 동력(전동기) 3%"></td>
-    <td class="col-rem" style="text-align:center;min-width:76px">
-      <div class="row-btns">
-        <button class="btn btn-secondary btn-sm" onclick="moveRow(this,-1)" title="위로" style="padding:2px 5px;font-size:10px;line-height:1;">▲</button>
-        <button class="btn btn-secondary btn-sm" onclick="moveRow(this,1)"  title="아래로" style="padding:2px 5px;font-size:10px;line-height:1;">▼</button>
-        <button class="btn btn-secondary btn-sm" onclick="copyRow(this)"   title="복사" style="padding:2px 5px;font-size:10px;line-height:1;background:#1a2a3a;color:#8ec8e8;border-color:#2a4a6a;">⧉</button>
-        <button class="btn btn-danger btn-sm"    onclick="removeRow(this)" title="삭제" style="padding:2px 5px;font-size:10px;line-height:1;">✕</button>
-      </div>
-    </td>
+    <td class="col-opt" title="회로 편집 → [정·역] [BY-PASS] 버튼으로 지정"></td>
   `;
   // 그룹 헤더 다음에 삽입 (같은 그룹 마지막 행 뒤)
   if (lvId) {
@@ -4856,6 +4878,7 @@ function addRow(preset, lvId) {
   }
   if (isMotor && ie3) { tr.querySelector('.i-eta').dataset.exact = initEta; tr.querySelector('.i-pf').dataset.exact = initPF; }   // 표시는 소수 2자리, 계산은 IE3 정밀값
   setDrvStyle(tr);
+  if (typeof brOptShow === 'function') brOptShow(tr);
   if (!window.__BULK_LAST) updateCount();
 }
 
@@ -4886,6 +4909,8 @@ function copyRow(btn) {
     cbtype:    v('s-cbtype')  || '산업용',
     vdpct:     v('i-vdpct')  || 2.0,
     startKey:  v('s-start')  || 'DOL',
+    fr:        tr.dataset.fr || '',
+    bp:        tr.dataset.bp || '',
     drv:       tr.dataset.drv || '',
     usage:     v('s-usage')  || '일반',
   };
@@ -4987,7 +5012,7 @@ function collectProjectData() {
     general: (window.G0 ? G0.exportState() : undefined),   // 분기(일반) 일반부하 분전반 계산서
     designSet: JSON.parse(JSON.stringify(DESIGN_SET)),
     saved: new Date().toISOString(),
-    project: { name: g('proj-name'), date: g('proj-date'), bldB: g('bld-b'), bldF: g('bld-f'), erLoc: g('er-loc') },
+    project: { name: g('proj-name'), title: g('proj-title'), date: g('proj-date'), bldB: g('bld-b'), bldF: g('bld-f'), erLoc: g('er-loc') },
     design: {
       srcHV: g('src-hv'), srcMVA: g('src-mva'), srcXR: g('src-xr'),
       srcMode: g('src-mode'), srcBase: g('src-base'), srcROhm: g('src-r-ohm'), srcXOhm: g('src-x-ohm'),
@@ -5033,7 +5058,9 @@ function collectProjectData() {
       vdpct:     r.querySelector('.f-vdpct')?.value     || '6',
       forcedCB:    r.dataset.forcedCB    || '0',
       forcedCable: r.dataset.forcedCable || '0',
-      motor:       (() => { try { return r.dataset.mot ? JSON.parse(r.dataset.mot) : null; } catch (e) { return null; } })()
+      motor:       (() => { try { return r.dataset.mot ? JSON.parse(r.dataset.mot) : null; } catch (e) { return null; } })(),
+      kind:        r.dataset.kind || '',
+      ats:         r.dataset.ats || ''
     })),
     circuits: [...document.querySelectorAll('#input-body tr.circuit-row')].map(r => ({
       lvId:      r.dataset.lv || '',
@@ -5048,6 +5075,8 @@ function collectProjectData() {
       pf:        r.querySelector('.i-pf')?.value       || '0.85',
       demand:    r.querySelector('.i-demand')?.value   || '1.0',
       startKey:  r.querySelector('.s-start')?.value    || 'DOL',
+      fr:        r.dataset.fr || '',
+      bp:        r.dataset.bp || '',
       drv:       r.dataset.drv || '',
       usage:     r.querySelector('.s-usage')?.value    || '일반',
       ctype:     r.querySelector('.s-ctype')?.value    || 'XLPE',
@@ -5081,7 +5110,7 @@ function saveProject() {
 function applyProjectData(data) {
     // 프로젝트 정보
     const sv = (id, val) => { const el=document.getElementById(id); if(el) el.value=val||''; };
-    sv('proj-name', data.project?.name);
+    sv('proj-name', data.project?.name); sv('proj-title', data.project?.title); if (typeof kecTitleSync === 'function') kecTitleSync();
     sv('proj-date', data.project?.date);
     sv('bld-b', data.project?.bldB); sv('bld-f', data.project?.bldF);
     { const e = document.getElementById('er-loc'); if (e) e.innerHTML = locOptsHtml(data.project?.erLoc || ''); }
@@ -5172,7 +5201,7 @@ function __ldMsg(t){ var e = document.getElementById('load-msg'); if (e) e.textC
 async function applyProjectDataAsync(data) {
     // 프로젝트 정보
     const sv = (id, val) => { const el=document.getElementById(id); if(el) el.value=val||''; };
-    sv('proj-name', data.project?.name);
+    sv('proj-name', data.project?.name); sv('proj-title', data.project?.title); if (typeof kecTitleSync === 'function') kecTitleSync();
     sv('proj-date', data.project?.date);
     sv('bld-b', data.project?.bldB); sv('bld-f', data.project?.bldF);
     { const e = document.getElementById('er-loc'); if (e) e.innerHTML = locOptsHtml(data.project?.erLoc || ''); }
@@ -5719,7 +5748,7 @@ function sortByDP(opt) {
   const lvIdByName = {}; lvList.forEach(l => { if (l.name) lvIdByName[l.name] = l.id; });
   const fRows = feederRows();
   const fByName = {}; const fOrder = [];
-  fRows.forEach(r => { const n = (r.querySelector('.f-name')?.value || '').trim(); if (n && !fByName[n]) { fByName[n] = r; fOrder.push(n); } });
+  fRows.forEach(r => { const n = (r.querySelector('.f-name')?.value || '').trim(); if (n && !fByName[n]) { fByName[n] = r; fOrder.push(n); } else if (n && r.dataset.ats === '1' && fByName[n].dataset.ats !== '1') fByName[n] = r; });   // ATS: 상용 행 기준
 
   // ── 회로 → (저압반, 분전반) 배정 ──
   let moved = 0;
@@ -5791,7 +5820,7 @@ function sortByDP(opt) {
         : (!fr ? '<span style="color:var(--err)">(간선에 없는 분전반명 — 간선 반영 제외)</span>'
         : '<span style="color:var(--ok)">→ 간선 자동 반영</span>');
       st.innerHTML =
-        '<td colspan="25" style="--ind:' + (14 + depth * 16) + 'px;text-align:left;font-size:11px;color:var(--accent-dark);' +
+        '<td colspan="26" style="--ind:' + (14 + depth * 16) + 'px;text-align:left;font-size:11px;color:var(--accent-dark);' +
         'background:var(--surface2);border-top:1px solid var(--accent);">' +
         (depth ? '└ ' : '▶ ') + '<strong>' + esc(dp || '(미지정)') + '</strong> <span style="color:var(--muted)">' + rows.length + '회로</span>' +
         '&nbsp; 부하합계 <strong>' + sKva.toFixed(1) + ' kVA</strong>' +
@@ -6873,12 +6902,10 @@ function renderTree() {
         <span class="tn-caret">▾</span><span class="tn-icon"></span><span class="tn-label"><strong>${esc(lvName)}</strong></span>
         <span class="tn-meta">${esc(kvaTxt)}</span>
       </div>
-      <div class="tree-node" style="padding-left:28px;color:#e8a35a;" onclick="treeGoFeeder('${lvId}',this)">
-        <span class="tn-icon">⚡</span><span class="tn-label">간선 (TR→LV)</span>
-      </div>`;
+`;   // 12-02 'FD 간선 (TR→LV)' 줄 삭제 — 저압반 줄 클릭과 같은 이동이라 중복
 
     // 이 LV를 From으로 하는 피더행 = 분전반 목록
-    const dpNames = [], dpDepth = {};
+    const dpNames = [], dpDepth = {}, dpFi = {};
     {
       const frs = Array.from(document.querySelectorAll('#feeder-body tr.feeder-row'));
       const walk = (parentName, depth) => {
@@ -6886,7 +6913,7 @@ function renderTree() {
         frs.forEach(fr => {
           const fromV = (fr.querySelector('.f-from')?.value || '').trim();
           const nameV = (fr.querySelector('.f-name')?.value || '').trim();
-          if (fromV === parentName && nameV && !dpNames.includes(nameV)) { dpNames.push(nameV); dpDepth[nameV] = depth; walk(nameV, depth + 1); }
+          if (fromV === parentName && nameV && !dpNames.includes(nameV)) { dpNames.push(nameV); dpDepth[nameV] = depth; dpFi[nameV] = frs.indexOf(fr); walk(nameV, depth + 1); }
         });
       };
       walk(lvName, 0);
@@ -6898,7 +6925,7 @@ function renderTree() {
       let g0i = null; try { g0i = window.G0 ? G0.dpInfo(dp) : null; } catch (e) {}   // 분기(일반) 분전반 계산서가 있으면 DP 노드에 바로 연결
       const dpQ = esc(dp).replace(/'/g,"&#39;");
       html += `<div class="tree-dp"${dpDepth[dp] ? ' style="margin-left:' + (dpDepth[dp] * 14) + 'px"' : ''}>
-        <div class="tree-node${g0i ? ' g0-dp' + (g0i.warn ? ' warn' : '') + (g0i.open ? ' active' : '') : ''}" onclick="${g0i ? 'treeDPClick' : 'treeGoDP'}('${lvId}','${dpQ}',this)" title="${g0i
+        <div class="tree-node${g0i ? ' g0-dp' + (g0i.warn ? ' warn' : '') + (g0i.open ? ' active' : '') : ''}" data-lv="${lvId}" data-dp="${esc(dp)}" data-fi="${dpFi[dp]}" onclick="treeNodeClick('${lvId}','${dpQ}',this,${g0i ? 1 : 0})" title="${g0i
           ? '클릭: 분기(일반) 계산서 ' + esc(dp) + ' · 한 번 더 클릭: 간선 입력 DATA 행' + (loads.length ? ' → 분기(동력) 회로' : '') + ' (번갈아)' + (g0i.warn ? ' · 검토 항목 ' + g0i.warn + '건' : '')
           : '클릭: 간선 입력 DATA의 ' + esc(dp) + ' 행으로 이동 · 한 번 더 클릭: 분기 입력의 ' + esc(dp) + ' 회로로 이동 (번갈아)'}">
           <span class="tn-icon"></span><span class="tn-label">${esc(dp)}</span>
@@ -7047,8 +7074,8 @@ const XL_SHEETS = {
   proj : ['항목','값'],
   tr   : ['변압기명','용도','용량[kVA]'],
   lv   : ['저압반명','전원(FROM)','거리[m]'],
-  fd   : ['회로번호','명칭','FROM(전원)','부하종류','전기방식','전압[V]','용량[kVA]','수용률[%]','역률','도체','공사법','길이[m]','CB종류','위치'],
-  br   : ['저압반','분전반','회로명','분류(G/M)','용도','전기방식','전압[V]','용량(G:kVA/M:kW)','수용률','기동방식(M)','공사법','길이[m]']
+  fd   : ['회로번호','명칭','FROM(전원)','부하종류','전기방식','전압[V]','용량[kVA]','수용률[%]','역률','도체','공사법','길이[m]','CB종류','위치','성질','이중전원'],
+  br   : ['저압반','분전반','회로명','분류(G/M)','용도','전기방식','전압[V]','용량(G:kVA/M:kW)','수용률','기동방식(M)','공사법','길이[m]','정역','BY-PASS']
 };
 function exportResultsToExcel() {
   if (typeof XLSX === 'undefined') { alert('Excel 라이브러리를 불러오지 못했습니다.'); return; }
@@ -7064,11 +7091,11 @@ function exportResultsToExcel() {
   add('프로젝트', XL_SHEETS.proj, [['프로젝트명', D.project.name], ['일자', D.project.date], ['수전 단락용량[MVA]', D.design.srcMVA], ['수전 X/R', D.design.srcXR], ['설계온도[℃]', D.design.designTemp]], [22, 24]);
   add('변압기', XL_SHEETS.tr, D.banks.map(b => [b.name, b.use || '일반', +b.kva]), [14, 8, 12]);
   add('저압반', XL_SHEETS.lv, D.lvPanels.map(l => [l.name, l.fromLv || trName[l.bankId] || '', +l.dist]), [14, 14, 10]);
-  add('간선', XL_SHEETS.fd, D.feeders.map(f => [f.cid || '', f.name, f.from, (f.loadtype === '조명' ? '일반' : '동력'), f.phase, +f.volt, +f.kva, +f.demand, +f.pf, f.ctype, f.method, +f.len, f.cbType, f.loc || '']), [10, 14, 14, 10, 9, 8, 10, 9, 7, 8, 8, 9, 9, 8]);
+  add('간선', XL_SHEETS.fd, D.feeders.map(f => [f.cid || '', f.name, f.from, (f.loadtype === '조명' ? '일반' : '동력'), f.phase, +f.volt, +f.kva, +f.demand, +f.pf, f.ctype, f.method, +f.len, f.cbType, f.loc || '', ({P: '동력', G: '일반', E: '기타'})[f.kind] || '', ({'1': 'ATS 상용', '2': 'ATS 예비'})[f.ats] || '']), [10, 14, 14, 10, 9, 8, 10, 9, 7, 8, 8, 9, 9, 8, 7, 10]);
   add('분기', XL_SHEETS.br, D.circuits.map(c => {
     const M = c.loadType === '전동기';
-    return [lvName[c.lvId] || '', c.dp, c.name, M ? 'M' : 'G', c.usage, c.phase, +c.volt, M ? +c.kw : +c.kva, +c.demand, M ? c.startKey : '', c.method, +c.len];
-  }), [12, 12, 16, 9, 7, 9, 8, 14, 8, 11, 8, 8]);
+    return [lvName[c.lvId] || '', c.dp, c.name, M ? 'M' : 'G', c.usage, c.phase, +c.volt, M ? +c.kw : +c.kva, +c.demand, M ? c.startKey : '', c.method, +c.len, c.fr === '1' ? 'O' : '', c.bp || ''];
+  }), [12, 12, 16, 9, 7, 9, 8, 14, 8, 11, 8, 8, 6, 9]);
   if (window.G0 && G0.state && G0.state.panels && G0.state.panels.length) {   // 분기(일반) 2026-11-26
     const gx = G0.xlSheets();
     const w1 = XLSX.utils.aoa_to_sheet(gx.panel); w1['!cols'] = gx.panel[0].map((h, i) => ({wch: i === 0 ? 14 : 12})); XLSX.utils.book_append_sheet(wb, w1, '분전반(일반)');
@@ -7099,7 +7126,9 @@ function importInputExcel(wb) {
   const lvIdx = n => { const i = D.lvPanels.findIndex(l => l.name === String(n)); return i >= 0 ? String(i + 1) : ''; };
   if (fd && fd.length) D.feeders = fd.filter(r => r['명칭']).map(r => ({cid: String(r['회로번호'] || ''), name: String(r['명칭']), loc: String(r['위치'] || ''), from: String(r['FROM(전원)'] !== undefined ? r['FROM(전원)'] : r['FROM(저압반)']), loadtype: ({'일반':'조명','조명':'조명','동력':'기타동력'})[String(r['부하종류']||'').trim()] || '',
     phase: String(r['전기방식'] || '3상3선'), volt: String(r['전압[V]'] || 380), kva: String(r['용량[kVA]'] || 0), demand: String(r['수용률[%]'] || 80), pf: String(r['역률'] || 0.85),
-    ctype: String(r['도체'] || 'XLPE'), method: String(r['공사법'] || 'E'), len: String(r['길이[m]'] || 20), cbType: String(r['CB종류'] || '산업용')}));
+    ctype: String(r['도체'] || 'XLPE'), method: String(r['공사법'] || 'E'), len: String(r['길이[m]'] || 20), cbType: String(r['CB종류'] || '산업용'),
+    kind: ({'동력': 'P', '부하(동력)': 'P', 'P': 'P', '일반': 'G', '부하(일반)': 'G', 'G': 'G', '기타': 'E', '기타(단독)': 'E', '단독': 'E', 'E': 'E'})[String(r['성질'] || '').trim()] || '',
+    ats: /예비|2/.test(String(r['이중전원'] || '')) ? '2' : (/상용|ATS|1/i.test(String(r['이중전원'] || '')) ? '1' : '')}));
   let skipped = 0;
   if (br && br.length) D.circuits = br.filter(r => r['회로명']).map(r => {
     const M = String(r['분류(G/M)']).toUpperCase() === 'M', v = parseFloat(r['용량(G:kVA/M:kW)']) || 0;
@@ -7110,6 +7139,8 @@ function importInputExcel(wb) {
     const c = {lvId: lvId || (D.lvPanels.length ? '1' : ''), name: String(r['회로명']), dp: String(r['분전반'] || ''), loadType: M ? '전동기' : '비전동기', usage: String(r['용도'] || '일반'),
       phase: String(r['전기방식'] || '3상4선'), volt: String(r['전압[V]'] || 380), demand: String(r['수용률'] === '' ? 1 : r['수용률']), method: String(r['공사법'] || 'B2'), len: String(r['길이[m]'] || 30)};
     if (M) { c.kw = String(v); if (r['기동방식(M)']) c.startKey = String(r['기동방식(M)']); } else { c.kva = String(v); c.drv = 'kva'; }
+    if (/^(o|y|1|●|○|v|true)$/i.test(String(r['정역'] || '').trim())) c.fr = '1';
+    { const b = String(r['BY-PASS'] || '').trim().toUpperCase().replace(/[\s·Δ-]/g, ''); c.bp = b === 'DOL' || b === '직입' ? 'DOL' : (b === 'YD' || b === 'Y' ? 'YD' : (b === 'SS' ? 'SS' : '')); }
     return c;
   });
   applyProjectData(D);
@@ -7274,7 +7305,7 @@ const DM_DEFAULT=[{"name": "조명(일반)", "dm": "90", "note": ""}, {"name": "
 // 부하종류(구분) → 수용률 구분 자동 제안
 const LIB2DM={'조명':'조명(일반)','전열':'전열(일반)','통신단자함':'통신','방범 및 방화 셔터':'전동셔터','전기온수기':'온수기','냉방기(실내)':'냉동기','PAC 에어컨':'냉동기','전열교환기':'공조(환기)','유도등':'조명(비상)','SPARE':'SPARE'};
 // 일반부하 설계기준 기본값 (엑셀 '설계조건' 시트)
-const STD_DEFAULT={pf:0.8,tn:0.03,kMargin:1.25,lightEx:'1',spareRate:10,boxTopGap:200,boxBotGap:100,boxEtc:0,boxExtraH:250,boxHWarn:1500,boxHMax:1800};   // 13:20 분전반 세로 1,500 초과 경고 · 1,800 이상 불가 (사용자 기준)
+const STD_DEFAULT={pf:0.8,tn:0.03,kMargin:1.25,lightEx:'1',spareRate:10,boxTopGap:200,boxBotGap:100,boxEtc:0,boxExtraH:250,boxHWarn:1500,boxHMax:1800,atsH:300,atsD:200,splitD:180};   // 12-02 ATS 추가 높이·깊이, 분할(격벽) 분전반 깊이   // 13:20 분전반 세로 1,500 초과 경고 · 1,800 이상 불가 (사용자 기준)
 const ISC_RATIO=0.5;
 // 전원방식: 3P4W 3상 4선 380/220V · 3P3W 3상 3선 380V · 1P2W 1상 2선 220V
 //   단상(2P) 회로 전압 V1 = 220V(3P4W·1P2W) / 380V(3P3W 선간), 주차단기 극수 4P/3P/2P
@@ -7409,10 +7440,12 @@ function panelBox(panel,res,t,std){
   const gT=(std&&std.boxTopGap!=null&&std.boxTopGap!=='')?num(std.boxTopGap):200, gB=(std&&std.boxBotGap!=null&&std.boxBotGap!=='')?num(std.boxBotGap):100;
   const gE=(std&&std.boxEtc!=null&&std.boxEtc!=='')?num(std.boxEtc):0;
   const mAF=boxAF(t.main.af), mainH=BOX_MAINH[mAF], extra=on?exH:0;
+  const atsMode=panel.atsBox==null||panel.atsBox===''?'auto':String(panel.atsBox), atsAuto=(typeof atsStateOf==='function')&&atsStateOf((panel.name||'').trim())==='Y';
+  const atsOn=atsMode==='1'||(atsMode==='auto'&&atsAuto), atsH=atsOn?(num(std&&std.atsH)||300):0, atsD=num(std&&std.atsD)||200;   // 12-02 ATS
   const busOf=list=>{ const rw=pairs(list); return rw.reduce((a,r)=>a+r.pt-10,0)+(t.main&&rw.length?60:0); };
-  const hOf=(list,ex)=>Math.ceil((gT+mainH+busOf(list)+gB+(ex==null?extra:ex)+gE)/100)*100;
+  const hOf=(list,ex)=>Math.ceil((gT+mainH+busOf(list)+gB+(ex==null?extra:ex)+gE+atsH)/100)*100;
   const rowsArr=pairs(seq), bus=busOf(seq), H=hOf(seq), rows=rowsArr.length;
-  const nC=seq.filter(o=>o.kind==='c').length, W=nC?600:450, D=(t.main.af<=100)?150:200;
+  const nC=seq.filter(o=>o.kind==='c').length, W=nC?600:450, D0=(t.main.af<=100)?150:200, D=atsOn?Math.max(D0,atsD):D0;
   const stand=panel.mount==='자립형';
   // 13:20 세로 기준 (사용자): H > 경고(1,500) → 경고, H > 불가(1,800) → 불가 (1,800까지 허용, 13:26). 자립형은 검토 제외(가정)
   const hW=(std&&std.boxHWarn!=null&&std.boxHWarn!=='')?num(std.boxHWarn):1500, hX=(std&&std.boxHMax!=null&&std.boxHMax!=='')?num(std.boxHMax):1800;
@@ -7430,8 +7463,8 @@ function panelBox(panel,res,t,std){
       if(level==='over'){ const l2=seq.slice(); while(l2.length&&l2[l2.length-1].kind==='c'){ l2.pop(); cutX++; if(hOf(l2)<=hMax) break; } if(hOf(l2)>hMax) cutX=-1; }
     }
   }
-  const raw=gT+mainH+bus+gB+extra+gE, gBe=gB+(H-raw);   // 백 단위 올림 나머지는 배선 여유(하)에 더함
-  return {W,H,D,n:nC,rows,bus,mainH,extra,mode,hasCtrl,n3:seq.filter(o=>o.kind==='c'&&o.p>=3).length,over:t.main.af>225,
+  const raw=gT+mainH+bus+gB+extra+gE+atsH, gBe=gB+(H-raw);   // 백 단위 올림 나머지는 배선 여유(하)에 더함
+  return {W,H,D,D0,atsOn,atsH,atsMode,atsAuto,n:nC,rows,bus,mainH,extra,mode,hasCtrl,n3:seq.filter(o=>o.kind==='c'&&o.p>=3).length,over:t.main.af>225,
           topMax,fRec,fMin,hRec,hMax,level,topOver:level!=='ok',top:fRec+H,spare2,cut2,cutX,stand,seq,rowsArr,L2:seq,L3:[],exH,mAF,raw,rest:H-raw,gBe,gT,gB,gE,on,topRow:null,spdOn,spP,ctlOn,
           alt:[250,300].map(e=>{ const h=hOf(seq,e); return {e,H:h,level:lvOf(h)}; })};
 }
@@ -7546,7 +7579,7 @@ function kecFeeders(){
   return [...document.querySelectorAll('#feeder-body tr.feeder-row')].map(r=>{ const q=c=>r.querySelector(c); return {row:r,name:(q('.f-name')?.value||'').trim(),from:(q('.f-from')?.value||'').trim(),
     phase:q('.f-phase')?.value||'',volt:q('.f-volt')?.value||'',len:q('.f-len')?.value||'',lt:q('.f-loadtype')?.value||''}; }).filter(f=>f.name);
 }
-const feederOf=p=>{ const n=(p&&p.name||'').trim(); return n?kecFeeders().find(f=>f.name===n)||null:null; };
+const feederOf=p=>{ const n=(p&&p.name||'').trim(); if(!n) return null; const L=kecFeeders().filter(f=>f.name===n); return L.find(f=>f.row.dataset.ats==='1')||L[0]||null; };   // ATS: 상용 간선 기준
 function rootLvOf(p,d){ d=d||0; if(!p||d>10) return ''; const lvs=kecLvNames(); if(lvs.includes(p.from)) return p.from;
   const f=kecFeeders().find(x=>x.name===p.from); if(f){ let cur=f.from,k=0; const fs=kecFeeders(); while(k++<20){ if(lvs.includes(cur)) return cur; const u=fs.find(x=>x.name===cur); if(!u) break; cur=u.from; } }
   const up=S.panels.find(x=>x.name&&x.name===p.from); return up?rootLvOf(up,d+1):''; }
@@ -7562,7 +7595,44 @@ function applyLink(p){
   if(b && b.max>0){ set('iscMax',b.max.toFixed(2)); set('iscMin',(b.min>0?b.min:b.max).toFixed(2)); p._bus=1; }
   return ch;
 }
-function syncLinks(){ let ch=false; S.panels.forEach(p=>{ if(applyLink(p)) ch=true; }); return ch; }
+
+/* ── 12-02 서브분전반 부하 자동 반영: TREE(간선 FROM)에서 이 분전반이 전원인 반(서브분전반·동력반·기타) → 회로 목록 맨 위 자동 회로
+   접속부하 = 서브 반 연결부하(분기(일반) 합계 + 분기(동력) 합계, 둘 다 없으면 간선 입력 용량) · 수용률 = 서브 반 종합 수용률
+   극수 = 서브 간선 전기방식(3φ4W 4P · 3φ3W 3P · 1φ2W 2P) · 차단기 AT·굵기·거리 = 간선 계산 결과(없으면 자동) · 상별 부하는 3등분
+   간선 계산은 상위 = max(자기 부하, 하위 합) → 메인 합계에 서브가 들어가야 상위 간선이 맞음 */
+function subLoadOf(name,f){
+  const gp=S.panels.find(x=>(x.name||'').trim()===name), a=(window.DP_AGG||{})[name], src=[]; let kva=0, dk=0;
+  if(gp && gp.fdLink!==false){ const t=calcOf(gp).t; kva+=t.total/1000; dk+=t.demand/1000; src.push('분기(일반)'); }
+  if(a && a.n){ kva+=a.sumKva; dk+=a.sumDKva; src.push('분기(동력)'); }
+  if(!src.length){ kva=num(f.row.querySelector('.f-kva')?.value); const d=f.row.querySelector('.f-demand')?.value; dk=kva*((d===''||d==null)?100:num(d))/100; src.push('간선 입력'); }
+  return {va:kva*1000, df:kva>0?dk/kva*100:100, src:src.join('+')};
+}
+function syncSubs(){
+  const fs=kecFeeders(); let ch=false;
+  const depth=n=>{ let d=0, cur=n; for(; d<20; d++){ const f=fs.find(x=>x.name===cur); if(!f) break; cur=f.from; } return d; };
+  const LF=(typeof LAST_FEEDERS!=='undefined'&&Array.isArray(LAST_FEEDERS))?LAST_FEEDERS:[];
+  S.panels.filter(p=>(p.name||'').trim()).sort((a,b)=>depth(b.name.trim())-depth(a.name.trim())).forEach(p=>{   // 깊은 반부터 (서브의 서브 합계가 먼저)
+    const pn=p.name.trim(), kids=fs.filter(f=>f.from===pn && f.name!==pn), names=[...new Set(kids.map(f=>f.name))];
+    const n0=p.circuits.length; p.circuits=p.circuits.filter(c=>!c.sub || names.includes(c.sub)); if(p.circuits.length!==n0) ch=true;
+    names.forEach((kn,ki)=>{
+      const f=kids.find(x=>x.name===kn);
+      let c=p.circuits.find(x=>x.sub===kn) || p.circuits.find(x=>!x.sub && (x.title||'').trim()===kn);
+      if(!c){ c=mkCircuit('',kn,[],{type:'MCCB'}); p.circuits.splice(0,0,c); ch=true; }
+      c.sub=kn;
+      const L=subLoadOf(kn,f), poles=f.phase==='1상2선'?2:(f.phase==='3상3선'?3:4), res=LF.find(x=>x.name===kn&&x.from===pn);
+      const want={title:kn, loads:[{spec:kn+' 연결부하 ('+L.src+')', va:Math.round(L.va), qty:1}], df:+L.df.toFixed(1), dmCat:'', poles, type:'MCCB', loadOnly:false,
+        at:res&&res.IN?String(res.IN):'', sq:res&&!res.isBD&&res.sz?String(res.sz):'', wire:res?(res.ctype||'XLPE'):(c.wire||'XLPE'), dist:f.len||'', note:'서브분전반 — TREE 전원 연결 자동 · AT·굵기 = 간선 계산'};
+      if(poles>=3) want.phase='3Ø';
+      Object.keys(want).forEach(k=>{ if(JSON.stringify(c[k])!==JSON.stringify(want[k])){ c[k]=want[k]; ch=true; } });
+    });
+    // 서브 회로는 항상 맨 위 (TREE 순서)
+    const top=names.map(kn=>p.circuits.find(x=>x.sub===kn)).filter(Boolean), rest=p.circuits.filter(x=>!x.sub);
+    const nw=top.concat(rest); if(nw.some((x,i)=>x!==p.circuits[i])){ p.circuits=nw; ch=true; }
+  });
+  return ch;
+}
+function subGuard(c,what){ if(!c||!c.sub) return false; setStatus('서브분전반 회로('+c.sub+')는 자동입니다 — '+what+' TREE 전원 연결·서브 반 계산서에서 바뀝니다'); return true; }
+function syncLinks(){ let ch=false; S.panels.forEach(p=>{ if(applyLink(p)) ch=true; }); try{ if(syncSubs()) ch=true; }catch(e){ console.warn('syncSubs',e); } return ch; }
 // 분전반 부하 → 간선 (KEC-FCC 분기(동력) 자동 반영과 합산: window.DP_AGG)
 function feederLoad(name){
   const n=String(name||'').trim(); if(!n) return null;
@@ -7573,6 +7643,7 @@ function feederLoad(name){
 function hasMotorCircuits(n){ return [...document.querySelectorAll('#input-body tr.circuit-row')].some(r=>(r.querySelector('.i-dp')?.value||'').trim()===n); }
 let _fdT=null;
 function pushLoads(){
+  try{ syncSubs(); }catch(e){ console.warn('syncSubs',e); }
   let changed=false, needCalc=false; const linked=new Set();
   kecFeeders().forEach(f=>{
     const g=feederLoad(f.name); const r=f.row;
@@ -7588,13 +7659,14 @@ function pushLoads(){
     r.dataset.g0='1';
     const lt=r.querySelector('.f-loadtype'); if(lt && !ma && lt.value!=='조명'){ lt.value='조명'; r.dataset.ltManual='1'; changed=true; try{ autoFeederVD(r); }catch(e){} }
   });
+  if((changed||needCalc) && window.SYNC && SYNC.hold){ SYNC.dirty=true; return changed; }   // 12-02 편집 중: 간선 계산 보류
   if(changed||needCalc){ clearTimeout(_fdT); _fdT=setTimeout(()=>{ try{ if(needCalc&&typeof runCalc==='function') runCalc(); else if(typeof runFeederCalc==='function') runFeederCalc(); }catch(e){ console.warn('G0 → 간선 계산',e); } },700); }
   return changed;
 }
 function afterChange(){ try{ pushLoads(); }catch(e){ console.warn(e); } kecTree(); }
 let _ktT=null; function kecTree(){ clearTimeout(_ktT); _ktT=setTimeout(()=>{ try{ if(typeof window.renderTree==='function') window.renderTree(); }catch(e){} },120); }
 let _fcT=null;
-function onFeederCalc(){ clearTimeout(_fcT); _fcT=setTimeout(()=>{ const ch=syncLinks(); if(isShown()) renderAll(); if(ch){ try{ if(typeof scheduleAutoSave==='function') scheduleAutoSave(); }catch(e){} } kecTree(); },30); }
+function onFeederCalc(){ clearTimeout(_fcT); _fcT=setTimeout(()=>{ const ch=syncLinks(); if(isShown()) renderAll(); if(ch){ try{ pushLoads(); }catch(e){} try{ if(typeof scheduleAutoSave==='function') scheduleAutoSave(); }catch(e){} } kecTree(); },30); }
 const isShown=()=>!!document.getElementById('tab7')?.classList.contains('active');
 function addFeederFor(){
   const p=curPanel(); if(!p||!p.name){ alert('분전반명을 먼저 입력하세요.'); return; }
@@ -7635,6 +7707,7 @@ function renderBar(){
   S.panels.forEach(p=>{ const lv=rootLvOf(p)||''; if(!groups.has(lv)) groups.set(lv,[]); groups.get(lv).push(p); });
   const order=[...lvs.filter(l=>groups.has(l)),...(groups.has('')?['']:[])];
   const L=[]; order.forEach(lv=>groups.get(lv).forEach(p=>L.push(p)));
+  L.sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'en',{numeric:true,sensitivity:'base'}));   // 12-02 이름 오름차순
   let h='';
   if(!L.length) h='<span class="g0-grp">분전반 없음 — 오른쪽 [＋ 분전반]</span>';
   else {
@@ -7711,7 +7784,7 @@ function renderTable(p,R){
   p.circuits.forEach((c,ci)=>{
     const sy=sysOf(p), r=R.res[ci], alt=ci%2?' cg-alt':'', lo=c.loadOnly, vr=ci, P3=r.poles>=3, cs=connStr(c.loads);
     const mk=(MARK==='ctrl'&&c.ctrl)||(MARK==='meter'&&c.meter);
-    let h=`<tr class="c-first${alt}${lo?' lo':''}${mk?' mk-on':''}" data-ci="${ci}">`;
+    let h=`<tr class="c-first${alt}${lo?' lo':''}${mk?' mk-on':''}${c.sub?' sub-auto':''}" data-ci="${ci}"${c.sub?' title="서브분전반 '+esc(c.sub)+' — TREE 전원 연결로 자동 (부하·AT·굵기 자동, 회로번호·공사방법만 수정)"':''}>`;
     h+=`<td class="ed"><span class="rd-h" title="끌어서 이동" onmousedown="this.closest('tr').draggable=true">☰</span><button class="ebtn" title="위로" onclick="G0.mvC(${ci},-1)">▲</button><button class="ebtn" title="아래로" onclick="G0.mvC(${ci},1)">▼</button><button class="ebtn" title="복사" onclick="G0.cpC(${ci})">⧉</button><button class="ebtn del" title="회로 삭제" onclick="G0.delC(${ci})">✕</button></td>`;
     h+=`<td class="in cno"><input data-c="no" data-nav="no" data-r="${vr}" value="${esc(c.no)}"></td>`;
     h+=`<td class="ld nm" onclick="G0.lmOpen(${ci})" title="클릭: 부하 입력">${c.title?esc(c.title):'<span class="ph0">부하명</span>'}</td>`;
@@ -7825,6 +7898,7 @@ const cbody=document.getElementById('cbody');
 function commit(el){
   const tr=el.closest('tr'), p=curPanel(); if(!tr||!p) return false;
   const c=p.circuits[+tr.dataset.ci];
+  if(el.dataset.c && c && c.sub && !['no','method'].includes(el.dataset.c)){ el.value=c[el.dataset.c]??''; subGuard(c,'값은'); return false; }
   if(el.dataset.c){ const k=el.dataset.c; let v=el.value; if(k==='poles') v=+v; if(String(c[k])===String(v)) return false; c[k]=v;
     if(k==='poles'&&v===2&&!['L1','L2','L3'].includes(c.phase)) c.phase='L1'; if(k==='poles'&&v>=3) c.phase='3Ø';
     if(k==='type'||k==='poles') c.at=''; return true; }
@@ -7860,7 +7934,7 @@ cbody.addEventListener('drop',e=>{ if(DRAG==null) return; const tr=e.target.clos
   let idx=to+(after?1:0); if(DRAG<idx) idx--; a.splice(idx,0,c); DRAG=null; update(); });
 cbody.addEventListener('dragend',()=>{ DRAG=null; cbody.querySelectorAll('tr[draggable]').forEach(x=>x.draggable=false); cbody.querySelectorAll('.rd-top,.rd-bot,.rd-src').forEach(x=>x.classList.remove('rd-top','rd-bot','rd-src')); });
 document.addEventListener('mouseup',()=>{ if(DRAG==null) cbody.querySelectorAll('tr[draggable=true]').forEach(x=>x.draggable=false); });
-function toggleEdit(){ const s=document.getElementById('sec-main'); if(!s.classList.contains('editing')){ const n=autoSpare(curPanel()); if(n) setTimeout(()=>setStatus('자동 SPARE '+n+'개 추가 (회로수 × '+num(S.std.spareRate)+'%, 올림)'),0); } s.classList.toggle('editing'); document.getElementById('btn-edit').classList.toggle('on',s.classList.contains('editing')); if(!s.classList.contains('editing')&&MARK) setMark(null); }
+function toggleEdit(){ const s=document.getElementById('sec-main'); if(!s.classList.contains('editing')){ const n=autoSpare(curPanel()); if(n) setTimeout(()=>setStatus('자동 SPARE '+n+'개 추가 (회로수 × '+num(S.std.spareRate)+'%, 올림)'),0); } s.classList.toggle('editing'); document.getElementById('btn-edit').classList.toggle('on',s.classList.contains('editing')); if(typeof syncHold==='function') syncHold('g0',s.classList.contains('editing')); if(!s.classList.contains('editing')&&MARK) setMark(null); }
 /* ── 조명제어(R)·계량(WH) 지정 모드: 버튼 ON → 회로 클릭으로 지정/해제 → 버튼 다시 누르면 완료 ── */
 let MARK=null;
 function setMark(m){
@@ -7879,15 +7953,16 @@ function setMark(m){
   const c=PC()[+tr.dataset.ci]; if(MARK==='ctrl') c.ctrl=!c.ctrl; else c.meter=!c.meter; update();
 },true));
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&MARK&&!LM) setMark(null); });
-function mvC(i,d){ const a=PC(), j=i+d; if(j<0||j>=a.length) return; [a[i],a[j]]=[a[j],a[i]]; update(); }
-function cpC(i){ PC().splice(i+1,0,JSON.parse(JSON.stringify(PC()[i]))); update(); }
-function delC(i){ const a=PC(); if(confirm(`회로 ${a[i].no||'(무번호)'} 를 삭제합니다.`)){ a.splice(i,1); if(!a.length) a.push(newCircuit()); update(); } }
+function mvC(i,d){ const a=PC(), j=i+d; if(a[i]&&a[i].sub||a[j]&&a[j].sub){ setStatus('서브분전반 회로는 항상 맨 위입니다'); return; } if(j<0||j>=a.length) return; [a[i],a[j]]=[a[j],a[i]]; update(); }
+function cpC(i){ if(subGuard(PC()[i],'복사할 수 없고')) return; PC().splice(i+1,0,JSON.parse(JSON.stringify(PC()[i]))); update(); }
+function delC(i){ const a=PC(); if(subGuard(a[i],'지울 수 없고')) return; if(confirm(`회로 ${a[i].no||'(무번호)'} 를 삭제합니다.`)){ a.splice(i,1); if(!a.length) a.push(newCircuit()); update(); } }
 function newCircuit(lo){ return mkCircuit('','',[],lo?{type:'',trip:'',poles:4,phase:'3Ø',loadOnly:true}:{}); }
 function addCircuit(lo){ PC().push(newCircuit(lo)); update(); lmOpen(PC().length-1); }
 /* 회로 정렬: 3상 → MCCB(소방·비상) → 조명 → 기타 B1(천장) → 전열 → 기타 A1(바닥) → 부하만(증설·예비)
    조명·전열은 회로번호 숫자순(같은 번호면 B1 먼저), 나머지는 기존 순서 유지 */
 function circGroup(c,p){
   const poles=(p.sys==='1P2W')?2:(p.sys==='3P3W'?3:(+c.poles||2));
+  if(c.sub) return -1;   // 서브분전반 회로 = 항상 맨 위
   if(c.loadOnly) return 6;
   if(poles>=3) return 0;
   if(c.type==='MCCB') return 1;
@@ -7929,7 +8004,7 @@ function delPanel(){
 /* ════════ 부하 입력 팝업 ════════ */
 let LM=null;   // {ci, title, items[]}
 function lmOpen(ci){
-  const c=PC()[ci];
+  const c=PC()[ci]; if(subGuard(c,'부하는')) return;
   LM={ci,items:JSON.parse(JSON.stringify(c.loads))};
   document.getElementById('lm-title').textContent='부하 입력 — '+(curPanel().name||'')+' / 회로 '+(c.no||'(무번호)');
   document.getElementById('lm-name').value=c.title||'';
@@ -8023,11 +8098,12 @@ function boxCalcHtml(p,R){
     <tr><th>차단기 (칸)</th><td>${Object.entries(grp).map(([k,v])=>k+' × '+v).join('<br>')||'-'}<div class="bx-note">${bx.spdOn?'SPD ClassⅡ 보호 차단기('+bx.spP+'P) 첫 칸':'SPD 없음'}${bx.ctlOn?' · 조명제어 전원 MCCB 2P 다음 칸':''} · SPARE 포함, '부하만' 제외 · 피치 = 극수 × AF 표 (사용자 엑셀 '분전반크기'), AF 매핑 30·50→50, 60~100→100, 125~250→225</div></td></tr>
     <tr><th>줄 구성</th><td>${bx.seq.length}칸 → 순서대로 왼쪽·오른쪽 2칸씩 <b>${bx.rows}</b>줄 (3·4P 회로는 한 줄 단독 — 3·4P끼리만 짝) · 줄 높이 = 두 칸 중 큰 피치</td></tr>
     <tr><th>부스바 길이</th><td class="f">Σ(줄 피치 − 10) + 60 = ${busParts.length?busParts.join(' + '):'0'} + 60 = <b>${f0(bx.bus)}</b> mm</td></tr>
-    <tr><th>세로 H</th><td class="f">배선 여유(상) ${bx.gT} + 주차단기 ${bx.mainH} + 부스바 ${f0(bx.bus)}${bx.extra?' + '+ctlName+' '+bx.extra:''}${bx.gE?' + 기타 '+bx.gE:''} + 배선 여유(하, 단자대 GT·NT 포함) ${bx.gB} = ${f0(bx.raw)} → 백 단위 올림 <b>${f0(bx.H)}</b> mm${bx.rest?' — 나머지 '+f0(bx.rest)+'는 배선 여유(하)에 더함 → <b>'+bx.gB+' + '+f0(bx.rest)+' = '+f0(bx.gBe)+'</b>':''}
+    <tr><th>세로 H</th><td class="f">배선 여유(상) ${bx.gT} + 주차단기 ${bx.mainH} + 부스바 ${f0(bx.bus)}${bx.extra?' + '+ctlName+' '+bx.extra:''}${bx.atsH?' + ATS '+bx.atsH:''}${bx.gE?' + 기타 '+bx.gE:''} + 배선 여유(하, 단자대 GT·NT 포함) ${bx.gB} = ${f0(bx.raw)} → 백 단위 올림 <b>${f0(bx.H)}</b> mm${bx.rest?' — 나머지 '+f0(bx.rest)+'는 배선 여유(하)에 더함 → <b>'+bx.gB+' + '+f0(bx.rest)+' = '+f0(bx.gBe)+'</b>':''}
       <div class="bx-note">조명제어반: ${bx.mode==='auto'?'자동 — 조명제어(R) 회로 '+(bx.hasCtrl?'있음 → 추가':'없음 → 미추가'):(bx.mode==='1'?'있음(수동)':'없음(수동)')} · 높이 ${bx.exH} mm (설계기준(일반)에서 변경)</div></td></tr>
     <tr><th>조명제어반<br>250 / 300 비교</th><td>${bx.on?bx.alt.map(a=>`${a.e} mm → 세로 <b>${f0(a.H)}</b> mm ${{ok:'<b style="color:var(--ok)">적합</b>',caution:'<b style="color:var(--warn)">경고</b>',over:'<b style="color:var(--err)">불가</b>'}[a.level]}${a.e===bx.extra?' ← 현재 적용':''}`).join('<br>')+(bx.alt[0].H===bx.alt[1].H?'<div class="bx-note">이 분전반은 250·300 어느 쪽이어도 백 단위 올림 결과가 같습니다.</div>':''):'조명제어반 없음 — 조명제어(R) 회로가 없거나 \'없음\' 선택'}</td></tr>
     <tr><th>가로 W</th><td>${bx.n?'분기 있음 → <b>600</b>':'주차단기만 → <b>450</b>'} mm</td></tr>
-    <tr><th>깊이 D</th><td>주차단기 ${m.af||'-'}AF ${(m.af||0)<=100?'≤ 100AF → <b>150</b>':'> 100AF → <b>200</b>'} mm</td></tr>
+    <tr><th>깊이 D</th><td>주차단기 ${m.af||'-'}AF ${(m.af||0)<=100?'≤ 100AF → <b>150</b>':'> 100AF → <b>200</b>'} mm${bx.atsOn?' → ATS 있음: <b>'+f0(bx.D)+'</b> mm':''}</td></tr>
+    <tr><th>ATS</th><td>${bx.atsOn?'있음 ('+(bx.atsMode==='1'?'수동':'자동 — 간선 이중 전원 상용/예비 지정')+') → 세로 + <b>'+bx.atsH+'</b> mm, 깊이 <b>'+f0(bx.D)+'</b> mm':'없음'+(bx.atsMode==='0'?' (수동)':'')} <span class="bx-note">ATS 본체 4P W287·H174·D118+단자25 (첨부 도면) · 높이·깊이는 설계기준(일반)에서 변경</span></td></tr>${(typeof pairOf==='function'&&pairOf(p))?'<tr><th>분할(격벽)</th><td>'+pairSizeTxt(pairOf(p))+'</td></tr>':''}
     <tr><th>세로 검토</th><td>${bx.topMax?`${f0(bx.hRec)} mm 초과 → 경고 · ${f0(bx.hMax)} mm 초과 → 불가 &nbsp;⇒&nbsp; 세로 ${f0(bx.H)} ${lv}<br>${bx.level==='ok'?'2P 분기 <b>'+bx.spare2+'</b>개 더 넣어도 '+f0(bx.hRec)+' 이내 (2P 50AF 피치 80 가정)':(bx.level==='caution'?(bx.cut2>0?'회로 <b>'+bx.cut2+'</b>개(끝에서부터) 줄이면 '+f0(bx.hRec)+' 이내':'회로를 줄여도 경고 기준 초과'):'<b style="color:var(--err)">분전반 분할 필요</b>'+(bx.cutX>0?' — 회로 <b>'+bx.cutX+'</b>개(끝에서부터) 줄이면 '+f0(bx.hMax)+' 이내'+(bx.cut2>0?', <b>'+bx.cut2+'</b>개 줄이면 '+f0(bx.hRec)+' 이내':''):''))}`:(bx.stand?'자립형 — 세로 검토 제외':'미검토 (경고 기준 0)')}</td></tr>
   </table>
   <div class="bx-note">구성(위→아래): 배선 여유(상) → 주차단기 → [SPD 보호 차단기·조명제어 전원·분기] 2칸씩 → 조명제어반 (→ 기타) → 배선 여유(하, 맨 아래 — 단자대 GT·NT, 백 단위 올림 나머지 포함). 그림은 개략 배치이며 실제 제작 도면과 다를 수 있습니다.</div>`;
@@ -8089,6 +8165,7 @@ function sldGeo(p,D){
   const RC=(x0,y0,x1,y1,o)=>P.push(Object.assign({t:'r',x0,y0,x1,y1,ly:'ED-LIN3',wo:false},o||{}));
   const PL=(pts,o)=>P.push(Object.assign({t:'pl',pts,ly:'ED-LINE',lt:''},o||{}));
   const buses = p.sys==='1P2W'?['L1','N']:(p.sys==='3P3W'?['L1','L2','L3']:['L1','L2','L3','N']);
+  if(D&&D.busRev) buses.reverse();   // 12-02 분할 분전반 오른쪽(B): 반전 후 L1→N 순서가 되게
   const hasN=buses.includes('N'), nB=buses.length;
   const bX=k=>G.busX0+Math.max(0,buses.indexOf(k))*G.busP, xLast=G.busX0+(nB-1)*G.busP, xMid=(G.busX0+xLast)/2;
   const cbOutL=G.cbL+G.cbW+G.cr, cbOutR=G.cbR-G.cr;               // 6010.3 / 9412.3
@@ -8120,7 +8197,7 @@ function sldGeo(p,D){
   // 말단 쌍 채우기(사용자 14:33): 마지막 줄 오른쪽이 비어 있고 왼쪽이 2P 회로면 다음 번호 SPARE를 점선으로 추가 (회로표에도 추가)
   const tbl=items.slice(); let spAdd=null;
   { const lr=rows[rows.length-1];
-    if(lr&&lr.L&&!lr.R&&!lr.L.spd&&lr.L.n===2){
+    if(!D.noFill&&lr&&lr.L&&!lr.R&&!lr.L.spd&&lr.L.n===2){
       const mt=String(lr.L.tag||'').match(/^(.*?)(\d+)$/), nt=mt?mt[1]+String(+mt[2]+1).padStart(mt[2].length,'0'):'SP';
       const mn=String(lr.L.no||'').match(/^(.*?)(\d+)$/), nn=mn?mn[1]+String(+mn[2]+1).padStart(mn[2].length,'0'):nt;
       spAdd={no:nn,tag:nt,title:'SPARE',poles:2,n:2,ph:lr.L.ph,L1:0,L2:0,L3:0,va:0,af:50,at:20,type:lr.L.type||'',sp:true,dash:true,auto:true};
@@ -8195,8 +8272,8 @@ function sldGeo(p,D){
   TX(31661.3,yt,m.p,TT); TX(33163.2,yt,m.af||'-',TT); TX(34665.0,yt,m.at,TT); TX(36386.3,yt,m.type||'',TT);
   return {P,W:37415.7,H:FH,N,rows:rows.length,sw,spAdd};
 }
-function sldSvg2(p,D){
-  const g=sldGeo(p,D), sw={'ED-TABL-LIN1':45,'ED-TABL-LIN2':16,'ED-LINE':18,'ED-SYMB':18,'ED-LIN3':18,'ED-LEAD':18};
+function sldSvg2(p,D,gg){
+  const g=gg||sldGeo(p,D), sw={'ED-TABL-LIN1':45,'ED-TABL-LIN2':16,'ED-LINE':18,'ED-SYMB':18,'ED-LIN3':18,'ED-LEAD':18};
   const Y=v=>(-v).toFixed(1), X=v=>(+v).toFixed(1);
   let s='';
   g.P.forEach(e=>{ const w=sw[e.ly]||18, da=e.lt==='HIDDEN'?' stroke-dasharray="160 90"':'';
@@ -8271,10 +8348,10 @@ function sldTableHtml(p,D){
     <tr><th>L1</th><th>L2</th><th>L3</th><th>TOTAL</th><th>P</th><th>AF</th><th>AT</th></tr></thead><tbody>${rows}</tbody>
     <tfoot><tr><td colspan="2">TOTAL</td><td class="r">${f0(t.L1)}</td><td class="r">${f0(t.L2)}</td><td class="r">${f0(t.L3)}</td><td class="r">${f0(t.total)}</td><td>${m.p}</td><td>${m.af||'-'}</td><td>${m.at}</td><td>${esc(m.type)}</td></tr></tfoot></table>`;
 }
-function sldSheetHtml(p,R){ const D=sldData(p,R); return `<div class="sld-sheet2">${sldSvg2(p,D)}</div>`; }
+function sldSheetHtml(p,R){ const pr=pairOf(p); if(pr) return `<div class="sld-sheet2">${sldSvg2(null,null,pairGeo(pr))}</div>`; const D=sldData(p,R); return `<div class="sld-sheet2">${sldSvg2(p,D)}</div>`; }
 function boxSldHtml(p,R){
   return `<div class="bx-note" style="margin:0 0 8px">실제 도면(37_101…18_r1.dxf LB1-1A) 좌표·기호 그대로 — 모선 간격 486·줄 간격 1,080, 태그–[R·WH]–차단기 2가닥, ● = 물리는 상(계산서 상 배정 그대로; 한 줄 두 회로가 같은 상이면 한 줄로 관통, 다르면 각자 모선까지 — 겹치면 오른쪽 선을 위로 꺾음), 줄 배치 = 분전반 크기 칸 배치와 같음, 틀 = 틀1(25줄)·틀2(27줄)·그 이상은 줄만 늘림. SIZE는 KEC-FCC 계산값.
-    <button class="btn btn-secondary btn-sm" style="margin-left:8px" onclick="G0.sldPrint()">🖨 결선도 인쇄</button><button class="btn btn-secondary btn-sm" style="margin-left:6px" onclick="G0.sldDxf()" title="결선도를 DXF(R12, 도면 mm 좌표 그대로)로 저장">⬇ DXF 저장</button></div>${sldSheetHtml(p,R)}`;
+    ${pairOf(p)?'<b style="color:#a06c10">분할(격벽) 분전반 '+esc(pairLabel(pairOf(p)))+' — 한 장 결선도 (왼쪽 '+esc(pairOf(p).left.name)+' · 오른쪽 '+esc(pairOf(p).right.name)+')</b>':''}<button class="btn btn-secondary btn-sm" style="margin-left:8px" onclick="G0.sldPrint()">🖨 결선도 인쇄</button><button class="btn btn-secondary btn-sm" style="margin-left:6px" onclick="G0.sldDxf()" title="결선도를 DXF(R12, 도면 mm 좌표 그대로)로 저장">⬇ DXF 저장</button></div>${sldSheetHtml(p,R)}`;
 }
 const SLD_CSS=`.sld-sheet2{background:#fff;padding:4px} .sld-sheet2 svg{width:100%;height:auto;display:block}
 .sld-sheet{border:1.5px solid #1b1f23;background:#fff;font-family:'GulimChe','Gulim','Malgun Gothic',sans-serif;font-size:10px;color:#1b1f23;display:inline-block;min-width:100%}
@@ -8283,10 +8360,10 @@ const SLD_CSS=`.sld-sheet2{background:#fff;padding:4px} .sld-sheet2 svg{width:10
 .sld-tbl{border-collapse:collapse;width:100%;font-size:9.5px}.sld-tbl th,.sld-tbl td{border:1px solid #1b1f23;padding:2px 5px;text-align:center;white-space:nowrap;height:17px}.sld-tbl th{font-weight:400;background:#fff}
 .sld-tbl td.l{text-align:left}.sld-tbl td.r{text-align:right}.sld-tbl tfoot td{font-weight:700}.sld-tbl tr.sp td{color:#555}.sld-tbl b.dv{font-size:8.5px;border:1px solid #1b1f23;padding:0 2px;margin-left:3px}`;
 function sldDxf(asText){
-  const p=curPanel(); if(!p) return; const R=calcOf(p), D=sldData(p,R), g=sldGeo(p,D);
+  const p=curPanel(); if(!p) return; const pr=pairOf(p), R=calcOf(p), D=sldData(p,R), g=pr?pairGeo(pr):sldGeo(p,D);
   if(!window.DXFW){ alert('DXF 모듈을 찾을 수 없습니다.'); return; }
   const opt={layers:{'ED-TABL-LIN1':7,'ED-TABL-LIN2':8,'ED-LINE':7,'ED-SYMB':3,'ED-LIN3':7,'ED-LEAD':1,'ED-TEXT':2}, font:'malgun.ttf', wf:0.8};
-  return asText ? DXFW.build(g.P,opt) : DXFW.save(g.P,(p.name||'분전반')+'_결선도',opt);
+  return asText ? DXFW.build(g.P,opt) : DXFW.save(g.P,(pr?pairLabel(pr):(p.name||'분전반'))+'_결선도',opt);
 }
 function sldPrint(){
   const p=curPanel(); if(!p) return; const R=calcOf(p);
@@ -8485,7 +8562,90 @@ function xlImportFile(inp){
   rd.readAsArrayBuffer(f);
 }
 
-window.G0={xlSheets,xlImport,xlExportOnly,xlImportFile,go,open,show,renameLinked,addCircuit,addPanel,addPanelPick,copyPanel,cpC,delC,delPanel,exportJSON,importJSON,lmAdd,lmApply,lmClose,lmDel,lmDm,lmLib,lmMv,lmOpen,lmPick,mvC,
+
+/* ── 12-02 분할(격벽) 분전반: 이름 끝 (A)/(B) 또는 (1)/(2), 기본이름 같은 두 분기(일반) 분전반 = 한 면 (가운데 격벽, 왼쪽 A·오른쪽 B)
+   결선도 = 사용자 L-E_결선도.dxf 형식: 한 장 · 가운데 격벽선 · 왼쪽 A(분기 한 줄, 왼쪽으로) / 오른쪽 B(좌우 반전) · 회로표 두 구역(구역마다 TOTAL·주차단기)
+   계산은 A·B 각각(부하·차단기·간선 연동), 결선도·회로표·크기만 한 장. 크기 = 폭 600 · 세로 = A·B 중 큰 쪽(분기 한 줄 배치) · 깊이 = 설계기준 분할 분전반 깊이(기본 180) */
+function pairOf(p){
+  const nm=String(p&&p.name||'').trim(), m=nm.match(/^(.*)\(([AaBb12])\)$/); if(!m) return null;
+  const k=m[2].toUpperCase(), o={A:'B',B:'A','1':'2','2':'1'}[k], oc=/[ab]/.test(m[2])?o.toLowerCase():o;
+  const q=S.panels.find(x=>x!==p&&(x.name||'').trim()===m[1]+'('+oc+')'); if(!q) return null;
+  const lp=(k==='A'||k==='1')?p:q;
+  return {base:m[1], left:lp, right:lp===p?q:p, kL:(k==='A'||k==='B')?'A':'1', kR:(k==='A'||k==='B')?'B':'2'};
+}
+const pairLabel=pr=>pr.base+'('+pr.kL+'),('+pr.kR+')';
+function pairSideH(p){   // 분기 한 줄 배치 세로
+  const R=calcOf(p), bx=R.t.box, cells=[]; (bx.rowsArr||[]).forEach(r=>{ if(r.L) cells.push(r.L); if(r.R) cells.push(r.R); });
+  const bus=cells.reduce((a,c)=>a+c.pt-10,0)+(cells.length?60:0), raw=bx.gT+bx.mainH+bus+bx.gB+bx.extra+(bx.gE||0)+(bx.atsH||0);
+  return {H:Math.ceil(raw/100)*100, raw, bus, R};
+}
+function pairSize(pr){ const a=pairSideH(pr.left), b=pairSideH(pr.right); return {W:600, H:Math.max(a.H,b.H), D:num(S.std.splitD)||180, a, b}; }
+function pairSizeTxt(pr){ const z=pairSize(pr); return pairLabel(pr)+' 한 면 → <b>'+f0(z.W)+' × '+f0(z.H)+' × '+f0(z.D)+'</b> mm (세로 = 분기 한 줄 배치: '+pr.left.name+' '+f0(z.a.raw)+'→'+f0(z.a.H)+' · '+pr.right.name+' '+f0(z.b.raw)+'→'+f0(z.b.H)+', 큰 쪽 — 규칙 가정, 확인 필요)'; }
+function pairGeo(pr){
+  const G=SLD_G, FW=15091.4, CX=FW/2, SC=0.85, Y0=-2624.4, P=[];
+  const half=(p,mir)=>{
+    const R=calcOf(p), D=sldData(p,R), cells=[]; (D.bx.rowsArr||[]).forEach(r=>{ if(r.L) cells.push(r.L); if(r.R) cells.push(r.R); });
+    const D2=Object.assign({},D,{noFill:true,busRev:!!mir,bx:Object.assign({},D.bx,{rowsArr:cells.map(c=>({L:c,R:null,pt:c.pt}))})});
+    const g=sldGeo(p,D2), nB=p.sys==='1P2W'?2:(p.sys==='3P3W'?3:4), xLast=G.busX0+(nB-1)*G.busP;
+    const fx0=x=>CX-300-SC*(xLast-x), fx=mir?(x=>FW-fx0(x)):fx0, fy=y=>Y0+SC*(y-Y0);
+    const xsOf=e=>e.t==='l'?[e.x1,e.x2]:e.t==='pl'?e.pts.map(q=>q[0]):e.t==='r'?[e.x0,e.x1]:[e.x];
+    let minY=0;
+    g.P.forEach(e=>{
+      if(e.ly==='ED-TABL-LIN1'||e.ly==='ED-TABL-TEX2') return;
+      if(Math.max(...xsOf(e))>=FW-1) return;
+      const n=Object.assign({},e);
+      if(e.t==='l'){ n.x1=fx(e.x1); n.x2=fx(e.x2); n.y1=fy(e.y1); n.y2=fy(e.y2); }
+      else if(e.t==='pl'){ n.pts=e.pts.map(q=>[fx(q[0]),fy(q[1])]); }
+      else if(e.t==='r'){ const a=fx(e.x0), b=fx(e.x1); n.x0=Math.min(a,b); n.x1=Math.max(a,b); n.y0=fy(e.y0); n.y1=fy(e.y1); }
+      else if(e.t==='c'){ n.x=fx(e.x); n.y=fy(e.y); n.r=e.r*SC; }
+      else if(e.t==='a'){ n.x=fx(e.x); n.y=fy(e.y); n.r=e.r*SC; if(mir){ n.a0=180-e.a1; n.a1=180-e.a0; } }
+      else if(e.t==='tx'){ n.x=fx(e.x)+(e.y>-3600?(mir?380:-380):0); n.y=fy(e.y); n.h=e.h*SC; }   // FROM·전원방식 글자는 격벽에서 조금 떨어뜨림
+      const ys=n.t==='l'?[n.y1,n.y2]:n.t==='pl'?n.pts.map(q=>q[1]):n.t==='r'?[n.y0]:[n.y]; minY=Math.min(minY,...ys);
+      P.push(n);
+    });
+    return {p,R,D,minY};
+  };
+  const A=half(pr.left,false), B=half(pr.right,true);
+  const L=(x1,y1,x2,y2,ly,lt)=>P.push({t:'l',x1,y1,x2,y2,ly:ly||'ED-LINE',lt:lt||''});
+  const TX=(x,y,s,o)=>P.push(Object.assign({t:'tx',x,y,s:String(s==null?'':s),h:300,al:'c',va:'m',ly:'ED-TEXT'},o||{}));
+  const RC=(x0,y0,x1,y1,o)=>P.push(Object.assign({t:'r',x0,y0,x1,y1,ly:'ED-LIN3',wo:true},o||{}));
+  const TT={ly:'ED-TABL-TEX2'}, F1='ED-TABL-LIN1', F2='ED-TABL-LIN2';
+  // 표 구역
+  const secN=Math.max(9,A.D.items.length,B.D.items.length), perSec=secN+2;
+  const needRows=Math.ceil((-(Math.min(A.minY,B.minY)-900)-G.hdrH)/G.rowH);
+  const N=Math.max(perSec*2,needRows), FH=G.hdrH+N*G.rowH, Bt=-FH;
+  // 격벽선 · 좌우 표시
+  L(CX,Y0,CX,Bt,'ED-LINE','HIDDEN');
+  RC(0,Y0-560,1700,Y0,{ly:'ED-LIN3'}); TX(850,Y0-280,pr.left.name,{h:280});
+  RC(FW-1700,Y0-560,FW,Y0,{ly:'ED-LIN3'}); TX(FW-850,Y0-280,pr.right.name,{h:280});
+  // 틀 (sldGeo와 같은 좌표)
+  L(0,0,37415.7,0,F1); L(0,Bt,37415.7,Bt,F1); L(0,0,0,Bt,F1); L(37415.7,0,37415.7,Bt,F1); L(15091.4,0,15091.4,Bt,F1);
+  L(0,-1069.2,35356.9,-1069.2,F1); L(0,-2624.4,37415.7,-2624.4,F1);
+  L(16770.9,-1069.2,16770.9,Bt,F2); L(22329.4,0,22329.4,Bt,F2); L(24433.2,-1811.7,24433.2,Bt,F2); L(26536.9,-1811.7,26536.9,Bt,F2);
+  L(28640.7,0,28640.7,-1069.2,F2); L(28640.7,-1811.7,28640.7,Bt,F2); L(30969.4,-1069.2,30969.4,Bt,F2);
+  L(32353.2,-1811.7,32353.2,Bt,F2); L(33973.2,-1811.7,33973.2,Bt,F2); L(35356.9,0,35356.9,Bt,F2); L(22329.4,-1811.7,35356.9,-1811.7,F2);
+  for(let i=1;i<N;i++){ const yy=-G.hdrH-i*G.rowH; L(15091.4,yy,37415.7,yy,F2); }
+  const sy=sysOf(pr.left), volt=sy.label.replace('3상 4선','3Φ 4W').replace('3상 3선','3Φ 3W').replace('1상 2선','1Φ 2W'), z=pairSize(pr), lab=pairLabel(pr);
+  TX(7545.7,-534.6,'PANEL : '+lab,TT); TX(10253.4,-534.6,'SIZE : '+f0(z.W)+'Wx'+f0(z.H)+'Hx'+f0(z.D)+'D',Object.assign({al:'l'},TT));
+  TX(18710.4,-534.6,'설치장소 : '+(pr.left.loc||'-'),TT); TX(25485.0,-534.6,'PANEL NAME : '+lab,TT); TX(31998.8,-534.6,'VOLTAGE : '+volt,TT);
+  TX(7545.7,-1846.8,'CONNECTION  DIAGRAM',TT); TX(15952.3,-1846.8,'ITEM NO.',TT); TX(19550.1,-1846.8,'SERVICE NAME',TT);
+  TX(26649.4,-1440.4,'PHASE(VA)',TT); TX(33163.2,-1440.4,'MCCB SIZE',TT); TX(36386.3,-1312.2,'REMARK',TT);
+  [['L1',23381.3],['L2',25485.0],['L3',27588.8],['TOTAL',29805.0],['P',31661.3],['AF',33163.2],['AT',34665.0]].forEach(([q,x])=>TX(x,-2182.9,q,TT));
+  const nv=v=>v?f0(v):'-';
+  const sec=(S0,H,row0)=>{ const yRow=i=>-G.hdrH-(row0+i+0.5)*G.rowH, t=H.D.t, m=H.D.m;
+    TX(15300,yRow(0),H.p.name,Object.assign({al:'l'},TT));
+    H.D.items.forEach((o,i)=>{ const yy=yRow(i+1);
+      TX(15952.3,yy,o.no,TT); TX(17085.3,yy,o.title,Object.assign({al:'l'},TT));
+      TX(23381.3,yy,nv(o.L1),TT); TX(25485.0,yy,nv(o.L2),TT); TX(27588.8,yy,nv(o.L3),TT); TX(29805.0,yy,nv(o.va),TT);
+      TX(31661.3,yy,o.poles,TT); TX(33163.2,yy,o.af||'-',TT); TX(34665.0,yy,o.at||'-',TT); TX(36386.3,yy,o.type||'',TT); });
+    const yt=yRow(perSec-1); L(15091.4,yt+G.rowH/2,37415.7,yt+G.rowH/2,F1);
+    TX(19550.1,yt,'TOTAL',TT); TX(23381.3,yt,f0(t.L1),TT); TX(25485.0,yt,f0(t.L2),TT); TX(27588.8,yt,f0(t.L3),TT); TX(29805.0,yt,f0(t.total),TT);
+    TX(31661.3,yt,m.p,TT); TX(33163.2,yt,m.af||'-',TT); TX(34665.0,yt,m.at,TT); TX(36386.3,yt,m.type||'',TT); };
+  sec(0,A,0); sec(1,B,perSec);
+  return {P,W:37415.7,H:FH,N};
+}
+function createFor(fn){ fn=String(fn||'').trim(); const ex=S.panels.find(p=>(p.name||'').trim()===fn); if(ex) return ex.id; const f=kecFeeders().find(x=>x.name===fn); const p=mkPanel({name:fn,from:f?f.from:'',sys:(f&&PH2SYS[f.phase])||'3P4W',len:f?f.len:''}); p.circuits=[newCircuit()]; S.panels.push(p); syncLinks(); save(); return p.id; }
+window.G0={pairOf,pairGeo,createFor,xlSheets,xlImport,xlExportOnly,xlImportFile,go,open,show,renameLinked,addCircuit,addPanel,addPanelPick,copyPanel,cpC,delC,delPanel,exportJSON,importJSON,lmAdd,lmApply,lmClose,lmDel,lmDm,lmLib,lmMv,lmOpen,lmPick,mvC,
   resetSample,setMark,sortCircuits,toggleEdit,boxInfo,boxClose,boxTab,sldPrint,sldDxf,sldOpen,addFeederFor,printPanels,printWindow,exportState,importState,onFeederCalc,feederLoad,dpInfo,treeOrphans,pushLoads,
   get state(){ return S; }, calc:p=>calcOf(p)};
 liveCommon(); normAll();
@@ -9052,13 +9212,13 @@ function printFeederSummary() {
     return {secs: all, nU: secs.length, nI: all.length - secs.length, W: all.reduce((a, x) => a + x.W, 0), H: MC.H, D: MC.D, U, sum: U.reduce((a, u) => a + u.h, 0), mainH, af};
   }
   let WORK = false;
-  const W1 = [9,17,5,6,7,6,6,7,5.5,5.5,6.5,7,6,5,5,6,6,5,5.5,5,7,5.5,4,5,5,5,6,7,5.5,7,7,6,5.5,22.5];
+  const W1 = [9,17,5,10,7,6,6,7,5.5,5.5,6.5,7,6,5,5,6,6,5,5.5,5,7,5.5,4,5,5,5,6,7,5.5,7,7,6,5.5,18.5];   // 12-02 용도 6→10, 비고 22.5→18.5 (합계 같음)
   const W2 = [9,17,5.5,5.5,6,5.5,5.5,5.5,5,5,5.5,5,5,5.5,6,6,5,5.5,5.5,5.5,6.5,6.5,6.5,5.5,5.5,5.5,5,6,5.5,6,6,6,6,5.5,7,10,6];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const D = v => (v == null || v === '' || (typeof v === 'number' && !isFinite(v))) ? '-' : v;
   const nf = (v, n) => (v == null || !isFinite(+v)) ? '-' : Number(v).toLocaleString('en-US', {minimumFractionDigits: n, maximumFractionDigits: n});
   const sn = x => (x == null || !isFinite(x)) ? '-' : (x >= 100 ? nf(x, 0) : (x >= 1 ? nf(x, 2) : String(Number((+x).toPrecision(3)))));
-  const isPower = n => /^(MCC|MCP|P)/i.test(String(n || '').trim());   // 동력반 = 이름이 MCC·MCP·P로 시작 (전동기가 없어도 동력반) · 그 밖(L1-1A 등) = 일반 분전반
+  const isPower = n => (typeof panelKindOf === 'function') ? panelKindOf(n) === 'P' : /^(MCC|MCP|P)/i.test(String(n || '').trim());   // 동력반 = 이름이 MCC·MCP·P로 시작 (전동기가 없어도 동력반) · 그 밖(L1-1A 등) = 일반 분전반
   window.mccIsPower = isPower;
   const PH = {'1상2선': '1φ2W', '3상3선': '3φ3W', '3상4선': '3φ4W'};
   const CSS = `
@@ -9105,7 +9265,7 @@ function printFeederSummary() {
       const cbSel = q('.s-cbtype'); const cbTxt = cbSel ? cbSel.options[cbSel.selectedIndex]?.text : '';
       const sm = String((typeof START_METHODS !== 'undefined' && START_METHODS[r.startKey]) ? START_METHODS[r.startKey].label : r.startKey).replace(/\s*\(.*$/, '');
       const P = phase === '1상2선' ? 2 : (phase === '3상3선' ? 3 : (isM ? 3 : 4));
-      const notes = [];
+      const notes = (typeof brOptTags === 'function') ? brOptTags(row) : [];
       if (r.cb_over400) notes.push('CB 400A 초과'); if (r.par_over) notes.push('병렬 케이블 필요');
       if (r.isForcedCB_c) notes.push('CB 수동 ' + r.autoIN_c + '→' + r.IN + 'A'); if (r.isForcedCable_c) notes.push('케이블 수동');
       const pf0 = +(q('.i-pf')?.dataset.exact || q('.i-pf')?.value) || 0, is3 = phase !== '1상2선';
@@ -9153,7 +9313,7 @@ function printFeederSummary() {
     const pw = isPower(name);
     const r1 = [[pw ? '동력반명' : '분전반명', name], ['FROM', f ? f.from : (bus && bus.from) || '-'], ['전원방식', f ? ((PH[f.phase] || f.phase) + ' ' + f.volt + 'V') : '-'], ['간선 거리', f ? f.L + ' m' : '-'], ['간선 용량', f ? nf(f.kva, 1) + ' kVA' : '-'], ['수용률', f ? Math.round((+f.demand || 1) > 1 ? +f.demand : (+f.demand || 1) * 100) + ' %' : '-']];
     const r2 = [['주위온도', ta + ' ℃'], ['기동 시 VD', (typeof CALC_K !== 'undefined' ? CALC_K.emaxSt : '-') + ' %'], ['최대 단락', bus ? nf(bus.max, 2) + ' kA' : '-'], ['최소 단락', bus ? nf(bus.min, 2) + ' kA' : '-'], ['계산 단락', f && f.F1kA ? nf(f.F1kA, 1) + ' kA' : '-', 'acc'], ['주차단기 한도', pw ? '400 AT' : '해당 없음(분전반)'], ['', f ? '간선 연동' : '간선 없음']];
-    const tr = (tag, a) => `<tr><td class="tag">${tag}</td>` + a.map(x => `<td${x[2] ? ' class="' + x[2] + '"' : ''}>${esc(x[0] ? x[0] + '  ' : '')}${esc(x[1])}</td>`).join('') + (a.length < 7 ? '<td></td>'.repeat(7 - a.length) : '') + '</tr>';
+    const tr = (tag, a) => `<tr><td class="tag">${tag}</td>` + a.map(x => `<td${x[2] ? ' class="' + x[2] + '"' : ''}>${esc(x[0] ? x[0] + ' : ' : '')}${esc(x[1])}</td>`).join('') + (a.length < 7 ? '<td></td>'.repeat(7 - a.length) : '') + '</tr>';
     return `<table class="band"><colgroup><col style="width:16mm"></colgroup>${tr(pw ? 'MCC' : '분전반', r1)}${tr('계산기준', r2)}</table>`;
   }
   function foot(page, items, f, name){
@@ -9602,7 +9762,7 @@ function printFeederSummary() {
 </div>
 <div id="start-modal" class="no-print">
   <div class="pa-box" style="min-width:440px">
-    <div class="pa-head"><strong>KEC-FCC</strong> <small style="color:var(--muted)">Feeder &amp; Circuit Calculator · 리비전 <b>v2611271818</b></small></div>
+    <div class="pa-head"><strong>KEC-FCC</strong> <small style="color:var(--muted)">Feeder &amp; Circuit Calculator · 리비전 <b>v2612021600</b></small></div>
     <div class="pa-body">
       <div>작업할 방법을 고르세요.</div>
       <div id="start-info" style="padding:8px 10px;border:1px solid var(--border);background:var(--surface2);font-size:12px"></div>
@@ -9621,7 +9781,7 @@ function printFeederSummary() {
 .rev-tag{margin-left:6px;font-family:var(--mono,monospace);font-size:10px;opacity:.75}
 </style>
 <script>
-const KEC_REV = 'v2611271818';
+const KEC_REV = 'v2612021600';
 setTimeout(function(){ const m=document.getElementById('start-modal'); if(!(m&&m.classList.contains('open'))&&typeof AUTOSAVE_READY!=='undefined'&&AUTOSAVE_READY) showLoading(false); }, 12000);   // 안전장치
 function showLoading(on){ const o=document.getElementById('load-ov'); if(o) o.style.display=on?'flex':'none'; if(on) __ldMsg(''); }
 function withLoading(fn){ showLoading(true); setTimeout(function(){ Promise.resolve().then(fn).catch(function(e){ console.warn(e); }).then(function(){ showLoading(false); }); }, 40); }
@@ -9733,7 +9893,8 @@ tr.brv-hide{display:none!important}
     const L=[], cnt={}; let none=0;
     document.querySelectorAll('#input-body tr.circuit-row').forEach(r=>{ const dp=dpOf(r); if(dp===NONE){ none++; return; } if(!(dp in cnt)){ cnt[dp]=0; L.push(dp); } cnt[dp]++; });
     document.querySelectorAll('#feeder-body tr.feeder-row .f-name').forEach(el=>{ const n=el.value.trim(); let g=null; try{ g=window.G0&&G0.dpInfo(n); }catch(e){}
-      if(n&&!(n in cnt)&&!g){ cnt[n]=0; L.push(n); } });
+      if(n&&!(n in cnt)&&!g&&isPw(n)){ cnt[n]=0; L.push(n); } });   // 12-02 회로 없는 반은 성질 '동력'만
+    L.sort((a,b)=>String(a).localeCompare(String(b),'en',{numeric:true,sensitivity:'base'}));   // 12-02 이름 오름차순
     if(none){ cnt[NONE]=none; L.push(NONE); }
     return {L,cnt};
   }
@@ -10069,5 +10230,934 @@ document.addEventListener('DOMContentLoaded',function(){m();try{var ro=new Resiz
 #g0 .g0-main{padding:12px 24px 28px}
 #g0 .ds-tag.ds-dot{width:11px;height:11px;padding:0;border:1.5px solid var(--accent);background:var(--accent-light);display:inline-block;margin:0 4px 0 2px}
 </style>
+
+<style>
+/* 12-02 분기(동력) 정·역 / BY-PASS 지정 */
+.br-optbar{display:inline-flex;gap:3px;align-items:center;margin-left:4px;padding-left:6px;border-left:1px solid var(--border)}
+.br-opt-btn.on{background:#c98a1a!important;color:#fff!important;border-color:#a06c10!important}
+.br-opt-hint{font-size:11px;color:#a06c10;margin-left:6px}
+#calc-table td.col-opt,#calc-table th.col-opt{min-width:74px;font-size:10.5px;white-space:nowrap}
+#calc-table td.col-opt .ot{display:inline-block;padding:0 4px;margin:1px;border:1px solid #c98a1a;border-radius:2px;color:#8a5a00;background:#fff7e6;line-height:15px}
+#calc-table td.col-opt .ot.off{border-color:#bbb;color:#999;background:#f3f3f3;text-decoration:line-through}
+#tab3.br-opt-marking #input-body tr.circuit-row{cursor:pointer}
+#tab3.br-opt-marking #input-body tr.circuit-row:hover td{background:#fff3d6!important}
+#tab3.br-opt-marking #input-body tr.circuit-row.opt-hit td{background:#ffe2a8!important}
+</style>
+<script>
+/* 2026-12-02 분기(동력) 회로 편집: [정·역] [BY-PASS : 직입·Y-D·S·S] 지정 → 비고(MCC 출력)·입력표 끝 칸 표시
+   - 정·역 = 전동기(M) 회로만 · BY-PASS = 기동방식 INV 회로만 유효 (INV가 아니면 저장값은 두고 표시·출력에서 제외)
+   - 결선도·MCC 크기·케이블 반영은 다음 단계 */
+window.BR_OPT = null;
+const BR_BP_TXT = {DOL: '직입', YD: 'Y-D', SS: 'S·S'};
+function brRowIsInv(tr){ return /^INV/.test(tr.querySelector('.s-start')?.value || '') && tr.querySelector('.s-load')?.value === '전동기'; }
+function brRowIsMot(tr){ return tr.querySelector('.s-load')?.value === '전동기'; }
+function brOptTags(tr){
+  const a = []; if (!tr) return a;
+  if (tr.dataset.fr === '1' && brRowIsMot(tr)) a.push('정·역');
+  if (tr.dataset.bp && brRowIsInv(tr)) a.push('BY-PASS : ' + (BR_BP_TXT[tr.dataset.bp] || tr.dataset.bp));
+  return a;
+}
+function brOptShow(tr){
+  const td = tr && tr.querySelector('td.col-opt'); if (!td) return;
+  let h = '';
+  if (tr.dataset.fr === '1') h += `<span class="ot${brRowIsMot(tr) ? '' : ' off'}" title="${brRowIsMot(tr) ? '' : '전동기 회로가 아니어서 적용 안 됨'}">정·역</span>`;
+  if (tr.dataset.bp) h += `<span class="ot${brRowIsInv(tr) ? '' : ' off'}" title="${brRowIsInv(tr) ? '' : '기동방식이 INV가 아니어서 적용 안 됨 (INV로 바꾸면 다시 적용)'}">BP:${BR_BP_TXT[tr.dataset.bp] || tr.dataset.bp}</span>`;
+  td.innerHTML = h;
+  const on = window.BR_OPT && (window.BR_OPT === 'fr' ? tr.dataset.fr === '1' : tr.dataset.bp === window.BR_OPT);
+  tr.classList.toggle('opt-hit', !!on);
+}
+function brOptAll(){ document.querySelectorAll('#input-body tr.circuit-row').forEach(brOptShow); }
+function brOptMark(m){
+  window.BR_OPT = (m && window.BR_OPT !== m) ? m : null;
+  document.querySelectorAll('.br-opt-btn').forEach(b => b.classList.toggle('on', b.dataset.opt === window.BR_OPT));
+  const t = document.getElementById('tab3'); if (t) t.classList.toggle('br-opt-marking', !!window.BR_OPT);
+  const h = document.getElementById('br-opt-hint');
+  if (h) h.textContent = !window.BR_OPT ? '' : (window.BR_OPT === 'fr' ? '정·역 회로를 클릭하세요 (전동기만) — 다시 클릭하면 해제 · [정·역]을 다시 누르면 완료'
+    : 'BY-PASS(' + BR_BP_TXT[window.BR_OPT] + ') 회로를 클릭하세요 (INV 회로만) — 다시 클릭하면 해제 · 버튼을 다시 누르면 완료');
+  brOptAll();
+}
+function brOptMsg(t){ const h = document.getElementById('br-opt-hint'); if (!h) return; h.textContent = '⚠ ' + t; h.style.color = '#c0392b'; clearTimeout(brOptMsg._t); brOptMsg._t = setTimeout(() => { h.style.color = ''; const m = window.BR_OPT; window.BR_OPT = null; brOptMark(m); }, 2200); }
+(function(){
+  ['mousedown', 'click'].forEach(ev => document.addEventListener(ev, e => {
+    if (!window.BR_OPT) return;
+    const tr = e.target.closest && e.target.closest('#input-body tr.circuit-row'); if (!tr) return;
+    if (e.target.closest('.row-btns')) return;   // ▲▼⧉✕ 는 그대로
+    e.preventDefault(); e.stopPropagation();
+    if (ev !== 'click') return;
+    const m = window.BR_OPT;
+    if (m === 'fr') {
+      if (!brRowIsMot(tr) && tr.dataset.fr !== '1') { brOptMsg('정·역은 전동기(M) 회로에만 지정합니다'); return; }
+      tr.dataset.fr = tr.dataset.fr === '1' ? '' : '1';
+    } else {
+      if (tr.dataset.bp === m) tr.dataset.bp = '';
+      else { if (!brRowIsInv(tr)) { brOptMsg('BY-PASS는 기동방식이 INV(인버터)인 회로에만 지정합니다'); return; } tr.dataset.bp = m; }
+    }
+    brOptShow(tr);
+    try { if (Array.isArray(LAST_RES) && LAST_RES.length) runCalc(); } catch (x) {}
+    try { if (window.brvApply) brvApply(); } catch (x) {}
+    try { if (typeof scheduleAutoSave === 'function') scheduleAutoSave(); } catch (x) {}
+  }, true));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && window.BR_OPT) brOptMark(null); });
+  // 기동방식·분류가 바뀌면 표시 갱신 (INV 해제 시 BY-PASS 회색)
+  document.addEventListener('change', e => { const tr = e.target.closest && e.target.closest('#input-body tr.circuit-row'); if (tr && (e.target.classList.contains('s-start') || e.target.classList.contains('s-load'))) setTimeout(() => brOptShow(tr), 0); });
+  setTimeout(brOptAll, 300);
+})();
+</script>
+
+<style>
+/* 12-02 TREE 편집: 분전반 성질 · 끌어다 놓기(전원 변경) */
+.tree-dp > .tree-node.k-P .tn-icon::before{content:'동력';color:#e0a84a;border-color:#a87a2a}
+#tree-root > .sidebar-section .tree-tr-dp .tree-node .tn-icon::before{content:'DP'}
+#tree-root > .sidebar-section .tree-tr-dp .tree-node.k-P .tn-icon::before{content:'동력';color:#e0a84a;border-color:#a87a2a}
+#tree-root > .sidebar-section .tree-tr-dp .tree-node.k-G .tn-icon::before{content:'일반'}
+#tree-root > .sidebar-section .tree-tr-dp .tree-node.k-E .tn-icon::before{content:'기타';color:#9fb4c4;border-style:dashed}
+.tree-dp > .tree-node.k-G .tn-icon::before{content:'일반'}
+.tree-dp > .tree-node.k-E .tn-icon::before{content:'기타';color:#9fb4c4;border-style:dashed}
+.tree-dp > .tree-node.k-auto .tn-icon::before{opacity:.8}
+.tree-edit-bar{display:none;margin:4px 8px 6px;padding:6px 8px;font-size:11px;line-height:1.5;color:#ffd58a;background:#3a3020;border:1px solid #6a5420;border-radius:3px;white-space:normal}
+.tree-edit-bar button{float:right;margin-left:6px;font-size:11px;padding:1px 8px;background:#c98a1a;color:#fff;border:0;border-radius:2px;cursor:pointer}
+#tree-sidebar.tree-editing .tree-edit-bar{display:block}
+#tree-sidebar.tree-editing .tree-dp > .tree-node[data-fi]{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+#tree-sidebar.tree-editing .tree-dp > .tree-node[data-fi] .tn-meta{display:none}
+.tk-sel{display:none;margin-left:auto;flex:0 0 auto;gap:1px}
+#tree-sidebar.tree-editing .tk-sel{display:inline-flex}
+.tk-sel b{font-weight:500;font-size:10px;line-height:15px;padding:0 3px;border:1px solid #56606a;color:#9aa5ae;background:transparent;cursor:pointer;border-radius:2px}
+.tk-sel b.on{background:#c98a1a;border-color:#c98a1a;color:#fff}
+.tk-sel b.on.auto{background:#6a5420;border-color:#8a6a2a}
+.tree-node.td-hold{background:#4a3a1a!important}
+.tree-node.td-src{opacity:.45}
+.tree-node.td-ok{outline:2px solid #4caf50;outline-offset:-2px;background:#1f3a24!important}
+.tree-node.td-no{outline:2px dashed #c0392b;outline-offset:-2px}
+.td-ghost{position:fixed;z-index:9999;pointer-events:none;padding:4px 9px;font:12px/1.4 var(--sans,sans-serif);color:#fff;background:#2b3137;border:1px solid #c98a1a;border-radius:3px;box-shadow:0 2px 8px rgba(0,0,0,.4);white-space:nowrap}
+.td-ghost i{font-style:normal;color:#ffd58a}
+.td-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9999;padding:8px 14px;font-size:12.5px;color:#fff;background:#2b3137;border:1px solid #c98a1a;border-radius:4px;box-shadow:0 3px 12px rgba(0,0,0,.35)}
+.td-toast button{margin-left:12px;font-size:12px;padding:2px 10px;border:1px solid #c98a1a;background:transparent;color:#ffd58a;cursor:pointer;border-radius:2px}
+</style>
+<script>
+/* 2026-12-02 TREE 편집모드
+   ① 분전반 성질: P = 부하(동력) → 분기(동력) · G = 부하(일반) → 분기(일반) · E = 기타(단독) → 간선 용량만 (분기 계산서 없음)
+      저장 = 간선 행 data-kind (빈칸 = 자동: 이름이 MCC·MCP·P로 시작하면 동력, 그 밖 일반 — 기존 규칙)
+   ② 분전반을 꾸욱 눌러(0.35초) 저압반 또는 다른 분전반 위에 놓으면 간선 FROM 변경 → 회로번호 재부여 · 분기(동력) 소속 저압반 보정 · 간선 재계산 */
+window.TREE_EDIT = false;
+const TK_TXT = {P: '부하(동력)', G: '부하(일반)', E: '기타(단독)'};
+function fdRowsAll(){ return Array.from(document.querySelectorAll('#feeder-body tr.feeder-row')); }
+function fdName(r){ return ((r && r.querySelector('.f-name')?.value) || '').trim(); }
+function fdFrom(r){ return ((r && r.querySelector('.f-from')?.value) || '').trim(); }
+function panelKindOf(name, row){
+  name = String(name || '').trim();
+  row = row || fdRowsAll().find(r => fdName(r) === name && r.dataset.kind) || null;
+  if (row && row.dataset.kind) return row.dataset.kind;
+  return /^(MCC|MCP|P)/i.test(name) ? 'P' : 'G';
+}
+function treeToggleEdit(on){
+  window.TREE_EDIT = on === undefined ? !window.TREE_EDIT : !!on;
+  const sb = document.getElementById('tree-sidebar'); if (sb) sb.classList.toggle('tree-editing', window.TREE_EDIT);
+  if (typeof syncHold === 'function') syncHold('tree', window.TREE_EDIT);
+  const b = document.getElementById('tree-edit-btn'); if (b) { b.textContent = window.TREE_EDIT ? '✔ 편집 완료' : '✎ 편집'; b.classList.toggle('edit-on', window.TREE_EDIT); }
+  if (window.TREE_EDIT && typeof treeExpandAll === 'function') treeExpandAll(true);
+  treeDecorate();
+}
+function treeDecorate(){
+  const rows = fdRowsAll();
+  document.querySelectorAll('#tree-root .tree-dp > .tree-node[data-fi]').forEach(el => {
+    const row = rows[+el.dataset.fi], name = el.dataset.dp || '';
+    const exp = row ? (row.dataset.kind || '') : '', k = panelKindOf(name, row);
+    el.classList.remove('k-P', 'k-G', 'k-E', 'k-auto'); el.classList.add('k-' + k); if (!exp) el.classList.add('k-auto');
+    let sel = el.querySelector('.tk-sel');
+    if (!sel) { sel = document.createElement('span'); sel.className = 'tk-sel'; el.appendChild(sel); }
+    sel.innerHTML = ['P', 'G', 'E'].map(x => `<b data-k="${x}" class="${k === x ? 'on' + (exp ? '' : ' auto') : ''}" title="${TK_TXT[x]}${k === x && !exp ? ' (자동 — 이름 규칙)' : ''}">${({P: '동', G: '일', E: '기'})[x]}</b>`).join('');
+    if (window.TREE_EDIT) el.title = name + ' — 성질: ' + TK_TXT[k] + (exp ? '' : ' (자동)') + ' · 꾸욱 눌러 끌면 전원(FROM) 변경 · 현재 FROM: ' + fdFrom(row);
+  });
+}
+
+// 12-02 변압기에서 바로 나가는 분전반(간선 FROM = 변압기명) — TREE 변압기 노드 아래에 표시 (기존 TREE는 저압반 아래만 그림)
+function treeTrDirect(){
+  const root = document.getElementById('tree-root'); if (!root) return;
+  const rows = fdRowsAll(), esc2 = x => String(x == null ? '' : x).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  root.querySelectorAll('.tree-node[onclick^="treeGoBank"]').forEach(el => {
+    const tr = (el.querySelector('.tn-label')?.textContent || '').trim(); if (!tr) return;
+    el.dataset.tr = tr;
+    const used = new Set(), items = [];
+    const walk = (pn, d) => { if (d > 8) return; rows.forEach((r, i) => { if (used.has(r) || fdFrom(r) !== pn || !fdName(r)) return; used.add(r); items.push({r, i, d}); walk(fdName(r), d + 1); }); };
+    walk(tr, 0);
+    if (!items.length) return;
+    let h = '<div class="tree-tr-dp">';
+    items.forEach(x => {
+      const nm = fdName(x.r), q = esc2(nm).replace(/'/g, '&#39;'), kva = +(x.r.querySelector('.f-kva')?.value) || 0;
+      h += `<div class="tree-dp" style="margin-left:${10 + x.d * 14}px"><div class="tree-node" data-lv="" data-dp="${esc2(nm)}" data-fi="${x.i}" onclick="treeNodeClick('','${q}',this,0)" title="${esc2(nm)} — 변압기 ${esc2(tr)}에서 직접 인출 · 클릭: 간선 입력 DATA 행"><span class="tn-icon"></span><span class="tn-label">${esc2(nm)}</span><span class="tn-meta">${kva ? kva.toFixed(1) + 'kVA' : ''}</span></div></div>`;
+    });
+    el.insertAdjacentHTML('afterend', h + '</div>');
+  });
+}
+(function(){
+  const _rt = window.renderTree;
+  if (typeof _rt === 'function') window.renderTree = renderTree = function(){ const r = _rt.apply(this, arguments); try { treeTrDirect(); } catch (e) { console.warn('treeTrDirect', e); } try { treeDecorate(); } catch (e) { console.warn('treeDecorate', e); } return r; };
+})();
+// 성질 버튼
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('#tree-root .tk-sel b'); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const el = b.closest('.tree-node'), row = fdRowsAll()[+el.dataset.fi]; if (!row) return;
+  const k = b.dataset.k, cur = row.dataset.kind || '';
+  row.dataset.kind = (cur === k) ? '' : k;   // 같은 버튼 다시 누르면 자동으로
+  if (k === 'E' && row.dataset.kind === 'E') {
+    const n = [...document.querySelectorAll('#input-body tr.circuit-row')].filter(r => (r.querySelector('.i-dp')?.value || '').trim() === fdName(row)).length;
+    const g = window.G0 && G0.dpInfo && G0.dpInfo(fdName(row));
+    if (n || g) tdToast(fdName(row) + ' — 기타(단독)로 지정. ' + (n ? '분기(동력) 회로 ' + n + '개' : '') + (n && g ? ' · ' : '') + (g ? '분기(일반) 계산서' : '') + '는 지우지 않고 그대로 둡니다 (간선 용량은 직접 입력).');
+  }
+  treeDecorate();
+  try { if (window.brvApply) brvApply(); } catch (x) {}
+  try { if (typeof scheduleAutoSave === 'function') scheduleAutoSave(); } catch (x) {}
+}, true);
+// 클릭 (편집모드에서는 이동 안 함)
+function treeGoFeederRow(row, el){
+  if (!row) return;
+  if (typeof selectTreeNode === 'function') selectTreeNode(el);
+  switchTab(2, document.createElement('button'));
+  if (typeof clearDPFilter === 'function') clearDPFilter();
+  try {
+    const g = rootLvNameOf(fdFrom(row));
+    if (typeof FEEDER_FOLD !== 'undefined' && FEEDER_FOLD.has(g)) FEEDER_FOLD.delete(g);
+    if (row.classList.contains('flt-hide') && typeof COLFILTER !== 'undefined' && COLFILTER.F) Object.keys(COLFILTER.F).forEach(k => { COLFILTER.F[k] = null; });
+    if (typeof applyFeederFilter === 'function') applyFeederFilter();
+  } catch (e) {}
+  document.querySelectorAll('#feeder-body tr.feeder-row.dp-flash').forEach(r => r.classList.remove('dp-flash'));
+  if (typeof scrollAndFlash === 'function') scrollAndFlash(row);
+}
+let TREE_KLAST = '';
+function treeNodeClick(lvId, dpQ, el, hasG0){
+  if (window.TREE_EDIT || TD.justDropped) return;
+  const dp = String(dpQ || '').replace(/&#39;/g, "'");
+  const row = el && el.dataset.fi !== undefined ? fdRowsAll()[+el.dataset.fi] : null;
+  const exp = row ? (row.dataset.kind || '') : '';
+  const key = lvId + '|' + dp, cur = document.querySelector('.tab-panel.active')?.id, again = TREE_KLAST === key;
+  TREE_KLAST = key;
+  if (exp === 'E' || (lvId === '' && exp !== 'G')) return treeGoFeederRow(row, el);   // 기타(단독)·변압기 직결: 간선 행
+  if (exp === 'G') {
+    const g = window.G0 && G0.dpInfo(dp);
+    if (again && cur === 'tab7') return treeGoFeederRow(row, el);   // 두 번째 클릭 = 간선 행
+    if (g) { TREE_LAST_DP = key; return G0.open(g.id, el); }
+    if (window.G0 && G0.createFor) {
+      if (!confirm(dp + ' — 성질이 부하(일반)입니다.\n분기(일반) 계산서가 아직 없습니다. 새로 만들까요?\n(FROM·전원방식·거리는 간선에서 가져옵니다)')) return treeGoFeederRow(row, el);
+      const id = G0.createFor(dp); TREE_LAST_DP = key; G0.open(id, el); return;
+    }
+  }
+  if (exp === 'P') return treeGoDP(lvId, dpQ, el);   // 부하(동력): 간선 행 ↔ 분기(동력) 회로 (개별 보기면 MCC 화면)
+  return hasG0 ? treeDPClick(lvId, dpQ, el) : treeGoDP(lvId, dpQ, el);
+}
+// ── 끌어다 놓기 ──
+const TD = {hold: null, drag: null, justDropped: false};
+function tdToast(msg, undo){
+  document.querySelectorAll('.td-toast').forEach(x => x.remove());
+  const d = document.createElement('div'); d.className = 'td-toast'; d.textContent = msg;
+  if (undo) { const b = document.createElement('button'); b.textContent = '되돌리기'; b.onclick = () => { d.remove(); undo(); }; d.appendChild(b); }
+  document.body.appendChild(d); setTimeout(() => d.remove(), undo ? 7000 : 4500);
+}
+function tdTargetOf(x, y){
+  const el = document.elementFromPoint(x, y); if (!el || !el.closest) return null;
+  const lv = el.closest('#tree-root .tree-lv-node');
+  if (lv) { const blk = lv.closest('.tree-lv-block'); const r = blk && document.querySelector(`#lv-tbody tr[data-lv="${blk.dataset.lvblock}"]`); const n = ((r && r.querySelector('.lv-name')?.value) || '').trim(); return n ? {el: lv, name: n, kind: 'lv'} : null; }
+  const trn = el.closest('#tree-root .tree-node[data-tr]');
+  if (trn) return {el: trn, name: trn.dataset.tr, kind: 'tr'};
+  const dp = el.closest('#tree-root .tree-dp > .tree-node[data-fi]');
+  if (dp) return {el: dp, name: dp.dataset.dp || '', kind: 'dp', row: fdRowsAll()[+dp.dataset.fi]};
+  return null;
+}
+function tdCheck(src, t){   // 놓을 수 있는가 → '' 또는 이유
+  if (!t || !t.name) return '놓을 곳 아님';
+  const me = fdName(src);
+  if (t.kind === 'dp' && t.row === src) return '자기 자신';
+  if (fdFrom(src) === t.name) return '지금 전원과 같음';
+  if (t.kind === 'dp') {
+    if (fdRowsAll().filter(r => fdName(r) === t.name).length > 1 && !(typeof atsStateOf === 'function' && atsStateOf(t.name) === 'Y')) return '같은 이름의 분전반이 여러 개 — FROM이 모호 (이중 전원이면 [ATS?] 지정)';
+    let cur = t.name;   // 대상의 상위 사슬에 자신이 있으면 순환
+    for (let i = 0; i < 25 && cur; i++) { if (cur === me) return '하위 분전반 위에는 놓을 수 없음(순환)'; const p = fdRowsAll().find(r => fdName(r) === cur); if (!p) break; cur = fdFrom(p); }
+    if (panelKindOf(t.name, t.row) === 'E') return '';   // 기타(단독) 아래 서브도 허용
+  }
+  return '';
+}
+function tdSetFrom(row, to){
+  const sel = row.querySelector('.f-from'); if (!sel) return false;
+  if (![...sel.options].some(o => o.value === to)) { try { sel.innerHTML = feederFromOptsHtml(row, to); } catch (e) {} }
+  if (![...sel.options].some(o => o.value === to)) { const o = document.createElement('option'); o.value = o.textContent = to; sel.appendChild(o); }
+  sel.value = to;
+  if (sel.value !== to) return false;
+  try { onFeederFromChange(sel); } catch (e) { console.warn(e); }
+  try { if (typeof autoSortDP === 'function') autoSortDP(); } catch (e) {}
+  try { if (Array.isArray(LAST_FEEDERS) && LAST_FEEDERS.length && typeof runFeederCalc === 'function') runFeederCalc(); } catch (e) { console.warn(e); }
+  try { if (typeof renderTree === 'function') renderTree(); } catch (e) {}
+  try { if (window.brvApply) brvApply(); } catch (e) {}
+  try { if (typeof scheduleAutoSave === 'function') scheduleAutoSave(); } catch (e) {}
+  return true;
+}
+function tdAutoScroll(y){   // 끌면서 TREE 위·아래 끝에 가면 자동 스크롤
+  const sb = document.getElementById('tree-sidebar'); if (!sb) return;
+  const r = sb.getBoundingClientRect(), z = 36;
+  const v = y < r.top + z ? -(r.top + z - y) : (y > r.bottom - z ? (y - (r.bottom - z)) : 0);
+  clearInterval(TD.as); TD.as = null;
+  if (v && TD.drag) TD.as = setInterval(() => { if (!TD.drag) { clearInterval(TD.as); return; } sb.scrollTop += Math.max(-18, Math.min(18, v / 2)); }, 30);
+}
+function tdEnd(){
+  clearInterval(TD.as); TD.as = null;
+  if (TD.hold) { clearTimeout(TD.hold.tm); TD.hold.el.classList.remove('td-hold'); }
+  if (TD.drag) { TD.drag.ghost.remove(); TD.drag.el.classList.remove('td-src'); if (TD.drag.over) TD.drag.over.el.classList.remove('td-ok', 'td-no'); }
+  TD.hold = null; TD.drag = null;
+}
+function tdStart(){
+  const h = TD.hold; if (!h) return;
+  const g = document.createElement('div'); g.className = 'td-ghost'; g.innerHTML = '<b></b> <i>→ 놓을 곳</i>'; g.querySelector('b').textContent = h.el.dataset.dp || '';
+  document.body.appendChild(g);
+  h.el.classList.remove('td-hold'); h.el.classList.add('td-src');
+  TD.drag = {el: h.el, row: h.row, ghost: g, over: null};
+  TD.hold = null;
+  if (navigator.vibrate) try { navigator.vibrate(15); } catch (e) {}
+}
+document.addEventListener('pointerdown', e => {
+  if (!window.TREE_EDIT || e.button > 0) return;
+  const el = e.target.closest && e.target.closest('#tree-root .tree-dp > .tree-node[data-fi]');
+  if (!el || e.target.closest('.tk-sel')) return;
+  const row = fdRowsAll()[+el.dataset.fi]; if (!row) return;
+  tdEnd();
+  el.classList.add('td-hold');
+  TD.hold = {el, row, x: e.clientX, y: e.clientY, type: e.pointerType, tm: setTimeout(tdStart, 350)};
+  try { el.setPointerCapture(e.pointerId); } catch (x) {}
+  e.preventDefault();
+});
+document.addEventListener('pointermove', e => {
+  if (TD.hold) {
+    const d = Math.hypot(e.clientX - TD.hold.x, e.clientY - TD.hold.y);
+    if (d > 8) { if (TD.hold.type === 'mouse') tdStart(); else { tdEnd(); return; } } else return;
+  }
+  if (!TD.drag) return;
+  tdAutoScroll(e.clientY);
+  const D = TD.drag; D.ghost.style.left = (e.clientX + 14) + 'px'; D.ghost.style.top = (e.clientY + 10) + 'px';
+  const t = tdTargetOf(e.clientX, e.clientY);
+  if (D.over && (!t || t.el !== D.over.el)) D.over.el.classList.remove('td-ok', 'td-no');
+  D.over = t;
+  const why = t ? tdCheck(D.row, t) : '놓을 곳 아님';
+  if (t) t.el.classList.add(why ? 'td-no' : 'td-ok');
+  D.ghost.querySelector('i').textContent = !t ? '→ 변압기·저압반·분전반 위에 놓으세요' : (why ? '✕ ' + why : '→ ' + t.name + (t.kind === 'dp' ? ' (서브분전반으로)' : (t.kind === 'tr' ? ' (변압기 직결)' : '')) + ' — 전원 변경');
+});
+document.addEventListener('pointerup', e => {
+  if (TD.hold) { tdEnd(); return; }
+  if (!TD.drag) return;
+  const D = TD.drag, t = tdTargetOf(e.clientX, e.clientY), why = t ? tdCheck(D.row, t) : 'x';
+  const row = D.row, name = fdName(row), prev = fdFrom(row);
+  tdEnd();
+  TD.justDropped = true; setTimeout(() => { TD.justDropped = false; }, 250);
+  if (!t || why) { if (t && why && why !== '지금 전원과 같음') tdToast(name + ' — ' + why); return; }
+  if (tdSetFrom(row, t.name)) tdToast(name + ' 전원: ' + (prev || '(없음)') + ' → ' + t.name, () => { if (tdSetFrom(row, prev)) tdToast(name + ' 전원을 ' + (prev || '(없음)') + '(으)로 되돌림'); });
+  else tdToast(name + ' — FROM을 ' + t.name + '(으)로 바꾸지 못했습니다');
+});
+document.addEventListener('pointercancel', tdEnd);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && (TD.drag || TD.hold)) tdEnd(); });
+setTimeout(() => { try { treeDecorate(); } catch (e) {} }, 400);
+</script>
+
+<style>
+/* 12-02 전력간선 BLOCK DIAGRAM */
+#bd-ov{position:fixed;inset:0;z-index:9000;background:rgba(20,24,28,.55);display:none}
+#bd-ov.on{display:flex;flex-direction:column}
+#bd-box{margin:18px;flex:1;display:flex;flex-direction:column;background:#fff;border:1px solid #2b3137;box-shadow:0 6px 30px rgba(0,0,0,.4);min-height:0}
+#bd-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 12px;background:#2b3137;color:#fff;font-size:12.5px}
+#bd-bar b{font-size:13.5px;margin-right:8px;letter-spacing:.02em}
+#bd-bar select,#bd-bar button{font-size:12px;padding:3px 9px;border:1px solid #56606a;background:#3a424a;color:#fff;border-radius:2px;cursor:pointer}
+#bd-bar button:hover{background:#4a535c}
+#bd-bar .sp{flex:1}
+#bd-bar .nt{font-size:11px;color:#c8ccd0}
+#bd-wrap{flex:1;overflow:auto;background:#fafafa;min-height:0}
+#bd-wrap svg{display:block;background:#fff}
+#bd-foot{padding:5px 12px;font-size:11px;color:#555;border-top:1px solid #ddd;background:#f6f6f6;line-height:1.5}
+</style>
+<script>
+/* 2026-12-02 전력간선 BLOCK DIAGRAM
+   열 순서: 특고압반 → 변압기 → 저압반 → 분전반·동력반(메인) → 서브분전반(…)   화살표 = FROM → TO
+   화살표 표기: 간선 = 간선 계산 결과 "XLPE 50㎟ 1C×4, PE 25㎟ (70C)" (BUS-DUCT는 "BUS-DUCT 800A")
+               변압기 → 저압반 = 전기실 '자동선정 배선방식'(변압기 용량 기준표) · 특고압반 → 변압기 = 설계조건 '변압기 1차 케이블'
+   보조 저압반(전원 = 다른 저압반)은 같은 열, 위 저압반 아래에 세로 화살표 */
+(function(){
+  const BW = 132, BH = 34, RP = 44, GAPC = 236, PITCH = BW + GAPC, PADX = 24, PADY = 54;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const tv = (el) => ((el && (el.value != null ? el.value : el.textContent)) || '').trim();
+  const nf = (x, d) => (+x || 0).toLocaleString('ko-KR', {minimumFractionDigits: d, maximumFractionDigits: d});
+  const KTXT = {P: '동력', G: '일반', E: '기타'};
+  function lvCable(txt){
+    txt = String(txt || '').trim(); if (!txt || txt === '—' || txt === '-') return '';
+    txt = txt.replace(/mm²/g, '㎟');
+    return /BUS/i.test(txt) ? txt : 'XLPE ' + txt;
+  }
+  function fdCable(f){
+    if (!f) return '(간선 계산 전)';
+    if (f.isBD) return 'BUS-DUCT ' + f.sz + 'A';
+    const c = f.cond || {};
+    return (f.ctype || 'XLPE') + ' ' + f.sz + '㎟ ' + (c.core || '-') + 'C×' + (c.qty || '-') + ', PE ' + (f.pe || '-') + '㎟ (' + (c.size ? c.size + 'C' : '전선관 규격 초과') + ')';
+  }
+  function model(){
+    const hvSel = document.getElementById('src-hv'), t1 = document.getElementById('tr1-cable-type');
+    const hvTxt = hvSel ? (hvSel.options[hvSel.selectedIndex]?.text || '').replace(/\s*\(.*\)\s*$/, '') : '';
+    const t1Txt = t1 ? (t1.options[t1.selectedIndex]?.text || '') : '';
+    const root = {type: 'HV', name: '특고압반', sub: hvTxt, kids: []};
+    const trBy = {}, lvBy = {};
+    document.querySelectorAll('#bank-tbody tr').forEach(r => {
+      const n = {type: 'TR', name: tv(r.querySelector('.b-name')) || 'TR-' + r.dataset.bank, sub: tv(r.querySelector('.b-kva')) + ' kVA', use: tv(r.querySelector('.b-use')), edge: t1Txt, kids: []};
+      trBy[r.dataset.bank] = n; root.kids.push(n);
+    });
+    const lvRows = [...document.querySelectorAll('#lv-tbody tr')];
+    lvRows.forEach(r => { lvBy[r.dataset.lv] = {type: 'LV', id: r.dataset.lv, name: tv(r.querySelector('.lv-name')), sub: tv(r.querySelector('.lv-kva')), edge: lvCable(tv(r.querySelector('.lv-wiring-disp'))), kids: [], vkids: []}; });
+    lvRows.forEach(r => {
+      const n = lvBy[r.dataset.lv], u = r.dataset.fromUid;
+      const up = u && typeof lvByUid === 'function' ? lvByUid(u) : null;
+      if (up && lvBy[up.dataset.lv] && up !== r) { n.vert = true; lvBy[up.dataset.lv].vkids.push(n); }
+      else { const t = trBy[tv(r.querySelector('.lv-tr-sel'))]; (t ? t.kids : root.kids).push(n); }
+    });
+    // 간선 (분전반·동력반)
+    const LF = (typeof LAST_FEEDERS !== 'undefined' && Array.isArray(LAST_FEEDERS)) ? LAST_FEEDERS : [];
+    const resOf = (name, from) => LF.find(f => String(f.name).trim() === name && String(f.from).trim() === from) || LF.find(f => String(f.name).trim() === name) || null;
+    const rows = [...document.querySelectorAll('#feeder-body tr.feeder-row')].map(r => ({r, name: tv(r.querySelector('.f-name')), from: tv(r.querySelector('.f-from')), kva: tv(r.querySelector('.f-kva'))}));
+    const used = new Set();
+    const nameIdx = {};   // 이름 → 노드(처음 것)
+    const mk = x => { const f = resOf(x.name, x.from); const k = (typeof panelKindOf === 'function') ? panelKindOf(x.name, x.r) : (/^(MCC|MCP|P)/i.test(x.name) ? 'P' : 'G');
+      return {type: 'DP', name: x.name, kind: k, auto: !x.r.dataset.kind, ats: x.r.dataset.ats || '', sub: nf(f ? f.kva : x.kva, 1) + ' kVA', edge: fdCable(f), res: f, kids: []}; };
+    const attach = (parent, pname, depth) => {
+      if (depth > 12) return;
+      rows.forEach(x => { if (used.has(x.r) || x.from !== pname || !x.name) return; used.add(x.r); const n = mk(x); parent.kids.push(n); if (!nameIdx[x.name]) nameIdx[x.name] = n; attach(n, x.name, depth + 1); });
+    };
+    Object.values(lvBy).forEach(l => attach(l, l.name, 0));
+    Object.values(trBy).forEach(t => attach(t, t.name, 0));   // 변압기 직접 연결
+    const orphan = rows.filter(x => !used.has(x.r) && x.name);
+    if (orphan.length) { const o = {type: 'LV', name: '(FROM 미지정)', sub: orphan.length + '개', edge: '', kids: [], vkids: [], noEdge: true}; orphan.forEach(x => { used.add(x.r); const n = mk(x); n.edge = 'FROM: ' + (x.from || '없음'); o.kids.push(n); }); root.kids.push(o); }
+    return root;
+  }
+  function filterModel(root, lvName){
+    if (!lvName) return root;
+    const keep = n => n.name === lvName || n.kids.some(keep) || (n.vkids || []).some(keep);
+    const cut = n => Object.assign({}, n, {kids: n.type === 'LV' && n.name === lvName ? n.kids : n.kids.filter(keep).map(cut), vkids: n.name === lvName ? (n.vkids || []) : (n.vkids || []).filter(keep).map(cut)});
+    return cut(root);
+  }
+  function layout(root){
+    let cur = 0, maxCol = 0; const all = [];
+    const place = (n, col) => {
+      n.col = col; maxCol = Math.max(maxCol, col); all.push(n);
+      const hk = n.kids, vk = n.vkids || [];
+      if (hk.length) { hk.forEach((c, i) => { const cc = c.type === 'DP' ? Math.max(col + 1, 3) : col + 1; place(c, cc); }); n.row = hk[0].row; }
+      else { n.row = cur; cur += 1; }
+      vk.forEach(c => { cur += 0.35; place(c, col); });
+      if (n.type === 'LV' && !n.vert) cur += 0.45;   // 저압반 묶음 사이 여백
+    };
+    place(root, 0);
+    all.forEach(n => { n.x = PADX + n.col * PITCH; n.y = PADY + n.row * RP; });
+    return {all, W: PADX * 2 + maxCol * PITCH + BW + 30, H: PADY + Math.max(1, cur) * RP + 20};
+  }
+  function svg(root, title){
+    const L = layout(root); let h = '';
+    const T = (x, y, s, o) => { o = o || {}; return `<text x="${x}" y="${y}" font-size="${o.fs || 10}" text-anchor="${o.a || 'start'}"${o.b ? ' font-weight="700"' : ''} fill="${o.c || '#1b1f23'}"${o.f ? ' font-family="' + o.f + '"' : ''}>${esc(s)}</text>`; };
+    const ln = (x1, y1, x2, y2, o) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${(o && o.c) || '#1b1f23'}" stroke-width="${(o && o.w) || 1}"${o && o.d ? ' stroke-dasharray="4 3"' : ''}${o && o.arr ? ' marker-end="url(#bd-ar)"' : ''}/>`;
+    const sty = n => n.type === 'HV' ? ['#fdecec', '#a33', ''] : n.type === 'TR' ? ['#eaf3ea', '#2f6b3a', ''] : n.type === 'LV' ? ['#e4e8ec', '#2b3137', n.noEdge ? '4 3' : ''] :
+      n.kind === 'P' ? ['#fff3dd', '#b07812', n.ats === '2' ? '6 4' : ''] : n.kind === 'E' ? ['#f3f3f3', '#777', n.ats === '2' ? '6 4' : ''] : ['#edf3fa', '#3e6690', n.ats === '2' ? '6 4' : ''];   // 12-02 테두리: ATS 예비만 점선 (상용·일반 = 실선)
+    // 연결선
+    L.all.forEach(p => {
+      const hk = p.kids;
+      if (hk.length) {
+        const tx = p.x + BW + 16, ys = hk.map(c => c.y + BH / 2), py = p.y + BH / 2;
+        h += ln(p.x + BW, py, tx, py, {w: 1.2});
+        if (ys.length > 1 || ys[0] !== py) h += ln(tx, Math.min(py, ...ys), tx, Math.max(...ys), {w: 1.2});
+        hk.forEach(c => {
+          const y = c.y + BH / 2, noE = c.noEdge || p.noEdge;
+          h += ln(tx, y, c.x - 2, y, {w: 1.1, arr: true, d: noE || c.ats === '2'});   // ATS 예비 간선 = 점선
+          if (c.edge) h += T(tx + 8, y - 4, c.edge, {fs: 10.5, c: c.edge.startsWith('(') ? '#c0392b' : '#14365c', f: "'Arial Narrow','Liberation Sans Narrow',Arial,sans-serif"});
+        });
+      }
+      (p.vkids || []).forEach(c => {
+        const x = p.x + 26;
+        h += ln(x, p.y + BH, x, c.y - 2, {w: 1.1, arr: true});
+        if (c.edge) h += T(x + 6, (p.y + BH + c.y) / 2 + 4, c.edge, {fs: 10, c: '#14365c', f: "'Arial Narrow','Liberation Sans Narrow',Arial,sans-serif"});
+      });
+    });
+    // 박스
+    L.all.forEach(n => {
+      const [fill, st, da] = sty(n);
+      const hh = n.type === 'HV' ? BH + 8 : BH;
+      h += `<rect x="${n.x}" y="${n.y}" width="${BW}" height="${hh}" rx="2" fill="${fill}" stroke="${st}" stroke-width="${n.type === 'LV' || n.type === 'HV' ? 1.6 : 1.1}"${da ? ' stroke-dasharray="' + da + '"' : ''}/>`;
+      h += T(n.x + BW / 2, n.y + 14, n.name, {fs: 11.5, a: 'middle', b: true});
+      const sub = n.type === 'DP' ? (n.ats ? (n.ats === '1' ? 'ATS 상용 · ' : 'ATS 예비 · ') : '') + (KTXT[n.kind] || '') + ' · ' + n.sub : (n.type === 'TR' && n.use ? n.use + ' · ' : '') + (n.sub || '');
+      h += T(n.x + BW / 2, n.y + 28, sub, {fs: 9.5, a: 'middle', c: '#444'});
+    });
+    // 열 머리
+    const heads = ['특고압반', '변압기', '저압반', '분전반 · 동력반 (메인)', '서브분전반'];
+    let maxC = 0; L.all.forEach(n => { maxC = Math.max(maxC, n.col); });
+    let hd = '';
+    for (let c = 0; c <= maxC; c++) hd += T(PADX + c * PITCH + BW / 2, 34, heads[c] || ('서브분전반 (' + (c - 3) + '단)'), {fs: 11, a: 'middle', b: true, c: '#2b3137'}) + ln(PADX + c * PITCH, 40, PADX + c * PITCH + BW, 40, {c: '#2b3137', w: 1.5});
+    const W = Math.max(L.W, 600);
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${L.H}" viewBox="0 0 ${W} ${L.H}" preserveAspectRatio="xMidYMin meet" font-family="'Malgun Gothic','맑은 고딕',sans-serif">
+<defs><marker id="bd-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1b1f23"/></marker></defs>
+${T(PADX, 16, title || '전력간선 BLOCK DIAGRAM', {fs: 12, b: true})}${hd}${h}</svg>`;
+  }
+  const BD = {lv: '', zoom: 1};
+  function ensureCalc(){
+    try { if ((typeof LAST_FEEDERS === 'undefined' || !LAST_FEEDERS || !LAST_FEEDERS.length) && document.querySelector('#feeder-body tr.feeder-row') && typeof runFeederCalc === 'function') runFeederCalc(); } catch (e) { console.warn(e); }
+  }
+  function rootLvs(){ return [...document.querySelectorAll('#lv-tbody tr')].filter(r => !r.dataset.fromUid).map(r => tv(r.querySelector('.lv-name'))).filter(Boolean); }
+  function draw(){
+    const w = document.getElementById('bd-wrap'); if (!w) return;
+    const proj = tv(document.getElementById('proj-name'));
+    w.innerHTML = svg(filterModel(model(), BD.lv), (proj ? proj + ' — ' : '') + '전력간선 BLOCK DIAGRAM' + (BD.lv ? ' (' + BD.lv + ')' : ''));
+    const s = w.querySelector('svg'); if (s) { const W0 = +s.getAttribute('width'), H0 = +s.getAttribute('height'); s.style.width = (W0 * BD.zoom) + 'px'; s.style.height = (H0 * BD.zoom) + 'px'; }
+  }
+  window.blockDiagramOpen = function(){
+    ensureCalc();
+    let ov = document.getElementById('bd-ov');
+    if (!ov) {
+      ov = document.createElement('div'); ov.id = 'bd-ov';
+      ov.innerHTML = `<div id="bd-box"><div id="bd-bar"><b>전력간선 BLOCK DIAGRAM</b>
+        범위 <select id="bd-lv"></select>
+        <button onclick="bdZoom(-1)" title="축소">－</button><button onclick="bdZoom(0)" title="100%">100%</button><button onclick="bdZoom(1)" title="확대">＋</button>
+        <button onclick="bdRedraw(true)" title="간선 계산을 다시 하고 그림">⟳ 다시 계산·그리기</button>
+        <span class="sp"></span>
+        <button onclick="bdPrint()" title="저압반별 A3 가로 1장씩 (범위를 고르면 그 저압반만)">🖨 인쇄</button>
+        <button onclick="bdSaveSvg()" title="SVG 파일로 저장 (AutoCAD·일러스트에서 열기)">⬇ SVG</button>
+        <button onclick="bdClose()">✕ 닫기</button></div>
+        <div id="bd-wrap"></div>
+        <div id="bd-foot">화살표 = FROM → TO · 간선 표기 = 간선 계산 결과(도체 굵기·코어×가닥, 보호도체 PE, 후강전선관) · 변압기 → 저압반 = 전기실 '자동선정 배선방식'(변압기 용량 기준, PE·전선관 미산정) · 특고압반 → 변압기 = 설계조건 '변압기 1차 케이블' · 박스 색: <span style="color:#b07812">■</span> 부하(동력) <span style="color:#3e6690">■</span> 부하(일반) <span style="color:#777">■</span> 기타(단독) · 테두리 실선 = 상용·일반, 점선 = ATS 예비 — TREE [✎ 편집]에서 변경</div></div>`;
+      document.body.appendChild(ov);
+      ov.addEventListener('click', e => { if (e.target === ov) bdClose(); });
+      document.getElementById('bd-lv').addEventListener('change', e => { BD.lv = e.target.value; draw(); });
+    }
+    const sel = document.getElementById('bd-lv');
+    sel.innerHTML = '<option value="">전체</option>' + rootLvs().map(n => `<option${n === BD.lv ? ' selected' : ''}>${esc(n)}</option>`).join('');
+    if (BD.lv && !rootLvs().includes(BD.lv)) BD.lv = '';
+    ov.classList.add('on'); draw();
+  };
+  window.bdClose = () => { const ov = document.getElementById('bd-ov'); if (ov) ov.classList.remove('on'); };
+  window.bdZoom = d => { BD.zoom = d === 0 ? 1 : Math.max(0.3, Math.min(2.5, BD.zoom * (d > 0 ? 1.2 : 1 / 1.2))); draw(); };
+  window.bdRedraw = calc => { if (calc) { try { runFeederCalc(); } catch (e) {} } draw(); };
+  window.bdSvgOf = lv => svg(filterModel(model(), lv || ''), '전력간선 BLOCK DIAGRAM');
+  window.bdSaveSvg = function(){
+    const s = document.querySelector('#bd-wrap svg'); if (!s) return;
+    const c = s.cloneNode(true); c.style.width = ''; c.style.height = '';
+    const b = new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + c.outerHTML], {type: 'image/svg+xml'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b);
+    a.download = ((tv(document.getElementById('proj-name')) || 'KEC') + '_BLOCK_DIAGRAM' + (BD.lv ? '_' + BD.lv : '') + '.svg').replace(/[\\/:*?"<>|]/g, '_'); a.click();
+  };
+  window.bdPrint = function(){
+    const proj = tv(document.getElementById('proj-name'));
+    const list = BD.lv ? [BD.lv] : rootLvs();
+    const m = model(), pages = list.map(n => svg(filterModel(m, n), (proj ? proj + ' — ' : '') + '전력간선 BLOCK DIAGRAM (' + n + ')'));
+    if (m.kids.some(k => k.name === '(FROM 미지정)')) pages.push(svg(filterModel(m, '(FROM 미지정)'), '전력간선 BLOCK DIAGRAM (FROM 미지정)'));
+    const w = window.open('', '_blank', 'width=1300,height=900'); if (!w) { alert('팝업이 차단되었습니다. 이 페이지의 팝업을 허용하세요.'); return; }
+    w.document.open();
+    w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>${esc((proj || 'KEC') + '_BLOCK_DIAGRAM')}</title><style>@page{size:A3 landscape;margin:10mm} body{margin:0} .pg{width:400mm;height:276mm;display:flex;align-items:flex-start;justify-content:center;page-break-after:always;break-after:page;overflow:hidden} .pg:last-child{page-break-after:auto;break-after:auto} .pg svg{width:100%!important;height:100%!important}</style></head><body>${pages.map(p => '<div class="pg">' + p + '</div>').join('')}<script>setTimeout(function(){window.print();},500);<\/script></body></html>`);
+    w.document.close();
+  };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('bd-ov')?.classList.contains('on')) bdClose(); });
+})();
+</script>
+
+<style>#lv-card:not(.lv-editing) .lv-ed{display:none!important}</style>
+<script>
+/* 12-02 전기실 > 저압반 구성: [✎ 편집]을 눌러야 [＋ 저압반 추가]·▲▼·✕ 표시 */
+function lvToggleEdit(on){
+  const c = document.getElementById('lv-card'); if (!c) return;
+  const v = on === undefined ? !c.classList.contains('lv-editing') : !!on;
+  c.classList.toggle('lv-editing', v);
+  if (typeof syncHold === 'function') syncHold('lv', v);
+  const b = document.getElementById('lv-edit-btn'); if (b) { b.textContent = v ? '✔ 편집 완료' : '✎ 편집'; b.classList.toggle('edit-on', v); }
+}
+</script>
+
+<style>
+/* 12-02 연결 점검 */
+#cc-ov{position:fixed;inset:0;z-index:9000;background:rgba(20,24,28,.5);display:none;align-items:flex-start;justify-content:center}
+#cc-ov.on{display:flex}
+#cc-box{margin-top:60px;width:min(980px,94vw);max-height:calc(100vh - 100px);display:flex;flex-direction:column;background:#fff;border:1px solid #2b3137;box-shadow:0 6px 30px rgba(0,0,0,.4)}
+#cc-bar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#2b3137;color:#fff;font-size:12.5px}
+#cc-bar b{font-size:13.5px}
+#cc-bar .sp{flex:1}
+#cc-bar button{font-size:12px;padding:3px 10px;border:1px solid #56606a;background:#3a424a;color:#fff;border-radius:2px;cursor:pointer}
+#cc-body{overflow:auto;padding:10px 14px 14px;font-size:12.5px}
+.cc-sum{margin:2px 0 10px;padding:7px 10px;border-radius:3px;font-size:12.5px}
+.cc-sum.ok{background:#eaf5ec;color:#1d5a2c;border:1px solid #b9dcc0}
+.cc-sum.ng{background:#fdecec;color:#8a1f1f;border:1px solid #f0b9b9}
+.cc-sec{margin:8px 0;border:1px solid #ddd;border-radius:3px}
+.cc-sec > summary{cursor:pointer;padding:6px 10px;background:#f6f6f6;font-weight:600;list-style:none;display:flex;gap:8px;align-items:center}
+.cc-sec > summary::-webkit-details-marker{display:none}
+.cc-sec > summary::before{content:'▸';color:#888}
+.cc-sec[open] > summary::before{content:'▾'}
+.cc-sec .n{font-family:var(--mono,monospace);font-size:11.5px;padding:0 6px;border-radius:9px;color:#fff}
+.cc-sec.err .n{background:#c0392b}.cc-sec.warn .n{background:#c98a1a}.cc-sec.ok .n{background:#4a8a5a}
+.cc-sec .why{font-weight:400;color:#666;font-size:11.5px}
+.cc-sec ul{margin:0;padding:4px 10px 8px 26px}
+.cc-sec li{padding:2px 0;line-height:1.5}
+.cc-sec li a{color:#14365c;cursor:pointer;text-decoration:underline dotted}
+.cc-sec li .hint{color:#a06c10;font-size:11.5px;margin-left:6px}
+#cc-btn .cc-badge{display:inline-block;min-width:16px;margin-left:4px;padding:0 4px;border-radius:8px;background:#c0392b;color:#fff;font-size:10.5px;line-height:15px;text-align:center}
+#cc-btn .cc-badge.zero{background:#4a8a5a}
+</style>
+<script>
+/* 2026-12-02 [⚠ 연결 점검] — 저압반·간선·분기(동력)·분기(일반) 사이 전원 연결 누락·불일치 점검
+   오류(빨강): 간선 FROM 비어 있음/없는 이름 · 간선 순환 · 저압반 전원 없음 · 동력 회로 PNL. NAME 비어 있음/간선에 없음 · 분기(일반) 분전반이 간선에 없음
+              · 같은 반이 분기(동력)·분기(일반)에 모두 있음(부하 이중 반영) · 같은 이름 간선이 여러 개인데 분기 회로가 붙음(어느 간선인지 모호)
+   참고(노랑): 분기 계산서 없는 간선(성질 기타(단독) 제외) · 분전반 없는 저압반 · 같은 이름 간선(분기 회로 없음)
+   이름 불일치 후보(LB1-1 ↔ LB1-1A 등)는 표시만, 자동 수정 안 함 */
+(function(){
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const tv = el => ((el && (el.value != null ? el.value : el.textContent)) || '').trim();
+  const norm = s => String(s || '').toUpperCase().replace(/[\s\-_.()]/g, '');
+  function lev(a, b){ const m = a.length, n = b.length; if (Math.abs(m - n) > 2) return 9; const d = Array.from({length: m + 1}, (_, i) => [i]); for (let j = 1; j <= n; j++) d[0][j] = j;
+    for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[m][n]; }
+  function similar(name, pool){   // 앞부분 일치(LB1-1 ↔ LB1-1A)·대소문자·기호 차이 우선, 없으면 한 글자 차이
+    const a = norm(name); if (!a) return [];
+    const L = [...new Set(pool)].filter(p => p !== name).map(p => ({p, b: norm(p)})).filter(x => x.b);
+    const pre = L.filter(x => x.b === a || ((x.b.startsWith(a) || a.startsWith(x.b)) && Math.min(a.length, x.b.length) >= 3));
+    return (pre.length ? pre : L.filter(x => lev(a, x.b) <= 1)).map(x => x.p).slice(0, 3);
+  }
+  const NAV = [];   // 클릭 이동 함수
+  const link = (txt, fn) => { NAV.push(fn); return `<a data-cc="${NAV.length - 1}">${esc(txt)}</a>`; };
+  function goFeeder(r){ ccClose(); if (typeof treeGoFeederRow === 'function') treeGoFeederRow(r, null); }
+  function goCirc(r, dp){ ccClose(); switchTab(3, document.createElement('button')); if (typeof clearDPFilter === 'function') clearDPFilter();
+    if (window.BRV && BRV.mode === 'one' && window.brPick) { brPick(dp || '(미지정)'); return; } if (typeof scrollAndFlash === 'function') scrollAndFlash(r); }
+  function goG0(id){ ccClose(); if (window.G0) G0.open(id, null); }
+  function goLV(r){ ccClose(); switchTab(1, document.createElement('button')); if (typeof scrollAndFlash === 'function') scrollAndFlash(r); }
+  function run(){
+    NAV.length = 0;
+    const banks = [...document.querySelectorAll('#bank-tbody tr')].map(r => ({r, id: r.dataset.bank, name: tv(r.querySelector('.b-name'))}));
+    const lvs = [...document.querySelectorAll('#lv-tbody tr')].map(r => ({r, id: r.dataset.lv, name: tv(r.querySelector('.lv-name')), tr: tv(r.querySelector('.lv-tr-sel')), up: r.dataset.fromUid || ''}));
+    const fds = [...document.querySelectorAll('#feeder-body tr.feeder-row')].map(r => ({r, name: tv(r.querySelector('.f-name')), from: tv(r.querySelector('.f-from')), kva: tv(r.querySelector('.f-kva')), kind: r.dataset.kind || '', cid: tv(r.querySelector('.f-cid'))}));
+    const circ = [...document.querySelectorAll('#input-body tr.circuit-row')].map(r => ({r, name: tv(r.querySelector('.i-name')), dp: tv(r.querySelector('.i-dp')), no: tv(r.querySelector('.col-cno')).replace(/^[—–-]+$/, '')}));
+    const g0 = (window.G0 && G0.state && G0.state.panels || []).map(p => ({id: p.id, name: (p.name || '').trim(), from: (p.from || '').trim(), n: (p.circuits || []).filter(c => !c.loadOnly).length}));
+    const fNames = fds.map(f => f.name).filter(Boolean), fSet = new Set(fNames);
+    const roots = new Set([...lvs.map(l => l.name), ...banks.map(b => b.name)]);
+    const brDp = new Set(circ.map(c => c.dp).filter(Boolean)), g0Dp = new Set(g0.map(p => p.name).filter(Boolean));
+    const cnt = {}; fNames.forEach(n => { cnt[n] = (cnt[n] || 0) + 1; });
+    const S = [];   // {lv:'err'|'warn', t, why, items:[html]}
+    const sec = (lv, t, why, items) => S.push({lv, t, why, items});
+    const fdLbl = f => (f.cid ? f.cid + ' ' : '') + (f.name || '(이름 없음)');
+    // 저압반
+    sec('err', '저압반 — 전원(변압기·상위 저압반) 없음', '전기실 저압반 구성의 전원(FROM)', lvs.filter(l => !l.up && !banks.some(b => String(b.id) === String(l.tr))).map(l => link(l.name || '(이름 없음)', () => goLV(l.r))));
+    // 간선 FROM
+    sec('err', '간선 — FROM 비어 있음', '간선 입력 DATA의 전원(From)', fds.filter(f => f.name && !f.from).map(f => link(fdLbl(f), () => goFeeder(f.r))));
+    sec('err', '간선 — FROM이 없는 이름', '저압반·변압기·다른 분전반 어디에도 없는 FROM', fds.filter(f => f.from && !roots.has(f.from) && !fSet.has(f.from)).map(f => {
+      const s = similar(f.from, [...roots, ...fNames]); return link(fdLbl(f) + ' ← ' + f.from, () => goFeeder(f.r)) + (s.length ? `<span class="hint">비슷한 이름: ${esc(s.join(', '))}</span>` : ''); }));
+    // 순환
+    const cyc = fds.filter(f => { let cur = f.from; for (let i = 0; i < 30 && cur; i++) { if (cur === f.name) return true; if (roots.has(cur)) return false; const p = fds.find(x => x.name === cur); if (!p) return false; cur = p.from; } return false; });
+    sec('err', '간선 — 순환 연결', 'FROM을 따라 올라가면 자기 자신으로 돌아옴', cyc.map(f => link(fdLbl(f) + ' ← ' + f.from, () => goFeeder(f.r))));
+    // 분기(동력)
+    sec('err', '분기(동력) — PNL. NAME 비어 있음', '간선에 부하가 반영되지 않음', circ.filter(c => !c.dp && c.name).map(c => link((c.no ? c.no + ' ' : '') + c.name, () => goCirc(c.r, ''))));
+    const brMiss = [...brDp].filter(d => !fSet.has(d));
+    sec('err', '분기(동력) — PNL. NAME이 간선에 없음', '간선 입력 DATA에 같은 이름 행이 없음', brMiss.map(d => { const rs = circ.filter(c => c.dp === d), s = similar(d, fNames);
+      return link(d + ' (회로 ' + rs.length + '개)', () => goCirc(rs[0].r, d)) + (s.length ? `<span class="hint">비슷한 간선: ${esc(s.join(', '))}</span>` : ''); }));
+    // 분기(일반)
+    sec('err', '분기(일반) — 분전반이 간선에 없음', '부하 합계가 간선에 반영되지 않음', g0.filter(p => p.name && !fSet.has(p.name)).map(p => { const s = similar(p.name, fNames);
+      return link(p.name + ' (FROM ' + (p.from || '-') + ', 회로 ' + p.n + '개)', () => goG0(p.id)) + (s.length ? `<span class="hint">비슷한 간선: ${esc(s.join(', '))} — 같은 반이면 이름을 맞추세요</span>` : ''); }));
+    sec('err', '분기(일반) — 분전반명 비어 있음', '', g0.filter(p => !p.name).map(p => link('(이름 없음) 회로 ' + p.n + '개', () => goG0(p.id))));
+    // 이중 반영
+    sec('err', '같은 반이 분기(동력)·분기(일반)에 모두 있음', '부하가 간선에 두 번 반영될 수 있음', [...brDp].filter(d => g0Dp.has(d)).map(d => { const p = g0.find(x => x.name === d), rs = circ.filter(c => c.dp === d);
+      return link(d + ' — 분기(동력) 회로 ' + rs.length + '개', () => goCirc(rs[0].r, d)) + ' · ' + link('분기(일반) 계산서', () => goG0(p.id)); }));
+    // 같은 이름
+    const dupsAll = Object.keys(cnt).filter(k => cnt[k] > 1);
+    const atsSt = k => (typeof atsStateOf === 'function') ? atsStateOf(k) : '';
+    // 이름·FROM이 모두 같은 행 = 단순 중복(이중 전원 아님)
+    const sameFrom = [];
+    dupsAll.forEach(k => { const c = {}; fds.filter(f => f.name === k).forEach(f => { c[f.from] = (c[f.from] || 0) + 1; }); Object.keys(c).forEach(fr => { if (c[fr] > 1) sameFrom.push({k, fr, n: c[fr]}); }); });
+    sec('err', '간선 중복 — 이름·FROM이 모두 같은 행', '같은 간선이 두 번 입력됨(이중 전원 아님) — 간선 [✎ 편집모드]에서 한 행 ✕ 삭제', sameFrom.map(x => x.k + ' ← ' + (x.fr || '-') + ' ' + x.n + '행' + ' <span class="hint">분기(동력) 회로 ' + circ.filter(c => c.dp === x.k).length + '개 · 분기(일반) 계산서 ' + (g0Dp.has(x.k) ? '있음' : '없음') + '</span> : ' + fds.filter(f => f.name === x.k && f.from === x.fr).map((f, i) => link((i + 1) + '번째 행' + (f.cid ? ' (' + f.cid + ')' : '') + ' ' + (+f.kva || 0) + ' kVA', () => goFeeder(f.r))).join(' · ')));
+    const multiFrom = k => new Set(fds.filter(f => f.name === k).map(f => f.from)).size > 1;
+    const atsOk = dupsAll.filter(k => atsSt(k) === 'Y' && multiFrom(k)), dups = dupsAll.filter(k => atsSt(k) !== 'Y' && multiFrom(k));
+    const fl = k => fds.filter(f => f.name === k).map(f => link('FROM ' + (f.from || '-') + (f.r.dataset.ats === '1' ? ' (상용)' : f.r.dataset.ats === '2' ? ' (예비)' : ''), () => goFeeder(f.r))).join(' · ');
+    sec('err', '같은 이름 간선에 분기 회로가 붙음', "어느 간선(FROM)의 부하인지 모호 — 이중 전원 한 면이면 TREE [✎ 편집]에서 [ATS?] 지정", dups.filter(k => brDp.has(k) || g0Dp.has(k)).map(k => k + ' : ' + fl(k)));
+    sec('warn', '같은 이름 간선 (분기 회로 없음)', "이중 전원 한 면이면 TREE [✎ 편집]에서 [ATS?] 지정 · 별개 반이면 이름을 다르게", dups.filter(k => !brDp.has(k) && !g0Dp.has(k)).map(k => k + ' : ' + fl(k) + (atsSt(k) === 'PART' ? '<span class="hint">ATS 지정이 일부만 됨</span>' : '')));
+    sec('info', '이중 전원(ATS) 분전반', '상용 간선 기준으로 분기 회로·FROM 연결 · 부하는 상용·예비 간선 모두에 반영', atsOk.map(k => k + ' : ' + fl(k)));
+    sec('warn', '분기 계산서 없는 간선 (용량만 입력)', "용량만 쓰는 반이면 TREE [✎ 편집]에서 '기타'로 지정하면 목록에서 빠짐", fds.filter(f => f.name && f.kind !== 'E' && !brDp.has(f.name) && !g0Dp.has(f.name)).map(f => link(fdLbl(f) + ' · ' + (+f.kva || 0) + ' kVA', () => goFeeder(f.r)) + ((+f.kva || 0) <= 0 ? '<span class="hint">용량 0</span>' : '')));
+    sec('warn', '분전반 없는 저압반', '간선 FROM으로 쓰이지 않고 아래 저압반도 없음', lvs.filter(l => !fds.some(f => f.from === l.name) && !lvs.some(x => x.up && x !== l && typeof lvByUid === 'function' && lvByUid(x.up) === l.r)).map(l => link(l.name, () => goLV(l.r))));
+    return {S, nErr: S.filter(s => s.lv === 'err').reduce((a, s) => a + s.items.length, 0), nWarn: S.filter(s => s.lv === 'warn').reduce((a, s) => a + s.items.length, 0), n: {lv: lvs.length, fd: fds.length, circ: circ.length, g0: g0.length}};
+  }
+  function render(){
+    const R = run(), b = document.getElementById('cc-body'); if (!b) return R;
+    let h = `<div class="cc-sum ${R.nErr ? 'ng' : 'ok'}">${R.nErr ? '오류 ' + R.nErr + '건' : '연결 오류 없음'} · 참고 ${R.nWarn}건 — 점검 대상: 저압반 ${R.n.lv} · 간선 ${R.n.fd} · 분기(동력) 회로 ${R.n.circ} · 분기(일반) 분전반 ${R.n.g0}</div>`;
+    R.S.forEach(s => {
+      const lv = s.lv === 'info' ? 'ok' : (s.items.length ? s.lv : 'ok');
+      if (!s.items.length && (s.lv === 'warn' || s.lv === 'info')) return;
+      h += `<details class="cc-sec ${lv}"${s.items.length && s.lv === 'err' ? ' open' : ''}><summary><span class="n">${s.items.length}</span>${esc(s.t)}${s.why ? ' <span class="why">— ' + esc(s.why) + '</span>' : ''}</summary>${s.items.length ? '<ul>' + s.items.map(x => '<li>' + x + '</li>').join('') + '</ul>' : ''}</details>`;
+    });
+    b.innerHTML = h; badge(R); return R;
+  }
+  function badge(R){
+    const btn = document.getElementById('cc-btn'); if (!btn) return; R = R || run();
+    let s = btn.querySelector('.cc-badge'); if (!s) { s = document.createElement('span'); s.className = 'cc-badge'; btn.appendChild(s); }
+    s.textContent = R.nErr ? R.nErr : '✓'; s.classList.toggle('zero', !R.nErr);
+    btn.title = '연결 점검 — 오류 ' + R.nErr + '건 · 참고 ' + R.nWarn + '건 (전체 계산 실행 때 갱신)';
+  }
+  window.ccOpen = function(){
+    let ov = document.getElementById('cc-ov');
+    if (!ov) {
+      ov = document.createElement('div'); ov.id = 'cc-ov';
+      ov.innerHTML = `<div id="cc-box"><div id="cc-bar"><b>⚠ 연결 점검</b><span>저압반 · 간선 · 분기(동력) · 분기(일반) 전원 연결</span><span class="sp"></span><button onclick="ccRun()">⟳ 다시 점검</button><button onclick="ccClose()">✕ 닫기</button></div><div id="cc-body"></div></div>`;
+      document.body.appendChild(ov);
+      ov.addEventListener('click', e => { if (e.target === ov) ccClose(); const a = e.target.closest && e.target.closest('a[data-cc]'); if (a) { const f = NAV[+a.dataset.cc]; if (f) f(); } });
+    }
+    ov.classList.add('on'); render();
+  };
+  window.ccRun = render;
+  window.ccClose = () => { const ov = document.getElementById('cc-ov'); if (ov) ov.classList.remove('on'); };
+  window.ccBadge = () => { try { badge(); } catch (e) {} };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('cc-ov')?.classList.contains('on')) ccClose(); });
+  // 전체 계산(간선 계산) 뒤 버튼 숫자 갱신
+  const _rf = window.runFeederCalc;
+  if (typeof _rf === 'function') window.runFeederCalc = runFeederCalc = function(){ const r = _rf.apply(this, arguments); clearTimeout(window._ccT); window._ccT = setTimeout(window.ccBadge, 200); return r; };
+  setTimeout(window.ccBadge, 1500);
+})();
+</script>
+
+<style>/* 12-02 서브분전반 자동 회로 */
+#cbody tr.sub-auto td{background:#eef5e9!important}
+#cbody tr.sub-auto td.nm{font-weight:600;color:#2f5a1e}
+#cbody tr.sub-auto td.nm::after{content:' (서브)';font-weight:400;font-size:10px;color:#5a7a3a}
+</style>
+<style>/* 12-02 분기(일반) 회로번호 칸 38→58px */ .g0-tbl th.c-no{width:58px!important;min-width:58px!important} .g0-tbl td.cno{width:58px!important;min-width:58px!important} .g0-tbl td.cno input{min-width:52px}</style>
+<style>
+/* 12-02 이중 전원(ATS) 분전반 */
+.tk-sel i.ats-chip{font-style:normal;font-size:10px;line-height:15px;padding:0 3px;margin-left:3px;border:1px dashed #6a7a8a;color:#9aa5ae;border-radius:2px;cursor:pointer}
+.tk-sel i.ats-chip.a1{border:1px solid #2f8a5a;background:#2f8a5a;color:#fff}
+.tk-sel i.ats-chip.a2{border:1px solid #5a6a8a;background:#3a4a66;color:#dfe6f0}
+.tree-dp > .tree-node.ats-1 .tn-label::after{content:' ⇄상용';font-size:9.5px;color:#7fd0a0}
+.tree-dp > .tree-node.ats-2 .tn-label::after{content:' ⇄예비';font-size:9.5px;color:#9fb4d4}
+#tree-sidebar.tree-editing .tree-dp > .tree-node .tn-label::after{content:''}
+.ats-tag{display:inline-block;margin:0 3px;padding:0 3px;font-size:9.5px;line-height:14px;border-radius:2px;vertical-align:middle;white-space:nowrap}
+.ats-tag.a1{background:#e3f4ea;color:#1f6a40;border:1px solid #9fd0b4}
+.ats-tag.a2{background:#e6ecf6;color:#33507a;border:1px solid #a8bcdc}
+.ats-tag.a0{background:#fff;color:#8a6a2a;border:1px dashed #c9a35a}
+.ats-tag.clk,.ats-tag[data-ats-row]{cursor:pointer}
+</style>
+<script>
+/* 2026-12-02 이중 전원(ATS) 분전반 — 같은 이름 간선 행(FROM만 다름)을 한 면으로 지정
+   data-ats: 1 = 상용, 2 = 예비 · 지정: TREE [✎ 편집]에서 같은 이름 분전반 노드의 [ATS?] → 누른 행 = 상용, 나머지 = 예비 · [예비] 누르면 상용으로 교체 · [상용] 누르면 해제
+   반영: 연결 점검(같은 이름 오류 제외) · 끌어다 놓기(ATS 반 위로 서브 허용) · 분기(동력) 소속 저압반·분기(일반) FROM = 상용 간선 · BLOCK DIAGRAM 표시
+   부하는 상용·예비 간선 모두에 같은 값(변압기 용량도 양쪽 계통에 포함 — 예비 전원이 전체 부하를 받는 전제) */
+function atsRowsOf(name){ name = String(name || '').trim(); return [...document.querySelectorAll('#feeder-body tr.feeder-row')].filter(r => ((r.querySelector('.f-name')?.value) || '').trim() === name); }
+function atsStateOf(name){ const L = atsRowsOf(name); if (L.length < 2) return ''; const n = L.filter(r => r.dataset.ats).length; return n === L.length && L.some(r => r.dataset.ats === '1') ? 'Y' : (n ? 'PART' : ''); }
+function atsSet(row, mode){   // mode: 'main' = 이 행 상용·나머지 예비 / 'off' = 해제
+  const L = atsRowsOf(((row.querySelector('.f-name')?.value) || '').trim());
+  L.forEach(r => { r.dataset.ats = mode === 'off' ? '' : (r === row ? '1' : '2'); });
+  try { if (typeof autoSortDP === 'function') autoSortDP(); } catch (e) {}
+  try { if (typeof renderTree === 'function') renderTree(); } catch (e) {}
+  try { if (window.G0 && G0.state && typeof G0.onFeederCalc === 'function') G0.onFeederCalc(); } catch (e) {}
+  try { if (typeof ccBadge === 'function') ccBadge(); } catch (e) {}
+  try { if (typeof scheduleAutoSave === 'function') scheduleAutoSave(); } catch (e) {}
+}
+(function(){
+  const _td = window.treeDecorate;
+  window.treeDecorate = treeDecorate = function(){
+    const r0 = _td ? _td.apply(this, arguments) : undefined;
+    const rows = [...document.querySelectorAll('#feeder-body tr.feeder-row')], cnt = {}, frs = {};
+    rows.forEach(r => { const n = ((r.querySelector('.f-name')?.value) || '').trim(); if (n) { cnt[n] = (cnt[n] || 0) + 1; (frs[n] = frs[n] || new Set()).add(((r.querySelector('.f-from')?.value) || '').trim()); } });
+    Object.keys(cnt).forEach(n => { if (frs[n].size < 2) cnt[n] = 1; });   // FROM이 모두 같으면 단순 중복 — ATS 대상 아님
+    document.querySelectorAll('#tree-root .tree-dp > .tree-node[data-fi]').forEach(el => {
+      const row = rows[+el.dataset.fi], name = el.dataset.dp || '', a = row ? (row.dataset.ats || '') : '';
+      el.classList.remove('ats-1', 'ats-2'); if (a) el.classList.add('ats-' + a);
+      const sel = el.querySelector('.tk-sel'); if (!sel || !row || (cnt[name] || 0) < 2) return;
+      const i = document.createElement('i'); i.className = 'ats-chip' + (a ? ' a' + a : '');
+      i.textContent = a === '1' ? '상용' : (a === '2' ? '예비' : 'ATS?');
+      i.title = a === '1' ? '이중 전원(ATS) 상용 — 누르면 ATS 해제' : (a === '2' ? '이중 전원(ATS) 예비 — 누르면 이 간선을 상용으로' : '같은 이름 분전반이 ' + cnt[name] + '개 — 이중 전원(ATS) 한 면이면 누르세요 (이 간선 = 상용, 나머지 = 예비)');
+      sel.appendChild(i);
+    });
+    // 간선 입력 DATA 비고 칸: 같은 이름 간선이면 [ATS?]/[ATS 상용]/[ATS 예비] — 눌러서 지정 (TREE와 같은 동작)
+    rows.forEach(r => {
+      const nm = r.querySelector('.f-name'); if (!nm) return;
+      const n = (nm.value || '').trim(), dup = (cnt[n] || 0) > 1, a = r.dataset.ats || '';
+      const cell = r.cells[r.cells.length - 1];   // 12-02 비고 칸에 표시 (PNL. NAME 옆 → 비고)
+      nm.parentNode.querySelectorAll('.ats-tag').forEach(x => x.remove());
+      let t = cell && cell.querySelector('.ats-tag');
+      if (!dup && !a) { if (t) t.remove(); return; }
+      if (!t) { t = document.createElement('span'); cell.insertBefore(t, cell.firstChild); }
+      t.className = 'ats-tag ' + (a ? 'a' + a : 'a0') + (dup ? ' clk' : '');
+      t.textContent = a === '1' ? 'ATS 상용' : (a === '2' ? 'ATS 예비' : 'ATS?');
+      t.title = !dup ? '이중 전원(ATS) 지정이 남아 있지만 같은 이름 간선이 없음 — 누르면 해제' : (a === '1' ? '이중 전원(ATS) 상용 — 누르면 ATS 해제' : (a === '2' ? '이중 전원(ATS) 예비 — 누르면 이 간선을 상용으로' : '같은 이름 간선 ' + cnt[n] + '개 — 이중 전원(ATS) 한 면이면 누르세요 (이 간선 = 상용, 나머지 = 예비)'));
+      t.dataset.atsRow = '1';
+    });
+    return r0;
+  };
+  document.addEventListener('click', e => {
+    const i = e.target.closest && e.target.closest('#tree-root .tk-sel i.ats-chip'); if (!i) return;
+    e.preventDefault(); e.stopPropagation();
+    const el = i.closest('.tree-node'), row = [...document.querySelectorAll('#feeder-body tr.feeder-row')][+el.dataset.fi]; if (!row) return;
+    const a = row.dataset.ats || '', nm = el.dataset.dp || '';
+    if (a === '1') { if (confirm(nm + ' — 이중 전원(ATS) 지정을 해제할까요?')) atsSet(row, 'off'); return; }
+    atsSet(row, 'main');
+    if (typeof tdToast === 'function') tdToast(nm + ' — 이중 전원(ATS): 상용 = FROM ' + (row.querySelector('.f-from')?.value || '-') + ', 나머지 = 예비');
+  }, true);
+  document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('#tree-root .tk-sel i.ats-chip')) e.stopPropagation(); }, true);
+  document.addEventListener('click', e => {
+    const t = e.target.closest && e.target.closest('#feeder-body .ats-tag'); if (!t) return;
+    e.preventDefault(); e.stopPropagation();
+    const row = t.closest('tr.feeder-row'); if (!row) return;
+    const nm = ((row.querySelector('.f-name')?.value) || '').trim(), a = row.dataset.ats || '', dup = atsRowsOf(nm).length > 1;
+    if (!dup || a === '1') { if (confirm(nm + ' — 이중 전원(ATS) 지정을 해제할까요?')) atsSet(row, 'off'); return; }
+    atsSet(row, 'main');
+    if (typeof tdToast === 'function') tdToast(nm + ' — 이중 전원(ATS): 상용 = FROM ' + (row.querySelector('.f-from')?.value || '-') + ', 나머지 = 예비');
+  }, true);
+  setTimeout(() => { try { treeDecorate(); } catch (e) {} }, 500);
+})();
+</script>
+<style>#lv-tbody tr.lv-moved td{animation:lvmv .6s ease}@keyframes lvmv{0%{background:#ffe9b8}100%{background:transparent}}</style>
+
+<style>
+#sync-hold-tag{display:none;margin-left:8px;padding:2px 8px;font-size:11px;border-radius:2px;background:#6a5420;color:#ffe2a8;white-space:nowrap}
+#sync-hold-tag.on{display:inline-block}
+</style>
+<script>
+/* 2026-12-02 편집 모드 중 계산서 간 연동 보류
+   TREE·저압반 구성·분기(동력) 회로 편집·분기(일반) 회로 편집 중에는 저압반 순서·간선 FROM·분기 부하 → 간선 계산 같은 무거운 연동을 미루고,
+   마지막 편집 모드의 [편집 완료] 때 한 번에: 저압반 연결 → 간선 블록·정렬 → 공통(단락) → 분기(동력) 정렬·계산 → 간선 계산 → 분기(일반) 연동 → TREE */
+window.SYNC = {hold: 0, modes: new Set(), dirty: false};
+function syncTag(){
+  let t = document.getElementById('sync-hold-tag');
+  if (!t) { const g = document.getElementById('cc-btn'); if (!g) return; t = document.createElement('span'); t.id = 'sync-hold-tag'; g.after(t); }
+  t.classList.toggle('on', SYNC.hold > 0);
+  t.textContent = '편집 중 — 연동 보류' + (SYNC.dirty ? ' (변경 있음)' : '');
+  t.title = '편집 모드가 켜져 있는 동안 계산서 간 연동(간선 계산 등)을 미룹니다. [편집 완료]를 누르면 한 번에 반영합니다. 켜진 편집: ' + [...SYNC.modes].join(', ');
+}
+function syncHold(mode, on){
+  if (on) SYNC.modes.add(mode); else SYNC.modes.delete(mode);
+  SYNC.hold = SYNC.modes.size;
+  if (!SYNC.hold && SYNC.dirty) syncFlush(); else syncTag();
+}
+async function syncFlush(){
+  SYNC.dirty = false;
+  const step = async (msg, fn) => { try { if (typeof __ldMsg === 'function') __ldMsg(msg); await new Promise(r => setTimeout(r, 0)); fn(); } catch (e) { console.warn('syncFlush', msg, e); } };
+  if (typeof showLoading === 'function') showLoading(true);
+  try {
+    await step('저압반 연결 정리', () => { syncLVFrom(); if (typeof renumberFeederIds === 'function') renumberFeederIds(); updateFeederBlocks(); if (typeof updateActiveLVDropdown === 'function') updateActiveLVDropdown(); sortFeedersByLV(true); });
+    await step('공통 조건·단락 계산', () => recalcCommonDisp());
+    await step('분기(동력) 정렬·계산', () => { if (typeof autoSortDP === 'function') autoSortDP(); if (typeof runCalc === 'function') runCalc(); });
+    await step('간선 계산', () => { if (typeof runFeederCalc === 'function') runFeederCalc(); });
+    await step('분기(일반) 연동', () => { if (window.G0) { G0.pushLoads(); if (G0.onFeederCalc) G0.onFeederCalc(); } });
+    await step('TREE', () => { if (typeof renderTree === 'function') renderTree(); if (window.brvApply) brvApply(); });
+  } finally { if (typeof showLoading === 'function') showLoading(false); }
+  // 분기(일반) → 간선 반영이 다시 생겼으면 한 번 더 간선 계산 (보류 해제 상태)
+  setTimeout(() => { try { if (window.G0 && G0.pushLoads()) runFeederCalc(); } catch (e) {} if (typeof scheduleAutoSave === 'function') scheduleAutoSave(); if (typeof ccBadge === 'function') ccBadge(); }, 50);
+  syncTag();
+}
+// TREE 끌어다 놓기: 편집 중이면 FROM만 바꾸고 회로번호·정렬·간선 계산은 보류
+(function(){
+  const _set = window.tdSetFrom;
+  if (typeof _set !== 'function') return;
+  window.tdSetFrom = tdSetFrom = function(row, to){
+    if (!SYNC.hold) return _set.apply(this, arguments);
+    const sel = row.querySelector('.f-from'); if (!sel) return false;
+    if (![...sel.options].some(o => o.value === to)) { try { sel.innerHTML = feederFromOptsHtml(row, to); } catch (e) {} }
+    if (![...sel.options].some(o => o.value === to)) { const o = document.createElement('option'); o.value = o.textContent = to; sel.appendChild(o); }
+    sel.value = to; if (sel.value !== to) return false;
+    SYNC.dirty = true;
+    try { renderTree(); } catch (e) {}
+    syncTag(); return true;
+  };
+})();
+setTimeout(syncTag, 600);
+</script>
+
+<style>
+/* 12-02 상단 메뉴 정리 */
+.tb-act .hb-sep{width:1px;align-self:stretch;margin:6px 2px;background:var(--app-line,#3a424a)}
+.tb-act .hb-status{font-size:11px;color:#8fd19e;white-space:nowrap;align-self:center;margin-right:4px}
+.btn.edit-on{background:#c98a1a!important;color:#fff!important;border-color:#a06c10!important}
+.tab-bar-actions .nav-b.cur{background:#3e6690!important;color:#fff!important;border-color:#2e5070!important;font-weight:600}
+#fo-ov{position:fixed;inset:0;z-index:9100;background:rgba(20,24,28,.5);display:flex;align-items:center;justify-content:center}
+#fo-box{background:#fff;border:1px solid #2b3137;box-shadow:0 6px 30px rgba(0,0,0,.4);width:420px;font-size:13px}
+#fo-box h4{margin:0;padding:9px 14px;background:#2b3137;color:#fff;font-size:13.5px}
+#fo-box .fo-b{padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+#fo-box button.fo-o{text-align:left;padding:9px 12px;border:1px solid #c8cdd2;background:#f7f8f9;cursor:pointer;border-radius:3px;font-size:13px}
+#fo-box button.fo-o:hover{background:#eef3f8;border-color:#3e6690}
+#fo-box button.fo-o small{display:block;color:#666;font-size:11px;margin-top:2px}
+#fo-box .fo-f{padding:0 14px 12px;text-align:right}
+#fo-box .fo-sep{margin:6px 0 0;padding-top:8px;border-top:1px solid #ddd;font-size:11.5px;color:#555;font-weight:600}
+</style>
+<script>
+/* 2026-12-02 상단 메뉴: 저장·불러오기·내보내기 = 머리 띠(전체화면 앞) · TREE → 이동 → (오른쪽) 연결 점검 · BLOCK DIAGRAM · 현재화면 인쇄
+   불러오기 = 선택 창 [프로젝트 .json] / [엑셀 입력 DATA .xlsx] — 파일을 고르면 확장자로 다시 판별 */
+async function kecOpenJsonFile(file){
+  let data;
+  try { data = JSON.parse(await file.text()); } catch (e) { alert('JSON 파일 파싱 오류. 올바른 KEC 계산서 파일을 선택하세요.'); return; }
+  if (!data.version) { alert('KEC 계산서 형식이 아닙니다.'); return; }
+  showLoading(true); await new Promise(r => setTimeout(r, 40));
+  try {
+    window.__LOADING = true;
+    await applyProjectDataAsync(data);
+    if (window.G0 && !data.general) { try { G0.importState(null); } catch (e) {} }
+    __ldMsg('분기 계산 중'); await __yl(); try { runCalc(); } catch (e) {}
+    __ldMsg('간선 계산 중'); await __yl(); try { runFeederCalc(); } catch (e) {}
+  } finally { window.__LOADING = false; showLoading(false); }
+  const st = document.getElementById('save-status'); if (st) { st.textContent = '✓ "' + file.name + '" 로드 완료'; setTimeout(() => st.textContent = '', 4000); }
+}
+function kecPickFile(accept){
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = accept;
+  inp.onchange = () => { const f = inp.files && inp.files[0]; if (!f) return;
+    if (/\.json$/i.test(f.name)) kecOpenJsonFile(f);
+    else if (/\.xlsx?$/i.test(f.name)) importLoadsFromExcel(inp);
+    else alert('.json 또는 .xlsx 파일을 선택하세요.'); };
+  inp.click();
+}
+function openAnyFile(){
+  document.getElementById('fo-ov')?.remove();
+  const ov = document.createElement('div'); ov.id = 'fo-ov';
+  ov.innerHTML = `<div id="fo-box"><h4>📂 불러오기</h4><div class="fo-b">
+    <button class="fo-o" data-a=".json">프로젝트 파일 (.json)<small>저장(💾)한 전체 프로젝트 — 지금 화면 내용은 바뀝니다</small></button>
+    <button class="fo-o" data-a=".xlsx,.xls">엑셀 (.xlsx)<small>입력 DATA 형식(시트 변압기·저압반·간선·분기)이면 전체 복원, 아니면 부하 일괄 추가</small></button>
+    <button class="fo-o" data-a=".json,.xlsx,.xls">아무 파일이나 고르기<small>.json / .xlsx 확장자로 자동 판별</small></button>
+    <div class="fo-sep">분기(일반)만 — 다른 계산서(간선·분기(동력)·전기실)는 그대로</div>
+    <button class="fo-o" data-g="g0-xl-in">분기(일반)만 — 엑셀 (.xlsx)<small>시트 '분전반(일반)' · '회로(일반)' — 현재 분기(일반) 계산서를 교체 (📤 내보내기 파일에도 이 두 시트가 들어 있음)</small></button>
+    <button class="fo-o" data-g="g0-file-in">분기(일반)만 — 단독 파일 (.json)<small>이전 KEC-DB · 분기(일반) 단독 저장 파일</small></button>
+  </div><div class="fo-f"><button class="btn btn-secondary btn-sm" data-x="1">취소</button></div></div>`;
+  document.body.appendChild(ov);
+  ov.addEventListener('click', e => { const b = e.target.closest('button'); if (e.target === ov || (b && b.dataset.x)) { ov.remove(); return; } if (b && b.dataset.a) { ov.remove(); kecPickFile(b.dataset.a); } if (b && b.dataset.g) { ov.remove(); const inp = document.getElementById(b.dataset.g); if (inp) { inp.value = ''; inp.click(); } } });
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.getElementById('fo-ov')?.remove(); });
+// 이동: 현재 화면 표시
+function navMark(){
+  const p = document.querySelector('.tab-panel.active'), id = p ? p.id.replace('tab', '') : '';
+  document.querySelectorAll('#nav-grp .nav-b').forEach(b => b.classList.toggle('cur', b.dataset.tab === id));
+}
+(function(){
+  const _st = window.switchTab;
+  if (typeof _st === 'function') window.switchTab = switchTab = function(){ const r = _st.apply(this, arguments); try { navMark(); } catch (e) {} return r; };
+  setTimeout(navMark, 300);
+})();
+</script>
+
+<style>
+/* 12-02 탭 머리 카드 한 줄 + 위에 고정 (머리 띠 58 + 메뉴 36 = 94px 아래) */
+#tab2 .t3-body > .card.tab-head, #tab3 .t2-toolbar, #g0 .g0-bar{position:sticky!important;top:94px!important;z-index:60;box-shadow:0 2px 4px rgba(0,0,0,.08)}
+#tab2 .t3-body > .card.tab-head{margin-bottom:10px}
+#tab2 .t3-body > .card.tab-head > .card-header{background:var(--surface,#fff)}
+#tab3 .t2-toolbar, #g0 .g0-bar{background:var(--surface,#fff)}
+.fd-help{padding:2px 14px 6px;font-size:11px;color:var(--ink2,#555)}
+@media print{#tab2 .t3-body > .card.tab-head, #tab3 .t2-toolbar, #g0 .g0-bar{position:static;box-shadow:none}}
+</style>
+<script>
+/* 간선 탭: 머리 카드의 설명 줄(전원(From)·부하합계·수용률)을 '※ 칸 이동' 안내 아래로 → 머리 카드 한 줄 */
+(function(){
+  function fix(){
+    const body = document.querySelector('#tab2 .t3-body'); if (!body) return;
+    const card = body.querySelector(':scope > .card'); if (!card) return;
+    card.classList.add('tab-head');
+    const note = [...card.children].find(x => !x.classList.contains('card-header'));
+    const tip = body.querySelector(':scope > .kb-tip');
+    if (note && tip) { note.classList.add('fd-help'); note.removeAttribute('style'); tip.after(note); }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fix); else fix();
+})();
+</script>
+
+<script>
+/* 12-02 계산서명 변경: 설계기준 > 프로젝트 정보 '계산서명' ↔ 머리 띠 (클릭해서 바로 변경) · 프로젝트 파일(project.title)에 저장 */
+const KEC_TITLE_DEF = '간선·분기회로 과전류보호장치 및 도체 선정 계산서';
+function kecTitleSync(){ const i = document.getElementById('proj-title'), h = document.getElementById('tb-title'); if (!h) return; const v = ((i && i.value) || '').trim(); h.textContent = v || KEC_TITLE_DEF; }
+document.addEventListener('input', e => { if (e.target && e.target.id === 'proj-title') kecTitleSync(); }, true);
+document.addEventListener('click', e => {
+  if (!(e.target && e.target.id === 'tb-title')) return;
+  const i = document.getElementById('proj-title'), cur = ((i && i.value) || '').trim() || KEC_TITLE_DEF;
+  const v = prompt('계산서명', cur); if (v == null) return;
+  if (i) { i.value = v.trim() === KEC_TITLE_DEF ? '' : v.trim(); i.dispatchEvent(new Event('input', {bubbles: true})); i.dispatchEvent(new Event('change', {bubbles: true})); }
+  kecTitleSync();
+});
+setTimeout(kecTitleSync, 800);
+</script>
 </body>
 </html>
