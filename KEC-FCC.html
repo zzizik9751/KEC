@@ -643,14 +643,14 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
 
   .trchk{display:inline-flex;align-items:center;gap:4px;margin:2px 14px 2px 0;white-space:nowrap;font-size:12px;cursor:pointer}
   .trchk input[type=checkbox]{width:15px!important;height:15px!important;min-width:0;padding:0;margin:0;flex:none}
-  .trin{width:100%!important;height:25px;font-size:12px;text-align:center;box-sizing:border-box}
+  .trin{width:100%!important;height:22px;font-size:11px;text-align:center;box-sizing:border-box}
   .trcap-tbl td input[type=text].trin{text-align:left}
   .trcap-tbl td input[type=number].trin{text-align:right}
   #trcap-blocks .tex{display:block;line-height:2.4;padding:8px 4px 6px}
   #trcap-blocks .tex mjx-container{margin:6px 0!important}
-  .trcap-tbl th,.trcap-tbl td{height:31px;font-size:12px!important;padding:3px 8px!important;vertical-align:middle;white-space:nowrap}
-  .trcap-tbl th{font-size:12px!important}
-  .trcap-tbl tr.dp-grp-hdr td{height:31px;font-size:12.5px!important}
+  /* 12-11 16:15 다른 표와 같게 (글자 11px · 머리 10.5px · 칸 여백 기본) */
+  .trcap-tbl th,.trcap-tbl td{vertical-align:middle;white-space:nowrap}
+  .trcap-tbl tr.dp-grp-hdr td{font-size:11px!important}
   .sec-title{font-size:13px;font-weight:700;margin:12px 2px 6px;padding-left:8px;border-left:4px solid var(--accent-dark,#1a73e8);line-height:1.2}
 /* ═══ 분기(일반) G0 결합 CSS (#g0 범위) ═══ */
 #g0{
@@ -943,6 +943,18 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
 #feeder-body input.g0-lk{background:#eef7ef!important;color:#2e6b3c!important;font-weight:600;}
 
 .r08{table-layout:fixed}.r08 td{white-space:nowrap!important;padding-left:3px!important;padding-right:3px!important}.r08 th{padding-left:2px!important;padding-right:2px!important}
+
+/* 전기실 탭 표 안 입력칸: 테두리 없이 (KEC-EDC와 같음, 마우스를 올리거나 입력할 때만 테두리) */
+#tab1 table td input:not([type=checkbox]):not([type=radio]):not([type=button]),#tab1 table td select{border:1px solid transparent!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;text-align:center!important;text-align-last:center}
+#tab1 table td select{-webkit-appearance:none;-moz-appearance:none;appearance:none;cursor:pointer}
+#tab1 table td input:not([type=checkbox]):not([type=radio]):not([type=button]):hover,#tab1 table td select:hover{border-color:var(--border)!important;background:#fff!important}
+#tab1 table td input:not([type=checkbox]):not([type=radio]):not([type=button]):focus,#tab1 table td select:focus{border-color:#3e6690!important;background:#fff!important;outline:none}
+#bank-table td{white-space:nowrap}#bank-table td select{min-width:44px!important;width:auto!important}#bank-table td select.b-kva{min-width:60px!important}
+/* 전원 조건 머리줄 수전 방식 (KEC-EDC와 같음) */
+.ps-ctl{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:400;color:var(--text)}
+.ps-ctl label{display:flex;align-items:center;gap:3px;cursor:pointer;white-space:nowrap}
+.ps-ctl .ps-sep{width:1px;height:14px;background:var(--border)}
+#src-table tr.grp-r td{background:var(--accent-light,#e6eef6);font-weight:700;text-align:center}
 </style>
 <style id="ext-menu-css">/* 2026-12-10 상단 [동력 부하]·[기타] */
 .ext-grp{position:relative;gap:6px}
@@ -998,7 +1010,7 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
 <body>
 
 <header class="page-header no-print" role="banner">
-  <div class="tb-cell tb-mark"><span class="tb-mark-sym" aria-hidden="true"></span><div><b>KEC-FCC</b><small>Feeder &amp; Circuit Calculator <span class="rev-tag" title="리비전 (년월일시분)">v2612101234</span></small></div></div>
+  <div class="tb-cell tb-mark"><span class="tb-mark-sym" aria-hidden="true"></span><div><b>KEC-FCC</b><small>Feeder &amp; Circuit Calculator <span class="rev-tag" title="리비전 (년월일시분)">v2612111640</span></small></div></div>
   <div class="tb-cell tb-title"><span class="tb-k">계산서명</span><h1 id="tb-title" title="클릭하면 계산서명 변경 (설계기준 > 프로젝트 정보의 계산서명과 같음)" style="cursor:pointer">간선·분기회로 과전류보호장치 및 도체 선정 계산서</h1></div>
   <div class="tb-cell tb-proj"><span class="tb-k">공사명</span><span class="tb-v empty" id="tb-proj">미입력</span></div>
   <div class="tb-cell tb-std"><span class="tb-k">적용 기준</span><span class="tb-v mono">KS C IEC 60364-5-52 / KEC 232</span></div>
@@ -1075,54 +1087,52 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
 <div class="tab-panel active" id="tab1">
 <div class="t1-body">
 
-  <!-- 전원 조건 -->
-  <div class="card">
-    <div class="card-header"><div class="card-dot"></div><h3>전원 조건 (수전단)</h3></div>
+  <!-- 전원 조건 (2026-12-11 16:10 KEC-EDC와 같은 형식: 머리줄 수전 방식 · 공통 표 + 회선별 표) -->
+  <div class="card" id="src-card">
+    <div class="card-header"><div class="card-dot"></div><h3>전원 조건 (수전단)</h3>
+      <span class="ps-ctl" style="margin-left:auto">
+        <label><input type="radio" name="ps-dual-r" value="1" onchange="psCtlSet('dual',this)" checked>한전 1회선</label>
+        <label><input type="radio" name="ps-dual-r" value="2" onchange="psCtlSet('dual',this)">2회선</label>
+        <span class="ps-sep"></span>
+        <label><input type="checkbox" id="ps-tr11-c" onchange="psCtlSet('tr11',this)">수전용 변압기(1:1)</label>
+        <label><input type="checkbox" id="ps-dist-c" onchange="psCtlSet('dist',this)">배전</label>
+      </span>
+      <span style="display:none"><span id="ps-summary"></span>
+        <select id="src-dual" onchange="togglePsMode()"><option value="1">1회선</option><option value="2">2회선</option></select>
+        <select id="src-tr11" onchange="togglePsMode()"><option value="0">없음</option><option value="1">있음</option></select>
+        <select id="src-dist" onchange="togglePsMode()"><option value="0">없음</option><option value="1">있음</option></select></span>
+    </div>
     <div style="padding:10px 16px 14px">
-    <table class="cfg-tbl cond-tbl">
-      <colgroup><col style="width:24%"><col style="width:30%"><col style="width:46%"></colgroup>
-      <thead><tr><th>항목</th><th>값</th><th>비고</th></tr></thead>
+    <table class="cfg-tbl cond-tbl" id="src-table-c" style="margin-bottom:10px">
+      <colgroup><col style="width:24%"><col style="width:30%"><col></colgroup>
+      <thead><tr><th>공통</th><th>값</th><th>단위·비고</th></tr></thead>
       <tbody>
-        <tr><td class="cfg-lbl">수전 전압 (고압)</td>
-          <td><select id="src-hv" onchange="recalcCommonDisp()">
-            <option value="22900">22.9 kV (특고압 표준)</option>
-            <option value="6600">6.6 kV (구형/일부 산단)</option>
-          </select></td><td class="cfg-rem"></td></tr>
-        <tr><td class="cfg-lbl">한전 전원 입력 방식</td>
-          <td><select id="src-mode" onchange="togglePsMode()">
-            <option value="mva">단락용량 MVA + X/R</option>
-            <option value="ohm">변전소 등가임피던스 Ω</option>
-          </select></td><td class="cfg-rem">한전 제공 자료에 맞게 선택</td></tr>
+        <tr><td class="cfg-lbl">수전 전압 (고압)</td><td><select id="src-hv" onchange="recalcCommonDisp()"><option value="22900">22.9 kV (특고압 표준)</option><option value="6600">6.6 kV (구형/일부 산단)</option></select></td><td class="cfg-rem"></td></tr>
+        <tr><td class="cfg-lbl">한전 전원 입력 방식</td><td><select id="src-mode" onchange="togglePsMode()"><option value="mva">단락용량 MVA + X/R</option><option value="ohm">변전소 등가임피던스 Ω</option></select></td><td class="cfg-rem">한전 제공 자료에 맞게 선택</td></tr>
         <tr><td class="cfg-lbl">기준 용량</td><td><input id="src-base" type="number" value="100" min="1" step="10" oninput="recalcCommonDisp()"></td><td class="cfg-rem">MVA (%Z 표기용, 단락전류 결과에는 영향 없음)</td></tr>
-        <tr class="ps-mva-row"><td class="cfg-lbl">계통 단락용량</td><td><input id="src-mva" type="number" value="300" min="0" step="10" oninput="recalcCommonDisp()"></td><td class="cfg-rem">MVA (한전 변전소 모선 기준)</td></tr>
-        <tr class="ps-mva-row"><td class="cfg-lbl">전원 X/R비</td><td><input id="src-xr" type="number" value="10" min="0" step="0.5" oninput="recalcCommonDisp()"></td><td class="cfg-rem">일반 10 적용</td></tr>
-        <tr class="ps-ohm-row" style="display:none"><td class="cfg-lbl">정상분 R</td><td><input id="src-r-ohm" type="number" value="0.108" min="0" step="0.001" oninput="recalcCommonDisp()"></td><td class="cfg-rem">Ω (고압측, 한전 변전소 등가임피던스 표 값)</td></tr>
-        <tr class="ps-ohm-row" style="display:none"><td class="cfg-lbl">정상분 X</td><td><input id="src-x-ohm" type="number" value="35.389" min="0" step="0.001" oninput="recalcCommonDisp()"></td><td class="cfg-rem">Ω (고압측, 한전 변전소 등가임피던스 표 값)</td></tr>
-        <tr><td class="cfg-lbl">한전 케이블 종류</td>
-          <td><select id="hv-cable-type" onchange="recalcCommonDisp()">
-            <option value="60">22.9kV FR-CNCO-W 60㎟</option>
-            <option value="100">22.9kV FR-CNCO-W 100㎟</option>
-            <option value="150">22.9kV FR-CNCO-W 150㎟</option>
-            <option value="200">22.9kV FR-CNCO-W 200㎟</option>
-          </select></td><td class="cfg-rem">R·X: 0.390/0.126, 0.234/0.124, 0.157/0.119, 0.119/0.119 Ω/km</td></tr>
-        <tr><td class="cfg-lbl">한전 케이블 길이</td><td><input id="hv-len" type="number" value="4.5" min="0" step="0.1" oninput="recalcCommonDisp()"></td><td class="cfg-rem">km (변전소 → 수전점, 없으면 0)</td></tr>
-        <tr><td class="cfg-lbl">변압기 1차 케이블</td>
-          <td><select id="tr1-cable-type" onchange="recalcCommonDisp()">
-            <option value="60">CN-CV-W 60㎟</option>
-            <option value="100">CN-CV-W 100㎟</option>
-            <option value="150">CN-CV-W 150㎟</option>
-          </select></td><td class="cfg-rem">수전점 → 변압기 1차</td></tr>
-        <tr><td class="cfg-lbl">변압기 1차 케이블 길이</td><td><input id="tr1-len" type="number" value="20" min="0" step="5" oninput="recalcCommonDisp()"></td><td class="cfg-rem">m (없으면 0)</td></tr>
-        <tr><td class="cfg-lbl">최대 전압계수 C<sub>max</sub></td><td><input id="src-cmax" type="number" value="1.1" step="0.05" oninput="recalcCommonDisp()"></td><td class="cfg-rem"></td></tr>
-        <tr><td class="cfg-lbl">최소 전압계수 C<sub>min</sub></td><td><input id="src-cmin" type="number" value="0.95" step="0.05" oninput="recalcCommonDisp()"></td><td class="cfg-rem"></td></tr>
-        <tr><td class="cfg-lbl">변압기 2차 전압</td>
-          <td><select id="tr-voltage" onchange="recalcCommonDisp()">
-            <option value="380">380 V (3상4선)</option>
-            <option value="220">220 V (1상2선)</option>
-            <option value="440">440 V (3상3선)</option>
-          </select></td><td class="cfg-rem"></td></tr>
       </tbody>
     </table>
+    <table class="cfg-tbl cond-tbl" id="src-table">
+      <colgroup><col style="width:24%"><col style="width:20%"><col style="width:20%" class="ps2-col"><col></colgroup>
+      <thead><tr><th><span class="ps2-lbl" style="display:none">회선별</span><span class="ps1-lbl">항목</span></th><th><span class="ps2-lbl" style="display:none">전원 #1</span><span class="ps1-lbl">값</span></th><th class="ps2-col">전원 #2</th><th>단위·비고</th></tr></thead>
+      <tbody>
+        <tr class="grp-r"><td colspan="4">한전 전원</td></tr>
+        <tr class="ps-mva-row"><td class="cfg-lbl">계통 단락용량</td><td><input id="src-mva" type="number" value="300" min="0" step="10" oninput="recalcCommonDisp()"></td><td class="ps2-col"><input id="src2-mva" type="number" value="300" min="0" step="10" oninput="recalcCommonDisp()"></td><td class="cfg-rem">MVA (한전 변전소 모선 기준)</td></tr>
+        <tr class="ps-mva-row"><td class="cfg-lbl">전원 X/R비</td><td><input id="src-xr" type="number" value="10" min="0" step="0.5" oninput="recalcCommonDisp()"></td><td class="ps2-col"><input id="src2-xr" type="number" value="10" min="0" step="0.5" oninput="recalcCommonDisp()"></td><td class="cfg-rem">일반 10 적용</td></tr>
+        <tr class="ps-ohm-row" style="display:none"><td class="cfg-lbl">정상분 R</td><td><input id="src-r-ohm" type="number" value="0.108" min="0" step="0.001" oninput="recalcCommonDisp()"></td><td class="ps2-col"><input id="src2-r-ohm" type="number" value="0.108" min="0" step="0.001" oninput="recalcCommonDisp()"></td><td class="cfg-rem">Ω (고압측, 한전 변전소 등가임피던스)</td></tr>
+        <tr class="ps-ohm-row" style="display:none"><td class="cfg-lbl">정상분 X</td><td><input id="src-x-ohm" type="number" value="35.389" min="0" step="0.001" oninput="recalcCommonDisp()"></td><td class="ps2-col"><input id="src2-x-ohm" type="number" value="35.389" min="0" step="0.001" oninput="recalcCommonDisp()"></td><td class="cfg-rem">Ω (고압측, 한전 변전소 등가임피던스)</td></tr>
+        <tr><td class="cfg-lbl">한전 케이블 종류</td><td><select id="hv-cable-type" onchange="recalcCommonDisp()"><option value="60" selected>22.9kV FR-CNCO-W 60㎟</option><option value="100">22.9kV FR-CNCO-W 100㎟</option><option value="150">22.9kV FR-CNCO-W 150㎟</option><option value="200">22.9kV FR-CNCO-W 200㎟</option></select></td><td class="ps2-col"><select id="hv2-cable-type" onchange="recalcCommonDisp()"><option value="60" selected>22.9kV FR-CNCO-W 60㎟</option><option value="100">22.9kV FR-CNCO-W 100㎟</option><option value="150">22.9kV FR-CNCO-W 150㎟</option><option value="200">22.9kV FR-CNCO-W 200㎟</option></select></td><td class="cfg-rem">R·X: 0.390/0.126, 0.234/0.124, 0.157/0.119, 0.119/0.119 Ω/km</td></tr>
+        <tr><td class="cfg-lbl">한전 케이블 길이</td><td><input id="hv-len" type="number" value="4.5" min="0" step="0.1" oninput="recalcCommonDisp()"></td><td class="ps2-col"><input id="hv2-len" type="number" value="4.5" min="0" step="0.1" oninput="recalcCommonDisp()"></td><td class="cfg-rem">km (한전 변전소 → 수전점)</td></tr>
+        <tr class="grp-r tr11-row" style="display:none"><td colspan="4">1:1 변압기</td></tr>
+        <tr class="tr11-row" style="display:none"><td class="cfg-lbl">용량</td><td><input id="tr11-kva" type="number" value="5000" min="1" step="100" oninput="recalcCommonDisp()"></td><td class="ps2-col"><input id="tr11b-kva" type="number" value="5000" min="1" step="100" oninput="recalcCommonDisp()"></td><td class="cfg-rem">kVA</td></tr>
+        <tr class="tr11-row" style="display:none"><td class="cfg-lbl">%Z</td><td><input id="tr11-pz" type="number" value="7" min="0" step="0.1" oninput="recalcCommonDisp()"></td><td class="ps2-col"><input id="tr11b-pz" type="number" value="7" min="0" step="0.1" oninput="recalcCommonDisp()"></td><td class="cfg-rem">%</td></tr>
+        <tr class="tr11-row" style="display:none"><td class="cfg-lbl">X/R</td><td><input id="tr11-xr" type="number" value="10" min="0" step="0.5" oninput="recalcCommonDisp()"></td><td class="ps2-col"><input id="tr11b-xr" type="number" value="10" min="0" step="0.5" oninput="recalcCommonDisp()"></td><td class="cfg-rem"></td></tr>
+        <tr class="grp-r dist-row" style="display:none"><td colspan="4">배전 케이블</td></tr>
+        <tr class="dist-row" style="display:none"><td class="cfg-lbl">배전 케이블 종류</td><td><select id="dist-cable-type" onchange="recalcCommonDisp()"><option value="60" selected>22.9kV FR-CNCO-W 60㎟</option><option value="100">22.9kV FR-CNCO-W 100㎟</option><option value="150">22.9kV FR-CNCO-W 150㎟</option><option value="200">22.9kV FR-CNCO-W 200㎟</option></select></td><td class="ps2-col"><select id="dist2-cable-type" onchange="recalcCommonDisp()"><option value="60" selected>22.9kV FR-CNCO-W 60㎟</option><option value="100">22.9kV FR-CNCO-W 100㎟</option><option value="150">22.9kV FR-CNCO-W 150㎟</option><option value="200">22.9kV FR-CNCO-W 200㎟</option></select></td><td class="cfg-rem">한전 케이블과 따로 지정</td></tr>
+        <tr class="dist-row" style="display:none"><td class="cfg-lbl">배전 케이블 길이</td><td><input id="dist-len" type="number" value="1" min="0" step="0.1" oninput="recalcCommonDisp()"></td><td class="ps2-col"><input id="dist2-len" type="number" value="1" min="0" step="0.1" oninput="recalcCommonDisp()"></td><td class="cfg-rem">km (수전점 → 전기실)</td></tr>
+      </tbody>
+    </table>
+    <div class="tbl-note">계통: 한전 변전소 → 한전 케이블 → 수전점 → [1:1 변압기] → [배전 케이블] → 전기실. 2회선이면 변압기마다 전원 #1·#2 지정(변압기 구성 표), 병렬 운전 없음.</div>
     </div>
   </div>
 
@@ -1142,9 +1152,11 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
           <th style="width:44px">No.</th>
           <th style="width:90px">명칭</th>
           <th style="width:80px">용도</th>
-          <th style="width:96px">표준용량 [kVA]</th>
-          <th style="width:96px">%Z</th>
+          <th style="width:84px">표준용량 [kVA]</th>
+          <th style="width:76px">%Z</th>
           <th style="width:70px">X/R비</th>
+          <th style="width:62px">결선</th>
+          <th style="width:64px;display:none" class="ps2-col">전원</th>
           <th style="width:56px">비고</th>
         </tr>
       </thead>
@@ -1153,6 +1165,20 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
     <div class="tbl-note">
       ※ %Z · X/R비: KECG 1702-2019 표 기준 (용량 선택 시 자동입력<span class="no-print">, 직접 수정 가능</span>)
     </div>
+    <table class="cfg-tbl cond-tbl" style="margin-top:10px">
+      <colgroup><col style="width:24%"><col style="width:30%"><col style="width:46%"></colgroup>
+      <thead><tr><th>변압기 조건</th><th>값</th><th>비고</th></tr></thead>
+      <tbody>
+        <tr style="display:none"><td class="cfg-lbl">변압기 1차 케이블</td>
+          <td><select id="tr1-cable-type" onchange="recalcCommonDisp()"><option value="60">CN-CV-W 60㎟</option><option value="100">CN-CV-W 100㎟</option><option value="150">CN-CV-W 150㎟</option></select></td><td class="cfg-rem">수전점 → 변압기 1차 (전원 #1·#2 공통)</td></tr>
+        <tr style="display:none"><td class="cfg-lbl">변압기 1차 케이블 길이</td><td><input id="tr1-len" type="number" value="20" min="0" step="5" oninput="recalcCommonDisp()"></td><td class="cfg-rem">m (없으면 0)</td></tr>
+        <tr><td class="cfg-lbl">최대 전압계수 C<sub>max</sub></td><td><input id="src-cmax" type="number" value="1.1" step="0.05" oninput="recalcCommonDisp()"></td><td class="cfg-rem"></td></tr>
+        <tr><td class="cfg-lbl">최소 전압계수 C<sub>min</sub></td><td><input id="src-cmin" type="number" value="0.95" step="0.05" oninput="recalcCommonDisp()"></td><td class="cfg-rem"></td></tr>
+        <tr style="display:none" title="12-11 16:16 삭제 — 변압기마다 결선으로 정함 (값은 저장 호환용으로만 유지)"><td class="cfg-lbl">변압기 2차 전압</td>
+          <td><select id="tr-voltage" onchange="recalcCommonDisp()"><option value="380">380 V (3상4선)</option><option value="220">220 V (1상2선)</option><option value="440">440 V (3상3선)</option></select></td><td class="cfg-rem"></td></tr>
+      </tbody>
+    </table>
+    <div class="tbl-note">※ 변압기 1차 케이블(수전점 → 변압기 1차)은 임피던스 영향이 작아 기본값 CN-CV-W 60㎟ · 20 m로 계산에 넣습니다.</div>
     </div>
   </div>
 
@@ -2137,7 +2163,7 @@ const FEEDER_CB_LIST = CB_DOMESTIC.concat(CB_RATINGS.filter(r => r > 630));
 function selectFeederCB(target) { for (const r of FEEDER_CB_LIST) if (r >= target - 1e-9) return r; return FEEDER_CB_LIST[FEEDER_CB_LIST.length - 1]; }
 
 // ── 전동기 표준 정격출력 (kW) — IEC 60034 ──────────────────────────
-const MOTOR_KW_LIST = [0.18,0.25,0.37,0.55,0.75,1.1,1.5,2.2,3.7,5.5,7.5,11,15,18.5,22,30,37,45,55,75,90,110,150,185,220,250];
+const MOTOR_KW_LIST = [0.18,0.25,0.37,0.55,0.75,1.1,1.5,2.2,3.7,5.5,7.5,11,15,18.5,22,30,37,45,55,75,90,110,132,150,160,185,200,220,250];
 
 // IE3 효율[%], 역률[%] — 4P 1800rpm (IE3_IE4_4P_1800rpm.xlsx 기준)
 const IE3_DATA = {
@@ -2146,7 +2172,7 @@ const IE3_DATA = {
   3.7: [89.5,77],  5.5: [91.7,77],  7.5: [91.7,77],  11:  [92.4,78],
   15:  [93.0,79],  18.5:[93.6,79.5],22:  [93.6,80],   30:  [94.1,80.5],
   37:  [94.5,81],  45:  [95.0,81.5], 55:  [95.4,83],   75:  [95.4,83.5],
-  90:  [95.4,84],  110: [95.8,85],  150: [96.2,86],   185: [96.2,88],
+  90:  [95.4,84],  110: [95.8,85], 132: [95.6,88],  150: [96.2,86], 160: [95.8,88],   185: [96.2,88], 200: [96.0,89],
   220: [96.2,88],  250: [96.2,88]
 };
 
@@ -2264,7 +2290,7 @@ function renderDesignSummary() {
   put('ds-r-pf',  `기동방식별 (전전압 0.15, Y-Δ·리액터·기동보상 0.2, Soft Start·Inverter 0.3)` + (String(S.optYD) === '1' ? ` (Y-Δ 전환시 ${S.ydCos})` : ' (Y-Δ 전환 돌입 미고려)'));
   const v = id => document.getElementById(id)?.value;
   put('ds-r-temp', `${v('design-temp') || 40} ℃ (설계 조건 탭 값 연동, 터널 30 ℃ 변경 가능 — KR E-01040 설계조건 2. 기상조건)`);
-  put('ds-r-src',  `${v('src-mode')==='ohm' ? '변전소 등가임피던스 R='+v('src-r-ohm')+' / X='+v('src-x-ohm')+' Ω' : '단락용량 '+(v('src-mva') || 300)+' MVA, X/R '+(v('src-xr') || 10)} (기준 ${v('src-base')||100} MVA), 한전 케이블 ${v('hv-cable-type')}㎟ ${v('hv-len')||0} km, 변압기 1차 케이블 ${v('tr1-cable-type')}㎟ ${v('tr1-len')||0} m, Cmax ${v('src-cmax') || 1.1}, Cmin ${v('src-cmin') || 0.95}`);
+  put('ds-r-src',  `${v('src-mode')==='ohm' ? '변전소 등가임피던스 R='+v('src-r-ohm')+' / X='+v('src-x-ohm')+' Ω' : '단락용량 '+(v('src-mva') || 300)+' MVA, X/R '+(v('src-xr') || 10)} (기준 ${v('src-base')||100} MVA), 한전 케이블 ${v('hv-cable-type')}㎟ ${v('hv-len')||0} km, 변압기 1차 케이블 ${v('tr1-cable-type')}㎟ ${v('tr1-len')||0} m, Cmax ${v('src-cmax') || 1.1}, Cmin ${v('src-cmin') || 0.95}` + (v('src-dual') === '2' ? ` / 전원 #2: ${v('src-mode')==='ohm' ? 'R='+v('src2-r-ohm')+' / X='+v('src2-x-ohm')+' Ω' : '단락용량 '+(v('src2-mva') || 300)+' MVA, X/R '+(v('src2-xr') || 10)}, 한전 케이블 ${v('hv2-cable-type')}㎟ ${v('hv2-len')||0} km (2회선, 변압기별 지정)` : '') + (v('src-tr11') === '1' ? ` / 1:1 변압기 ${v('tr11-kva')}kVA %Z ${v('tr11-pz')}` + (v('src-dual') === '2' ? ` · #2 ${v('tr11b-kva')}kVA %Z ${v('tr11b-pz')}` : '') : '') + (v('src-dist') === '1' ? ` / 배전 케이블 ${v('dist-cable-type')}㎟ ${v('dist-len')||0} km` + (v('src-dual') === '2' ? ` · #2 ${v('dist2-cable-type')}㎟ ${v('dist2-len')||0} km` : '') : ''));
   put('ds-r-core', `XLPE 기준 (IV, HFIO, VV는 수계산). ${S.coreMax || 35} ㎟ 이하 다심, 초과 단심 (설계기준 '다심 적용 최대 굵기')`);
   put('ds-r-opt', `기동방식 계수 C ${String(S.optC) === '0' ? '미적용 (IB·β/γ)' : '적용 (IB·β·C/γ)'} · Y-Δ 전환 돌입 ${String(S.optYD) === '1' ? '고려' : '미고려'}`);
 }
@@ -2664,6 +2690,8 @@ function addBank(preset) {
     </td>
     <td><input type="number" class="b-pz" value="${pz}" min="0.1" max="20" step="0.1" style="width:68px;background:var(--surface2);color:var(--muted)" readonly oninput="recalcCommonDisp()"> <span class="auto-tag">%</span></td>
     <td><input type="number" class="b-xr" value="${xr}" min="0" step="0.01" style="width:58px;background:var(--surface2);color:var(--muted)" readonly oninput="recalcCommonDisp()"></td>
+    <td><select class="b-conn" onchange="recalcCommonDisp()" title="변압기 결선 (KEC-EDC 단선도에 반영)">${[['DY','Δ-Y'],['YY','Y-Y'],['1P','단상']].concat(p.conn === '3W' ? [['3W','Y-Δ-Y (3권선 · EDC)']] : []).map(([v, l]) => `<option value="${v}"${v === (p.conn || ((document.getElementById('tr-voltage') || {}).value === '220' ? '1P' : 'DY')) ? ' selected' : ''}>${l}</option>`).join('')}</select></td>
+    <td class="ps2-col" style="text-align:center;${psDual() ? '' : 'display:none'}"><select class="b-src" onchange="recalcCommonDisp()" title="이 변압기가 받는 한전 전원"><option value="1"${bankSrcDefault(p) === '1' ? ' selected' : ''}>#1</option><option value="2"${bankSrcDefault(p) === '2' ? ' selected' : ''}>#2</option></select></td>
     <td style="text-align:center">${id===1?'<span style="color:var(--muted);font-size:11px">—</span>':`<button class="btn btn-danger btn-sm" onclick="removeBank(this)">✕</button>`}</td>
   `;
   tbody.appendChild(tr);
@@ -3166,10 +3194,42 @@ let COM = {};
 let COM_PANELS = {};
 // 특고압 케이블 선로정수 (22.9kV, Ω/km) — 단락전류 계산서(PSC) 참조 데이터
 const HV_CABLE = {60:{R:0.390,X:0.126}, 100:{R:0.234,X:0.124}, 150:{R:0.157,X:0.119}, 200:{R:0.119,X:0.119}};
+function psDual() { return (document.getElementById('src-dual') || {}).value === '2'; }
+function psTr11() { return (document.getElementById('src-tr11') || {}).value === '1'; }
+function psDist() { return (document.getElementById('src-dist') || {}).value === '1'; }
+document.addEventListener('DOMContentLoaded', () => { try { togglePsMode(); } catch (e) {} });
+function psCtlSet(k, el) {   // 머리줄 라디오·체크 → 숨은 select (저장·불러오기는 select 그대로)
+  const id = {dual: 'src-dual', tr11: 'src-tr11', dist: 'src-dist'}[k], sel = document.getElementById(id);
+  if (sel) sel.value = k === 'dual' ? el.value : (el.checked ? '1' : '0'); togglePsMode();
+}
+function psCtlSync() {
+  const d = psDual(), t = psTr11(), di = psDist();
+  document.querySelectorAll('input[name="ps-dual-r"]').forEach(r => r.checked = r.value === (d ? '2' : '1'));
+  const cs = document.querySelectorAll('#src-table col'); if (cs[1]) cs[1].style.width = d ? '20%' : '30%';
+  const a = document.getElementById('ps-tr11-c'), b = document.getElementById('ps-dist-c'); if (a) a.checked = t; if (b) b.checked = di;
+}
+function psPanelToggle() { const e = document.getElementById('ps-panel'); if (e) e.style.display = e.style.display === 'none' ? '' : 'none'; }
+// 변압기 전원 기본값: 저장값 → 이름 끝 숫자 홀수 #1 / 짝수 #2 (TR-L1·P1·S1 → #1, TR-L2·P2·S2 → #2)
+function bankSrcDefault(p) { if (p && (p.src === '1' || p.src === '2')) return p.src; const m = String((p && p.name) || '').match(/(\d+)\s*$/); return m && (+m[1]) % 2 === 0 ? '2' : '1'; }
+function bankSrcOf(row) { return psDual() && row && row.querySelector('.b-src')?.value === '2' ? '2' : '1'; }
 function togglePsMode(){
-  const m = (document.getElementById('src-mode')||{}).value || 'mva';
-  document.querySelectorAll('.ps-mva-row').forEach(e=>e.style.display = m==='mva' ? '' : 'none');
-  document.querySelectorAll('.ps-ohm-row').forEach(e=>e.style.display = m==='ohm' ? '' : 'none');
+  const m = (document.getElementById('src-mode')||{}).value || 'mva', d = psDual(), t = psTr11(), di = psDist();
+  document.querySelectorAll('#src-table tr').forEach(e => {
+    let on = true;
+    if (e.classList.contains('ps-mva-row')) on = m === 'mva';
+    if (e.classList.contains('ps-ohm-row')) on = m === 'ohm';
+    if (e.classList.contains('tr11-row')) on = t;
+    if (e.classList.contains('dist-row')) on = di;
+    e.style.display = on ? '' : 'none';
+  });
+  document.querySelectorAll('.ps2-col').forEach(e => e.style.display = d ? '' : 'none');
+  document.querySelectorAll('.ps2-lbl').forEach(e => e.style.display = d ? '' : 'none');
+  document.querySelectorAll('.ps1-lbl').forEach(e => e.style.display = d ? 'none' : '');
+  document.querySelectorAll('.dist-lbl').forEach(e => e.style.display = di ? '' : 'none');
+  document.querySelectorAll('.nodist-lbl').forEach(e => e.style.display = di ? 'none' : '');
+  psCtlSync();
+  const sm = document.getElementById('ps-summary');
+  if (sm) sm.textContent = '한전 ' + (d ? '2회선' : '단독 1회선') + (t ? ' · 1:1 변압기' : '') + (di ? ' · 배전 ' + (d ? '2회선' : '1회선') : '');
   recalcCommonDisp();
 }
 
@@ -3189,24 +3249,41 @@ function calcCommon() {
   const Vhv = parseFloat(gv('src-hv')) || 22900;
   const kLV = Math.pow(Un/Vhv, 2)*1000;            // 고압 Ω → LV mΩ 환산계수
   const psMode = gv('src-mode') || 'mva';
-  let Rs, Xs;
-  if (psMode === 'ohm') {                           // 한전 변전소 등가임피던스(고압측 Ω)
-    Rs = (parseFloat(gv('src-r-ohm')) || 0) * kLV;
-    Xs = (parseFloat(gv('src-x-ohm')) || 0) * kLV;
-  } else {                                          // 단락용량 + X/R
-    const Zs0 = (Un*Un)/(Scc_MVA*1e6)*1000;
-    Rs = Zs0/Math.sqrt(1+XR_s*XR_s);
-    Xs = Rs*XR_s;
-  }
-  const Rsrc0 = Rs, Xsrc0 = Xs;                     // 케이블 가산 전 (변전소 모선)
-  const hvT = HV_CABLE[parseInt(gv('hv-cable-type'))] || HV_CABLE[60];
-  const hvKm = parseFloat(gv('hv-len')) || 0;
   const t1T = HV_CABLE[parseInt(gv('tr1-cable-type'))] || HV_CABLE[60];
   const t1Km = (parseFloat(gv('tr1-len')) || 0)/1000;
-  const Rhc = hvT.R*hvKm*kLV, Xhc = hvT.X*hvKm*kLV;  // 한전 케이블
-  const R1c = t1T.R*t1Km*kLV, X1c = t1T.X*t1Km*kLV;  // 변압기 1차 케이블
-  Rs += Rhc + R1c;  Xs += Xhc + X1c;
-  const SRC = {mode:psMode, Rsrc0, Xsrc0, Rhc, Xhc, R1c, X1c, kLV, Vhv};
+  const R1c = t1T.R*t1Km*kLV, X1c = t1T.X*t1Km*kLV;  // 변압기 1차 케이블 (전원 #1·#2 공통)
+  // 전원 임피던스: pre = '' (전원 #1) | '2' (전원 #2)
+  const srcZ = pre => {
+    let R, X;
+    if (psMode === 'ohm') {                         // 한전 변전소 등가임피던스(고압측 Ω)
+      R = (parseFloat(gv('src' + pre + '-r-ohm')) || 0) * kLV;
+      X = (parseFloat(gv('src' + pre + '-x-ohm')) || 0) * kLV;
+    } else {                                        // 단락용량 + X/R
+      const mva = parseFloat(gv('src' + pre + '-mva')) || 300, xr = parseFloat(gv('src' + pre + '-xr')) || 10;
+      const Zs0 = (Un*Un)/(mva*1e6)*1000;
+      R = Zs0/Math.sqrt(1+xr*xr); X = R*xr;
+    }
+    const Rsrc0 = R, Xsrc0 = X;                     // 케이블 가산 전 (변전소 모선)
+    const hvT = HV_CABLE[parseInt(gv('hv' + pre + '-cable-type'))] || HV_CABLE[60];
+    const hvKm = parseFloat(gv('hv' + pre + '-len')) || 0;
+    const Rhc = hvT.R*hvKm*kLV, Xhc = hvT.X*hvKm*kLV;  // 한전 케이블
+    let Rt11 = 0, Xt11 = 0, Rdc = 0, Xdc = 0;
+    if (psTr11()) {                                   // 1:1 변압기 (고압측 %Z → LV 환산)
+      const tp = pre === '2' ? 'tr11b' : 'tr11';
+      const kv = parseFloat(gv(tp + '-kva')) || 0, pz = parseFloat(gv(tp + '-pz')) || 0, xr = parseFloat(gv(tp + '-xr')) || 10;
+      if (kv > 0 && pz > 0) { const Z = pz/100 * Vhv*Vhv/(kv*1000) * kLV; Rt11 = Z/Math.sqrt(1+xr*xr); Xt11 = Rt11*xr; }
+    }
+    if (psDist()) {                                   // 배전 케이블 (변전실 → 수전점)
+      const dT = HV_CABLE[parseInt(gv('dist' + pre + '-cable-type'))] || HV_CABLE[60];
+      const dKm = parseFloat(gv('dist' + pre + '-len')) || 0;
+      Rdc = dT.R*dKm*kLV; Xdc = dT.X*dKm*kLV;
+    }
+    return {Rs: R + Rhc + Rt11 + Rdc + R1c, Xs: X + Xhc + Xt11 + Xdc + X1c, SRC: {mode:psMode, Rsrc0, Xsrc0, Rhc, Xhc, Rt11, Xt11, Rdc, Xdc, R1c, X1c, kLV, Vhv}};
+  };
+  const Z1 = srcZ(''), dual = psDual(), Z2 = dual ? srcZ('2') : null;
+  let Rs = Z1.Rs, Xs = Z1.Xs;
+  const SRC = Z1.SRC;
+  const srcOfRow = row => (dual && row && row.querySelector('.b-src')?.value === '2') ? Z2 : Z1;
 
   // 변압기별 임피던스
   const bankRows = document.querySelectorAll('#bank-tbody tr');
@@ -3216,21 +3293,22 @@ function calcCommon() {
     const pz   = parseFloat(row.querySelector('.b-pz').value)  || 5.5;
     const xr   = parseFloat(row.querySelector('.b-xr').value)  || 6;
     const nm   = row.querySelector('.b-name').value || `TR-${row.dataset.bank}`;
+    const Zr = srcOfRow(row), RsB = Zr.Rs, XsB = Zr.Xs, srcN = Zr === Z2 ? '2' : '1';
     const Zt_i  = (pz/100)*(Un*Un)/(kva*1000)*1000;
     const Rt_i  = Zt_i/Math.sqrt(1+xr*xr);
     const Xt_i  = Rt_i*xr;
     const Rt20  = Rt_i*da;
     const Rt250 = Rt_i*db;
-    const Z2_20  = Math.sqrt((Rs+Rt20)**2  + (Xs+Xt_i)**2);
-    const Z2_250 = Math.sqrt((Rs+Rt250)**2 + (Xs+Xt_i)**2);
-    banks.push({id:row.dataset.bank, name:nm, kva, pz, xr,
+    const Z2_20  = Math.sqrt((RsB+Rt20)**2  + (XsB+Xt_i)**2);
+    const Z2_250 = Math.sqrt((RsB+Rt250)**2 + (XsB+Xt_i)**2);
+    banks.push({id:row.dataset.bank, name:nm, kva, pz, xr, src: srcN, Rs: RsB, Xs: XsB,
                 Zt:Zt_i, Rt20, Xt:Xt_i, Rt250,
                 Z2_20, Z2_250,
                 Isc_max: Cmax*Un/(Math.sqrt(3)*Z2_20*0.001),
                 Isc_min: Cmin*Un/(Math.sqrt(3)*Z2_250*0.001)});
   });
 
-  COM = { Rs, Xs, da, db, alpha, banks, Un, Cmax, Cmin, SRC };
+  COM = { Rs, Xs, da, db, alpha, banks, Un, Cmax, Cmin, SRC, dual, Rs2: Z2 ? Z2.Rs : null, Xs2: Z2 ? Z2.Xs : null, SRC2: Z2 ? Z2.SRC : null };
 
   // ─── 저압반별 계산기준 (per-panel COM) ───
   COM_PANELS = {};
@@ -3245,6 +3323,7 @@ function calcCommon() {
     const pz   = parseFloat(bRow.querySelector('.b-pz').value)  || 5.5;
     const xr   = parseFloat(bRow.querySelector('.b-xr').value)  || 6;
     const tnm  = bRow.querySelector('.b-name').value || `TR-${bankId}`;
+    const Zp = srcOfRow(bRow), RsP = Zp.Rs, XsP = Zp.Xs;   // 이 저압반 변압기의 전원 (1회선이면 전원 #1)
 
     const Zt_i  = (pz/100)*(Un*Un)/(kva*1000)*1000;
     const Rt_i  = Zt_i/sqrt3/Math.sqrt((1+xr*xr)/3);
@@ -3300,11 +3379,11 @@ function calcCommon() {
     }
 
     // F1 at 저압반 모선
-    const pR20  = Rs + Rt20  + pRms20;
-    const pX20  = Xs + Xt_i  + pXms;
+    const pR20  = RsP + Rt20  + pRms20;
+    const pX20  = XsP + Xt_i  + pXms;
     const pZ20  = Math.sqrt(pR20**2 + pX20**2);
-    const pR250 = Rs + Rt250 + pRms250;
-    const pX250 = Xs + Xt_i  + pXms;
+    const pR250 = RsP + Rt250 + pRms250;
+    const pX250 = XsP + Xt_i  + pXms;
     const pZ250 = Math.sqrt(pR250**2 + pX250**2);
 
     // F1' at 분전반 모선 (저압반 F1 + 저압반→분전반 간선)
@@ -3343,6 +3422,35 @@ function calcCommon() {
   return COM;
 }
 
+// ── 12-11 KEC-EDC 단선도용 지점별 단락전류 (Cmax · IEC 60909) ──────────────
+//  Ik" = c·Un/(√3·|Z|), Ip = κ·√2·Ik", κ = 1.02 + 0.98·e^(−3R/X)  · 발전기에서 먼 계통이므로 Ib = Ik"
+//  hv[n].rcv = 수전점(한전 케이블 후단), hv[n].bus = 전기실 고압 BUS(1:1 변압기·배전 케이블 후단, 변압기 1차 케이블 제외)
+//  tr[변압기] = 변압기 2차 단자, lv[저압반] = 저압반 모선(F1)
+function scPoints() {
+  calcCommon();
+  const C = COM, s3 = Math.sqrt(3);
+  const pt = (R, X, V) => {   // R·X: LV 환산 mΩ, V: 그 지점 전압[V] → kA
+    const Z = Math.hypot(R, X); if (!(Z > 0) || !(X > 0)) return null;
+    const ZV = Z / 1000 * Math.pow(V / C.Un, 2), ik = C.Cmax * V / (s3 * ZV) / 1000, k = 1.02 + 0.98 * Math.exp(-3 * R / X);
+    return {ik: +ik.toFixed(2), ip: +(k * Math.SQRT2 * ik).toFixed(2), rx: +(R / X).toFixed(3), kappa: +k.toFixed(3), v: V};
+  };
+  const hvOf = S => { const R0 = S.Rsrc0 + S.Rhc, X0 = S.Xsrc0 + S.Xhc; return {rcv: pt(R0, X0, S.Vhv), bus: pt(R0 + S.Rt11 + S.Rdc, X0 + S.Xt11 + S.Xdc, S.Vhv)}; };
+  const out = {at: new Date().toISOString(), cmax: C.Cmax, hv: {'1': hvOf(C.SRC)}, tr: {}, lv: {}};
+  if (C.dual && C.SRC2) out.hv['2'] = hvOf(C.SRC2);
+  C.banks.forEach(b => { out.tr[b.name] = pt(b.Rs + b.Rt20, b.Xs + b.Xt, C.Un); });
+  Object.values(COM_PANELS).forEach(q => { out.lv[q.lvName] = pt(q.pR20, q.pX20, C.Un); out.lv[q.lvName].seg = q.seg1 ? {R: +q.seg1.R.toFixed(5), X: +q.seg1.X.toFixed(5), txt: q.seg1.txt} : null; out.lv[q.lvName].tr = q.trName; });
+  // 12-11 저압반 ~ 분전반: 간선 말단(분전반 모선) — Ik"max(Cmax·20℃), Ip, Ik min(Cmin·250℃ 환산, 3상 / 1상 γ=2)
+  // 12-11 16:25 간선 계산을 아직 안 돌린 상태(파일을 막 연 직후 등)면 한 번 돌려서 말단 단락전류를 채움 — EDC ② 공란 방지
+  try { if ((!LAST_FEEDERS || !LAST_FEEDERS.length) && !window.__scFeederBusy && document.querySelector('#feeder-body tr.feeder-row') && typeof runFeederCalc === 'function') { window.__scFeederBusy = true; try { runFeederCalc(); } finally { window.__scFeederBusy = false; } } } catch (e) { console.warn(e); }
+  out.dp = {};
+  const FB = window.FEEDER_BUS || {}, LF = (typeof LAST_FEEDERS !== 'undefined' && LAST_FEEDERS) || [];
+  Object.keys(FB).forEach(nm => { const b = FB[nm]; if (!(b && b.R > 0 && b.X > 0)) return; const p = pt(b.R, b.X, C.Un), f = LF.find(x => x.name === nm) || {};
+    const z250 = Math.hypot(b.R250, b.X250);
+    out.dp[nm] = Object.assign(p, {from: b.from, L: b.L, ikMin: +(C.Cmin * C.Un / (s3 * z250 * 0.001) / 1000).toFixed(2), ik1Min: +(C.Cmin * (C.Un / s3) / (z250 * 2 * 0.001) / 1000).toFixed(2),
+      cable: f.isBD ? 'BUSDUCT ' + (f.sz || '') : ((f.ctype || '') + ' ' + (f.sz || '') + (f.sz ? '㎟' : '')), IN: f.IN || '', icu: f.icu || '', F1kA: f.F1kA != null ? +(+f.F1kA).toFixed(2) : '', cid: f.cid || '', no: f.no || 0}); });
+  return out;
+}
+
 // ── 임피던스 결과 표시 (동적 카드 생성) ─────────────────────────
 function recalcCommonDisp() {
   calcCommon();
@@ -3369,14 +3477,29 @@ function recalcCommonDisp() {
     ${card('','단락용량(수전점 환산)',(Un*Un/Math.sqrt(C.Rs**2+C.Xs**2)/1000).toFixed(1),'MVA',`${hvText} · 입력 ${C.SRC&&C.SRC.mode==='ohm'?'Ω':document.getElementById('src-mva').value+' MVA'}`)}
     ${C.SRC?card('','전원(변전소 모선)',Math.sqrt(C.SRC.Rsrc0**2+C.SRC.Xsrc0**2).toFixed(4),'mΩ',`R=${C.SRC.Rsrc0.toFixed(4)} / X=${C.SRC.Xsrc0.toFixed(4)}`):''}
     ${C.SRC?card('','한전 케이블',Math.sqrt(C.SRC.Rhc**2+C.SRC.Xhc**2).toFixed(4),'mΩ',`R=${C.SRC.Rhc.toFixed(4)} / X=${C.SRC.Xhc.toFixed(4)}`):''}
+    ${C.SRC&&C.SRC.Rt11?card('','1:1 변압기',Math.sqrt(C.SRC.Rt11**2+C.SRC.Xt11**2).toFixed(4),'mΩ',`R=${C.SRC.Rt11.toFixed(4)} / X=${C.SRC.Xt11.toFixed(4)}`):''}
+    ${C.SRC&&C.SRC.Rdc?card('','배전 케이블',Math.sqrt(C.SRC.Rdc**2+C.SRC.Xdc**2).toFixed(4),'mΩ',`R=${C.SRC.Rdc.toFixed(4)} / X=${C.SRC.Xdc.toFixed(4)}`):''}
     ${C.SRC?card('','변압기 1차 케이블',Math.sqrt(C.SRC.R1c**2+C.SRC.X1c**2).toFixed(4),'mΩ',`R=${C.SRC.R1c.toFixed(4)} / X=${C.SRC.X1c.toFixed(4)}`):''}
     ${card('','δa (20°C)',C.da.toFixed(5),'',' ')}
     ${card('','δb (250°C)',C.db.toFixed(5),'',' ')}
   </div>`;
+  if (C.dual && C.SRC2) {   // 2회선: 전원 #2
+    const S2 = C.SRC2;
+    html += `<div class="imp-sec-title src">① 수전단 — 전원 #2 (${hvText} → LV ${Un}V 환산)</div>
+  <div class="imp-row">
+    ${card('hl','전원 #2 Zs',Math.sqrt(C.Rs2**2+C.Xs2**2).toFixed(4),'mΩ',`Rs=${C.Rs2.toFixed(4)} / Xs=${C.Xs2.toFixed(4)} mΩ`)}
+    ${card('','단락용량(수전점 환산)',(Un*Un/Math.sqrt(C.Rs2**2+C.Xs2**2)/1000).toFixed(1),'MVA',`입력 ${S2.mode==='ohm'?'Ω':document.getElementById('src2-mva').value+' MVA'}`)}
+    ${card('','전원(변전소 모선)',Math.sqrt(S2.Rsrc0**2+S2.Xsrc0**2).toFixed(4),'mΩ',`R=${S2.Rsrc0.toFixed(4)} / X=${S2.Xsrc0.toFixed(4)}`)}
+    ${card('','한전 케이블',Math.sqrt(S2.Rhc**2+S2.Xhc**2).toFixed(4),'mΩ',`R=${S2.Rhc.toFixed(4)} / X=${S2.Xhc.toFixed(4)}`)}
+    ${S2&&S2.Rt11?card('','1:1 변압기',Math.sqrt(S2.Rt11**2+S2.Xt11**2).toFixed(4),'mΩ',`R=${S2.Rt11.toFixed(4)} / X=${S2.Xt11.toFixed(4)}`):''}
+    ${S2&&S2.Rdc?card('','배전 케이블',Math.sqrt(S2.Rdc**2+S2.Xdc**2).toFixed(4),'mΩ',`R=${S2.Rdc.toFixed(4)} / X=${S2.Xdc.toFixed(4)}`):''}
+    ${card('','변압기 1차 케이블',Math.sqrt(S2.R1c**2+S2.X1c**2).toFixed(4),'mΩ',`R=${S2.R1c.toFixed(4)} / X=${S2.X1c.toFixed(4)}`)}
+  </div>`;
+  }
 
   // ② 변압기별 2차측
   C.banks.forEach(b => {
-    html += `<div class="imp-sec-title tr">② 변압기 ${b.name} (${b.kva}kVA, %Z=${b.pz}%) 2차측</div>
+    html += `<div class="imp-sec-title tr">② 변압기 ${b.name} (${b.kva}kVA, %Z=${b.pz}%)${C.dual ? ' · 전원 #' + (b.src || '1') : ''} 2차측</div>
     <div class="imp-row">
       ${card('hl','변압기 Zt',b.Zt.toFixed(3),'mΩ',`Rt20=${b.Rt20.toFixed(3)} / Xt=${b.Xt.toFixed(3)} mΩ`)}
       ${card('','합성 Z₂(Zs+Zt)',b.Z2_20.toFixed(3),'mΩ','20°C 기준')}
@@ -4653,7 +4776,7 @@ function runFeederCalc0() {
     const lvIdF = Object.keys(COM_PANELS).find(k => COM_PANELS[k].lvName === rootLvNameOf(from));
     // 전원이 변압기(저압반 없이 직접 연결)면 변압기 2차 단자(T2) 기준
     const bnkF = lvIdF ? null : (COM && COM.banks ? COM.banks.find(b => b.name === rootLvNameOf(from)) : null);
-    const pnB  = bnkF ? {pR20: COM.Rs + bnkF.Rt20, pX20: COM.Xs + bnkF.Xt, iF1_max: bnkF.Isc_max, Cmax: COM.Cmax, Un: COM.Un} : null;
+    const pnB  = bnkF ? {pR20: (bnkF.Rs != null ? bnkF.Rs : COM.Rs) + bnkF.Rt20, pX20: (bnkF.Xs != null ? bnkF.Xs : COM.Xs) + bnkF.Xt, iF1_max: bnkF.Isc_max, Cmax: COM.Cmax, Un: COM.Un} : null;
     let F1kA  = lvIdF ? (COM_PANELS[lvIdF].iF1_max || 0) / 1000 : (pnB ? pnB.iF1_max / 1000 : 0);
     { // 이 간선 CB는 출발(FROM) 모선에 설치됨: 저압반 직결 = 저압반 모선 F1, 하위 분전반 = 저압반 모선 Z + 상위 간선 케이블 Z 누적
       const fT = String(from).trim(), pn = lvIdF ? COM_PANELS[lvIdF] : pnB;
@@ -4667,7 +4790,7 @@ function runFeederCalc0() {
           const up250 = (fT && ZBUS250[fT]) ? ZBUS250[fT] : null, b250 = up250 || {R: (pn.pR250 != null ? pn.pR250 : pn.pR20 * db_ / da_), X: pn.pX20};
           const z = ZBUS[name.trim()], z250 = ZBUS250[name.trim()] = {R: b250.R + zcR * L * db_ / da_, X: b250.X + zcX * L};
           const Cmin_ = pn.Cmin || (COM && COM.Cmin) || 0.95;
-          window.FEEDER_BUS[name.trim()] = {max: pn.Cmax * pn.Un / (sqrt3 * Math.hypot(z.R, z.X) * 0.001) / 1000, min: Cmin_ * pn.Un / (sqrt3 * Math.hypot(z250.R, z250.X) * 0.001) / 1000, from: String(from).trim(), L};
+          window.FEEDER_BUS[name.trim()] = {max: pn.Cmax * pn.Un / (sqrt3 * Math.hypot(z.R, z.X) * 0.001) / 1000, min: Cmin_ * pn.Un / (sqrt3 * Math.hypot(z250.R, z250.X) * 0.001) / 1000, from: String(from).trim(), L, R: z.R, X: z.X, R250: z250.R, X250: z250.X};
         }
       }
     }
@@ -4849,7 +4972,7 @@ function makeSelect(cls, options, def) {
   return html;
 }
 
-// ── 12-10 대용량 전동기 단독 구성 추천: 동력반 주차단기 400A 초과 + 100kW 초과 전동기 + 다른 부하 → 대용량 전동기만 단독(인버터 단독 PNL) ──
+// ── 12-11 동력반 분리 안내: 전동기를 묶어 주차단기 400A 초과 → 분리 (100kW 초과 전동기는 1대씩 단독 PNL 검토로 함께 표시) ──
 const SOLO_KW = 100;
 function bigMotorsOf(dp) {
   dp = String(dp || '').trim(); if (!dp) return {big: [], n: 0};
@@ -4857,7 +4980,13 @@ function bigMotorsOf(dp) {
   const kwOf = r => r.querySelector('.s-load')?.value === '전동기' ? (+r.querySelector('.i-kw')?.value || +r.querySelector('.s-motor-kw')?.value || 0) : 0;
   return {big: rows.filter(r => kwOf(r) > SOLO_KW).map(r => (r.querySelector('.i-name')?.value || '') + ' ' + kwOf(r) + 'kW'), n: rows.length};
 }
-function soloAdvice(dp) { const m = bigMotorsOf(dp); return (m.big.length && m.n > m.big.length) ? '→ 대용량 전동기 ' + m.big.join(', ') + '만 단독 구성(인버터 단독 PNL) 추천' : ''; }
+function soloAdvice(dp) {   // 12-11: 전동기를 묶어 주차단기 400A 초과 → 동력반 분리 (110kW 2대 전부운전 = IB 410A → 500A)
+  dp = String(dp || '').trim(); if (!dp) return '';
+  const rows = [...document.querySelectorAll('#input-body tr.circuit-row')].filter(r => (r.querySelector('.i-dp')?.value || '').trim() === dp);
+  const nM = rows.filter(r => r.querySelector('.s-load')?.value === '전동기').length; if (!nM) return '';
+  const m = bigMotorsOf(dp);
+  return '→ 전동기 ' + nM + '대를 묶어 주차단기 400A 초과 — 400A 이하가 되도록 동력반 분리' + (m.big.length ? ' (대용량 ' + m.big.join(', ') + '은 1대씩 단독 PNL 검토)' : '');
+}
 // ── 분기(동력) 부하명·장비번호 (2026-12-10) ────────────────────────
 //  저장·표시용 회로명(name) = "부하명 (장비번호)". 편집 모드에서는 장비번호·부하명을 따로 입력.
 const EQNO_RE = /^[A-Za-z]{1,6}[-_]?\d+[A-Za-z0-9-]*(?:\([SRE]\))?$/;
@@ -5453,12 +5582,16 @@ function collectProjectData() {
     general: (window.G0 ? G0.exportState() : undefined),   // 분기(일반) 일반부하 분전반 계산서
     powerList: (window.PL ? PL.exportState() : undefined),   // 동력부하 리스트 (탭8) 2026-12-10
     designSet: JSON.parse(JSON.stringify(DESIGN_SET)),
+    sc: (() => { try { return scPoints(); } catch (e) { return undefined; } })(),   // KEC-EDC 단선도 BUS 단락전류 (12-11)
     saved: new Date().toISOString(),
     project: { name: g('proj-name'), title: g('proj-title'), date: g('proj-date'), bldB: g('bld-b'), bldF: g('bld-f'), erLoc: g('er-loc') },
     design: {
       srcHV: g('src-hv'), srcMVA: g('src-mva'), srcXR: g('src-xr'),
       srcMode: g('src-mode'), srcBase: g('src-base'), srcROhm: g('src-r-ohm'), srcXOhm: g('src-x-ohm'),
       hvCableType: g('hv-cable-type'), hvLen: g('hv-len'), tr1CableType: g('tr1-cable-type'), tr1Len: g('tr1-len'),
+      srcTr11: g('src-tr11'), srcDist: g('src-dist'), tr11Kva: g('tr11-kva'), tr11Pz: g('tr11-pz'), tr11Xr: g('tr11-xr'), tr11bKva: g('tr11b-kva'), tr11bPz: g('tr11b-pz'), tr11bXr: g('tr11b-xr'),
+      distCableType: g('dist-cable-type'), distLen: g('dist-len'), dist2CableType: g('dist2-cable-type'), dist2Len: g('dist2-len'),
+      srcDual: g('src-dual'), src2MVA: g('src2-mva'), src2XR: g('src2-xr'), src2ROhm: g('src2-r-ohm'), src2XOhm: g('src2-x-ohm'), hv2CableType: g('hv2-cable-type'), hv2Len: g('hv2-len'),
       srcCmax: g('src-cmax'), srcCmin: g('src-cmin'),
       trVoltage: g('tr-voltage'),
       designTemp: g('design-temp'), designVdpct: g('design-vdpct'),
@@ -5470,7 +5603,9 @@ function collectProjectData() {
       kva:  r.querySelector('.b-kva')?.value  || '1000',
       pz:   r.querySelector('.b-pz')?.value   || '5.5',
       xr:   r.querySelector('.b-xr')?.value   || '5',
-      use:  r.querySelector('.b-use')?.value  || '일반'
+      use:  r.querySelector('.b-use')?.value  || '일반',
+      src:  r.querySelector('.b-src')?.value  || '1',
+      conn: r.querySelector('.b-conn')?.value || 'DY'
     })),
     lvPanels: [...document.querySelectorAll('#lv-tbody tr')].map(r => ({
       id:     r.dataset.lv,
@@ -5535,7 +5670,10 @@ function collectProjectData() {
       forcedCable: r.dataset.forcedCable || '0'
     }))
   };
-
+  if (window.FCC_EXTRA && window.FCC_EXTRA.edc) data.edc = window.FCC_EXTRA.edc;   // 12-11 공용 JSON: KEC-EDC 부분 그대로 유지
+  // 12-11 16:32 같은 브라우저에서 KEC-EDC로 고친 단선도 등(EDC 자동저장)이 더 최근이면 그것을 함께 저장 — 파일 하나로 FCC·EDC 모두 보관
+  try { const a = JSON.parse(localStorage.getItem('kec_edc_autosave') || 'null'), ae = a && a.data && a.data.edc, pn = x => String(((x && x.project) || {}).name || '');
+    if (ae && pn(a.data) === pn(data) && String(ae.saved || '') > String((data.edc && data.edc.saved) || '')) { data.edc = ae; window.FCC_EXTRA = {edc: ae}; } } catch (e) {}
   return data;
 }
 
@@ -5553,6 +5691,7 @@ function saveProject() {
 }
 
 function applyProjectData(data) {
+    window.FCC_EXTRA = {edc: data && data.edc};   // 12-11 공용 JSON: EDC 부분 보관 → 저장 때 다시 씀
     // 프로젝트 정보
     const sv = (id, val) => { const el=document.getElementById(id); if(el) el.value=val||''; };
     sv('proj-name', data.project?.name); sv('proj-title', data.project?.title); if (typeof kecTitleSync === 'function') kecTitleSync();
@@ -5569,6 +5708,10 @@ function applyProjectData(data) {
     const svd = (id, val) => { if (val !== undefined && val !== null && val !== '') sv(id, val); };
     svd('src-mode', d.srcMode);  svd('src-base', d.srcBase);  svd('src-r-ohm', d.srcROhm);  svd('src-x-ohm', d.srcXOhm);
     svd('hv-cable-type', d.hvCableType);  svd('hv-len', d.hvLen);  svd('tr1-cable-type', d.tr1CableType);  svd('tr1-len', d.tr1Len);
+    sv('src-dual', d.srcDual === '2' ? '2' : '1');  sv('src-tr11', d.srcTr11 === '1' ? '1' : '0');  sv('src-dist', d.srcDist === '1' ? '1' : '0');
+    svd('tr11-kva', d.tr11Kva); svd('tr11-pz', d.tr11Pz); svd('tr11-xr', d.tr11Xr); svd('tr11b-kva', d.tr11bKva); svd('tr11b-pz', d.tr11bPz); svd('tr11b-xr', d.tr11bXr);
+    svd('dist-cable-type', d.distCableType); svd('dist-len', d.distLen); svd('dist2-cable-type', d.dist2CableType); svd('dist2-len', d.dist2Len);
+    svd('src2-mva', d.src2MVA);  svd('src2-xr', d.src2XR);  svd('src2-r-ohm', d.src2ROhm);  svd('src2-x-ohm', d.src2XOhm);  svd('hv2-cable-type', d.hv2CableType);  svd('hv2-len', d.hv2Len);
     if (typeof togglePsMode==='function') togglePsMode();
     sv('src-cmax',    d.srcCmax);
     sv('src-cmin',    d.srcCmin);
@@ -5645,6 +5788,7 @@ function applyProjectData(data) {
 function __yl(){ return new Promise(function(r){ setTimeout(r, 0); }); }
 function __ldMsg(t){ var e = document.getElementById('load-msg'); if (e) e.textContent = t || ''; }
 async function applyProjectDataAsync(data) {
+    window.FCC_EXTRA = {edc: data && data.edc};   // 12-11 공용 JSON
     // 프로젝트 정보
     const sv = (id, val) => { const el=document.getElementById(id); if(el) el.value=val||''; };
     sv('proj-name', data.project?.name); sv('proj-title', data.project?.title); if (typeof kecTitleSync === 'function') kecTitleSync();
@@ -5661,6 +5805,10 @@ async function applyProjectDataAsync(data) {
     const svd = (id, val) => { if (val !== undefined && val !== null && val !== '') sv(id, val); };
     svd('src-mode', d.srcMode);  svd('src-base', d.srcBase);  svd('src-r-ohm', d.srcROhm);  svd('src-x-ohm', d.srcXOhm);
     svd('hv-cable-type', d.hvCableType);  svd('hv-len', d.hvLen);  svd('tr1-cable-type', d.tr1CableType);  svd('tr1-len', d.tr1Len);
+    sv('src-dual', d.srcDual === '2' ? '2' : '1');  sv('src-tr11', d.srcTr11 === '1' ? '1' : '0');  sv('src-dist', d.srcDist === '1' ? '1' : '0');
+    svd('tr11-kva', d.tr11Kva); svd('tr11-pz', d.tr11Pz); svd('tr11-xr', d.tr11Xr); svd('tr11b-kva', d.tr11bKva); svd('tr11b-pz', d.tr11bPz); svd('tr11b-xr', d.tr11bXr);
+    svd('dist-cable-type', d.distCableType); svd('dist-len', d.distLen); svd('dist2-cable-type', d.dist2CableType); svd('dist2-len', d.dist2Len);
+    svd('src2-mva', d.src2MVA);  svd('src2-xr', d.src2XR);  svd('src2-r-ohm', d.src2ROhm);  svd('src2-x-ohm', d.src2XOhm);  svd('hv2-cable-type', d.hv2CableType);  svd('hv2-len', d.hv2Len);
     if (typeof togglePsMode==='function') togglePsMode();
     sv('src-cmax',    d.srcCmax);
     sv('src-cmin',    d.srcCmin);
@@ -5750,6 +5898,7 @@ function loadProject() {
     try { data = JSON.parse(await file.text()); }
     catch { alert('JSON 파일 파싱 오류. 올바른 KEC 계산서 파일을 선택하세요.'); return; }
     if (!data.version) { alert('KEC 계산서 형식이 아닙니다.'); return; }
+    data = await edcRoomGate(data);   // 12-11 KEC-EDC에서 바꾼 전기실 조건 확인
 
     showLoading(true); await new Promise(r => setTimeout(r, 40));   // 로딩 문구 먼저 표시
     try {
@@ -7521,7 +7670,7 @@ function cleanTableForExcel(el) {
 //  자동으로 채워지는 값(변압기 %Z·X/R, 전동기 η·PF, 간선 VD% 등)은 제외 — 가져오면 앱이 자동 입력
 const XL_SHEETS = {
   proj : ['항목','값'],
-  tr   : ['변압기명','용도','용량[kVA]'],
+  tr   : ['변압기명','용도','용량[kVA]','전원(#1/#2)'],
   lv   : ['저압반명','전원(FROM)','거리[m]'],
   fd   : ['회로번호','명칭','FROM(전원)','부하종류','전기방식','전압[V]','용량[kVA]','수용률[%]','역률','도체','공사법','길이[m]','CB종류','위치','성질','이중전원','설치장소'],
   br   : ['저압반','분전반','부하명','장비번호','분류(G/M)','용도','전기방식','전압[V]','용량(G:kVA/M:kW)','수용률','기동방식(M)','공사법','길이[m]','정역','BY-PASS']
@@ -7538,7 +7687,7 @@ function exportResultsToExcel() {
     XLSX.utils.book_append_sheet(wb, ws, name);
   };
   add('프로젝트', XL_SHEETS.proj, [['프로젝트명', D.project.name], ['일자', D.project.date], ['수전 단락용량[MVA]', D.design.srcMVA], ['수전 X/R', D.design.srcXR], ['설계온도[℃]', D.design.designTemp]], [22, 24]);
-  add('변압기', XL_SHEETS.tr, D.banks.map(b => [b.name, b.use || '일반', +b.kva]), [14, 8, 12]);
+  add('변압기', XL_SHEETS.tr, D.banks.map(b => [b.name, b.use || '일반', +b.kva, b.src === '2' ? 2 : 1]), [14, 8, 12, 11]);
   add('저압반', XL_SHEETS.lv, D.lvPanels.map(l => [l.name, l.fromLv || trName[l.bankId] || '', +l.dist]), [14, 14, 10]);
   add('간선', XL_SHEETS.fd, D.feeders.map(f => [f.cid || '', f.name, f.from, (f.loadtype === '조명' ? '일반' : '동력'), f.phase, +f.volt, +f.kva, +f.demand, +f.pf, f.ctype, f.method, +f.len, f.cbType, f.loc || '', ({P: '동력', G: '일반', E: '기타'})[f.kind] || '', ({'1': 'ATS 상용', '2': 'ATS 예비'})[f.ats] || '', f.site || '']), [10, 14, 14, 10, 9, 8, 10, 9, 7, 8, 8, 9, 9, 8, 7, 10, 14]);
   add('분기', XL_SHEETS.br, D.circuits.map(c => {
@@ -7564,7 +7713,7 @@ function importInputExcel(wb) {
     else if (/수전 단락용량/.test(k)) D.design.srcMVA = String(v); else if (k === '수전 X/R') D.design.srcXR = String(v);
     else if (/설계온도/.test(k)) D.design.designTemp = String(v); });
   const tr = sh('변압기'), lv = sh('저압반'), fd = sh('간선'), br = sh('분기');
-  if (tr && tr.length) D.banks = tr.filter(r => r['변압기명']).map(r => ({name: String(r['변압기명']), use: (String(r['용도'] || '').trim() === '동력' ? '동력' : '일반'), kva: String(r['용량[kVA]'] || 1000)}));
+  if (tr && tr.length) D.banks = tr.filter(r => r['변압기명']).map(r => ({name: String(r['변압기명']), src: (String(r['전원(#1/#2)'] ?? '').replace(/[^0-9]/g, '') === '2' ? '2' : '1'), use: (String(r['용도'] || '').trim() === '동력' ? '동력' : '일반'), kva: String(r['용량[kVA]'] || 1000)}));
   const bankIdx = n => { const i = D.banks.findIndex(b => b.name === String(n)); return String(i >= 0 ? i + 1 : 1); };
   if (lv && lv.length) {
     const lvNames = lv.filter(r => r['저압반명']).map(r => String(r['저압반명']));
@@ -9221,9 +9370,10 @@ function verifyInPractical(idx) {
   if (pnl && pnl.kva) common.C_Pt = pnl.kva;
   const bk = [...document.querySelectorAll('#bank-tbody tr')].find(r => r.querySelector('.b-name')?.value === (pnl && pnl.trName));
   if (bk) { const z = bk.querySelector('.b-pz')?.value, x = bk.querySelector('.b-xr')?.value; if (z) common.C_pZ = +z; if (x) common.C_XRt = +x; }
-  const sm = document.getElementById('src-mva')?.value, sx = document.getElementById('src-xr')?.value;
+  const _s2 = bankSrcOf(bk) === '2'; const sm = document.getElementById(_s2 ? 'src2-mva' : 'src-mva')?.value, sx = document.getElementById(_s2 ? 'src2-xr' : 'src-xr')?.value;
   if (sm) common.C_Ps = +sm; if (sx) common.C_XRs = +sx;
-  if (COM && COM.Rs > 0) { common.C_Ps = +(COM.Un*COM.Un/Math.hypot(COM.Rs, COM.Xs)/1000).toFixed(2); common.C_XRs = +(COM.Xs/COM.Rs).toFixed(3); }  // 케이블 포함 등가
+  if (COM && COM.Rs > 0) { const bC = (COM.banks || []).find(b => b.name === (pnl && pnl.trName)); const RsC = bC && bC.Rs != null ? bC.Rs : COM.Rs, XsC = bC && bC.Xs != null ? bC.Xs : COM.Xs;
+    common.C_Ps = +(COM.Un*COM.Un/Math.hypot(RsC, XsC)/1000).toFixed(2); common.C_XRs = +(XsC/RsC).toFixed(3); }  // 케이블 포함 등가
   // 간선 구간 ①(변압기→저압반) ②(저압반→분전반) — R·X 직접 전달, 차단용량 기준점 = 저압반 모선(Tree와 동일)
   [['1', pnl && pnl.seg1], ['2', pnl && pnl.seg2]].forEach(([i, g]) => {
     if (g && (g.R > 0 || g.X > 0)) Object.assign(common, {['C_s' + i + 'T']: 'rx', ['C_s' + i + 'R']: +g.R.toFixed(4), ['C_s' + i + 'X']: +g.X.toFixed(4), ['C_s' + i + 'Txt']: g.txt});
@@ -9270,7 +9420,7 @@ function verifyFeederF0(row, f) {
   if (pnl && pnl.kva) v.Pt = pnl.kva;
   const bk = [...document.querySelectorAll('#bank-tbody tr')].find(r => r.querySelector('.b-name')?.value === (pnl && pnl.trName));
   if (bk) { const z = bk.querySelector('.b-pz')?.value, x = bk.querySelector('.b-xr')?.value; if (z) v.pZ = +z; if (x) v.XR_t = +x; }
-  const sm = document.getElementById('src-mva')?.value, sx = document.getElementById('src-xr')?.value;
+  const _s2 = bankSrcOf(bk) === '2'; const sm = document.getElementById(_s2 ? 'src2-mva' : 'src-mva')?.value, sx = document.getElementById(_s2 ? 'src2-xr' : 'src-xr')?.value;
   if (sm) v.Ps = +sm; if (sx) v.XR_s = +sx;
   const notes = ['F0 일반부하 간선 (전동기 없음)'];
   if (f.rolledUp) notes.push('하위 분전반 합산 수용부하 ' + f.Seff.toFixed(1) + ' kVA를 부하합계×수용률로 환산 입력');
@@ -9300,7 +9450,7 @@ function verifyFeederInPractical(idx) {
   if (pnl && pnl.kva) v.Pt = pnl.kva;
   const bk = [...document.querySelectorAll('#bank-tbody tr')].find(r => r.querySelector('.b-name')?.value === (pnl && pnl.trName));
   if (bk) { const z = bk.querySelector('.b-pz')?.value, x = bk.querySelector('.b-xr')?.value; if (z) v.pZ = +z; if (x) v.XR_t = +x; }
-  const sm = document.getElementById('src-mva')?.value, sx = document.getElementById('src-xr')?.value;
+  const _s2 = bankSrcOf(bk) === '2'; const sm = document.getElementById(_s2 ? 'src2-mva' : 'src-mva')?.value, sx = document.getElementById(_s2 ? 'src2-xr' : 'src-xr')?.value;
   if (sm) v.Ps = +sm; if (sx) v.XR_s = +sx;
   // 기동 전동기: 이 간선(분전반)에 연결된 전동기 중 최대 kW
   const rows = [...document.querySelectorAll('#input-body tr.circuit-row')];
@@ -10354,7 +10504,7 @@ function printFeederSummary() {
 </div>
 <div id="start-modal" class="no-print">
   <div class="pa-box" style="min-width:440px">
-    <div class="pa-head"><strong>KEC-FCC</strong> <small style="color:var(--muted)">Feeder &amp; Circuit Calculator · 리비전 <b>v2612101234</b></small></div>
+    <div class="pa-head"><strong>KEC-FCC</strong> <small style="color:var(--muted)">Feeder &amp; Circuit Calculator · 리비전 <b>v2612111640</b></small></div>
     <div class="pa-body">
       <div>작업할 방법을 고르세요.</div>
       <div id="start-info" style="padding:8px 10px;border:1px solid var(--border);background:var(--surface2);font-size:12px"></div>
@@ -11677,6 +11827,7 @@ async function kecOpenJsonFile(file){
   let data;
   try { data = JSON.parse(await file.text()); } catch (e) { alert('JSON 파일 파싱 오류. 올바른 KEC 계산서 파일을 선택하세요.'); return; }
   if (!data.version) { alert('KEC 계산서 형식이 아닙니다.'); return; }
+  data = await edcRoomGate(data);   // 12-11 KEC-EDC에서 바꾼 전기실 조건 확인
   showLoading(true); await new Promise(r => setTimeout(r, 40));
   try {
     window.__LOADING = true;
@@ -11977,7 +12128,64 @@ function extMenuToggle(e){
 document.addEventListener('click', e => { const m = document.getElementById('ext-menu'); if (m && m.classList.contains('on') && !m.contains(e.target)) { m.classList.remove('on'); document.getElementById('ext-btn')?.classList.remove('open'); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { document.getElementById('ext-menu')?.classList.remove('on'); document.getElementById('ext-btn')?.classList.remove('open'); } });
 /* [EDC] — KEC-EDC (Electrical Design Calculator) 확장 자리. 준비되면 아래 주소만 넣으면 같은 폴더의 파일을 새 창으로 엶 */
-const KEC_EDC_URL = '';   // 예: 'KEC-EDC.html'
+const KEC_EDC_URL = 'KEC-EDC.html';   // 12-11 KEC-EDC (같은 폴더)
+/* ═══ 12-11 KEC-EDC 공용 JSON — 전기실 조건 비교 ═══
+   EDC는 FCC 부분을 고치지 않고 edc.room(전기실 조건 사본)에 자기 값을 저장한다.
+   FCC가 그 파일을 열 때 edc.room과 FCC 값이 다르면 항목을 보여 주고, 고른 것만 반영한다. */
+const ROOM_D = [['srcHV','수전 전압'],['srcMode','전원 입력 방식'],['srcMVA','#1 단락용량 [MVA]'],['srcXR','#1 X/R'],['srcROhm','#1 R [Ω]'],['srcXOhm','#1 X [Ω]'],['hvCableType','#1 한전 케이블 [㎟]'],['hvLen','#1 한전 케이블 길이 [km]'],
+  ['srcDual','한전 회선'],['src2MVA','#2 단락용량 [MVA]'],['src2XR','#2 X/R'],['src2ROhm','#2 R [Ω]'],['src2XOhm','#2 X [Ω]'],['hv2CableType','#2 한전 케이블 [㎟]'],['hv2Len','#2 한전 케이블 길이 [km]'],
+  ['srcTr11','1:1 변압기'],['tr11Kva','#1 1:1 TR [kVA]'],['tr11Pz','#1 1:1 TR %Z'],['tr11Xr','#1 1:1 TR X/R'],['tr11bKva','#2 1:1 TR [kVA]'],['tr11bPz','#2 1:1 TR %Z'],['tr11bXr','#2 1:1 TR X/R'],
+  ['srcDist','배전'],['distCableType','#1 배전 케이블 [㎟]'],['distLen','#1 배전 케이블 길이 [km]'],['dist2CableType','#2 배전 케이블 [㎟]'],['dist2Len','#2 배전 케이블 길이 [km]'],
+  ['tr1CableType','변압기 1차 케이블 [㎟]'],['tr1Len','변압기 1차 케이블 길이 [m]'],['srcCmax','Cmax'],['srcCmin','Cmin'],['trVoltage','변압기 2차 전압 [V]']];
+const ROOM_B = [['name','이름'],['kva','용량 [kVA]'],['pz','%Z'],['xr','X/R'],['src','전원'],['conn','결선']], ROOM_L = [['name','이름'],['bankId','변압기'],['dist','거리 [m]'],['fromLv','상위 저압반']];
+function roomOf(d) {
+  const r = {}, ds = d.design || {};
+  ROOM_D.forEach(([k]) => r['d.' + k] = String(ds[k] == null ? '' : ds[k]));
+  (d.banks || []).forEach((b, i) => ROOM_B.forEach(([k]) => r['b' + i + '.' + k] = String(b[k] == null || b[k] === '' ? (k === 'conn' ? (ds.trVoltage === '220' ? '1P' : 'DY') : '') : b[k])));
+  (d.lvPanels || []).forEach((l, i) => ROOM_L.forEach(([k]) => r['l' + i + '.' + k] = String(l[k] == null ? '' : l[k])));
+  return r;
+}
+function roomLabel(d, key) {
+  let m = key.match(/^d\.(.+)$/); if (m) { const x = ROOM_D.find(z => z[0] === m[1]); return '전원 조건 · ' + (x ? x[1] : m[1]); }
+  m = key.match(/^b(\d+)\.(.+)$/); if (m) { const b = (d.banks || [])[+m[1]] || {}, x = ROOM_B.find(z => z[0] === m[2]); return '변압기 ' + (b.name || '#' + (+m[1] + 1)) + ' · ' + (x ? x[1] : m[2]); }
+  m = key.match(/^l(\d+)\.(.+)$/); if (m) { const l = (d.lvPanels || [])[+m[1]] || {}, x = ROOM_L.find(z => z[0] === m[2]); return '저압반 ' + (l.name || '#' + (+m[1] + 1)) + ' · ' + (x ? x[1] : m[2]); }
+  return key;
+}
+function roomSet(d, key, v) {
+  let m = key.match(/^d\.(.+)$/); if (m) { d.design = d.design || {}; d.design[m[1]] = v; return; }
+  m = key.match(/^b(\d+)\.(.+)$/); if (m) { d.banks = d.banks || []; while (d.banks.length <= +m[1]) d.banks.push({name: '', kva: '1000', pz: '5.5', xr: '5', use: '일반', src: '1'}); d.banks[+m[1]][m[2]] = v; return; }
+  m = key.match(/^l(\d+)\.(.+)$/); if (m) { d.lvPanels = d.lvPanels || []; while (d.lvPanels.length <= +m[1]) d.lvPanels.push({id: String(d.lvPanels.length + 1), name: '', bankId: '1', dist: '20', fromLv: ''}); d.lvPanels[+m[1]][m[2]] = v; }
+}
+function roomVal(k, v) {   // 표시용: 선택값을 글자로
+  const M = {'d.srcTr11': {'0': '없음', '1': '있음'}, 'd.srcDist': {'0': '없음', '1': '있음'}, 'd.srcDual': {'1': '단독 1회선', '2': '2회선'}, 'd.srcMode': {mva: '단락용량+X/R', ohm: '등가 임피던스'}};
+  const t = (M[k] || (/^b\d+\.src$/.test(k) ? {'1': '#1', '2': '#2'} : /^b\d+\.conn$/.test(k) ? {YD: 'Y-Δ', DY: 'Δ-Y', YY: 'Y-Y', '1P': '단상', '3W': 'Y-Δ-Y (3권선)'} : {}))[v]; return v === '' || v == null ? '—' : (t || v);
+}
+function edcRoomGate(data) {
+  return new Promise(res => {
+    const R = data.edc && data.edc.room; if (!R) return res(data);
+    const F = roomOf(data), keys = Object.keys(R).filter(k => String(R[k]) !== String(F[k] == null ? '' : F[k]));
+    if (!keys.length) return res(data);
+    const ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed;inset:0;z-index:9300;background:rgba(20,24,28,.55);display:flex;align-items:center;justify-content:center';
+    ov.innerHTML = '<div style="background:#fff;width:720px;max-height:86vh;overflow:auto;border:1px solid #2b3137;box-shadow:0 6px 30px rgba(0,0,0,.4);font-size:13px">'
+      + '<h4 style="margin:0;padding:9px 14px;background:#2b3137;color:#fff;font-size:13px">KEC-EDC에서 바꾼 전기실 조건 ' + keys.length + '건</h4>'
+      + '<div style="padding:12px 14px;line-height:1.6">이 파일은 KEC-EDC에서 저장되었고, EDC에서 전기실 조건을 바꾼 항목이 있습니다' + (data.edc.saved ? ' (EDC 저장 ' + String(data.edc.saved).slice(0, 16).replace('T', ' ') + ')' : '') + '. 반영할 항목을 고르세요.'
+      + '<table style="border-collapse:collapse;width:100%;margin-top:8px"><thead><tr style="background:#2b3137;color:#fff"><th style="padding:4px"><input type="checkbox" id="eg-all" checked></th><th style="padding:4px;text-align:left">항목</th><th style="padding:4px">FCC (지금)</th><th style="padding:4px">EDC 값</th></tr></thead><tbody>'
+      + keys.map((k, i) => '<tr><td style="border:1px solid #cfd4d9;text-align:center"><input type="checkbox" class="eg-k" data-k="' + k + '" checked></td><td style="border:1px solid #cfd4d9;padding:3px 6px">' + roomLabel(data, k) + '</td><td style="border:1px solid #cfd4d9;padding:3px 6px;text-align:center">' + roomVal(k, F[k]) + '</td><td style="border:1px solid #cfd4d9;padding:3px 6px;text-align:center;background:#fff3e0;font-weight:700">' + roomVal(k, R[k]) + '</td></tr>').join('')
+      + '</tbody></table><div style="color:#7a838b;font-size:12px;margin-top:6px">반영하지 않은 항목은 EDC 쪽에 그대로 남고, 다음에 열 때 다시 보입니다.</div></div>'
+      + '<div style="display:flex;justify-content:flex-end;gap:6px;padding:10px 14px;border-top:1px solid #cfd4d9"><button id="eg-no" class="btn btn-secondary btn-sm">반영 안 하고 열기</button><button id="eg-ok" class="btn btn-primary btn-sm">선택 항목 반영하여 열기</button></div></div>';
+    document.body.appendChild(ov);
+    ov.querySelector('#eg-all').onchange = e => ov.querySelectorAll('.eg-k').forEach(c => c.checked = e.target.checked);
+    ov.querySelector('#eg-no').onclick = () => { ov.remove(); res(data); };
+    ov.querySelector('#eg-ok').onclick = () => {
+      const pick = [...ov.querySelectorAll('.eg-k')].filter(c => c.checked).map(c => c.dataset.k); ov.remove();
+      pick.forEach(k => roomSet(data, k, R[k]));
+      window.EDC_APPLIED = pick.map(k => roomLabel(data, k));
+      setTimeout(() => { const st = document.getElementById('save-status'); if (st && pick.length) { st.textContent = '✓ KEC-EDC 전기실 변경 ' + pick.length + '건 반영'; st.title = window.EDC_APPLIED.join('\n'); } }, 1500);
+      res(data);
+    };
+  });
+}
 function edcOpen(){
   if (KEC_EDC_URL) { extOpen(KEC_EDC_URL); return; }
   let ov = document.getElementById('edc-ov');
