@@ -979,6 +979,10 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
 #pl-table td input:hover,#pl-table td select:hover{border-color:var(--border)}
 #pl-table td input:focus,#pl-table td select:focus{border-color:var(--accent);background:#fff;outline:0}
 #pl-table td.pl-c{text-align:center}
+#pl-table td{text-align:center}
+#pl-table td input,#pl-table td select{text-align:center;text-align-last:center}
+#pl-table td:nth-child(2),#pl-table td:nth-child(3){text-align:left}
+#pl-table td:nth-child(2) input,#pl-table td:nth-child(3) input,#pl-table td:nth-child(2) select,#pl-table td:nth-child(3) select{text-align:left;text-align-last:auto}   /* 12-14 장비번호·용도만 왼쪽, 나머지 가운데 */
 #pl-table .pl-st{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;text-align:center}
 #pl-table .st-ok{color:#2e7d32}#pl-table .st-diff{color:#c62828;font-weight:600}#pl-table .st-warn{color:#b26a00}#pl-table .st-none{color:var(--muted)}
 #pl-table tr.pl-dup td{background:#fff4e5}
@@ -1010,7 +1014,7 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
 <body>
 
 <header class="page-header no-print" role="banner">
-  <div class="tb-cell tb-mark"><span class="tb-mark-sym" aria-hidden="true"></span><div><b>KEC-FCC</b><small>Feeder &amp; Circuit Calculator <span class="rev-tag" title="리비전 (년월일시분)">v2612111640</span></small></div></div>
+  <div class="tb-cell tb-mark"><span class="tb-mark-sym" aria-hidden="true"></span><div><b>KEC-FCC</b><small>Feeder &amp; Circuit Calculator <span class="rev-tag" title="리비전 (년월일시분)">v2612141340</span></small></div></div>
   <div class="tb-cell tb-title"><span class="tb-k">계산서명</span><h1 id="tb-title" title="클릭하면 계산서명 변경 (설계기준 > 프로젝트 정보의 계산서명과 같음)" style="cursor:pointer">간선·분기회로 과전류보호장치 및 도체 선정 계산서</h1></div>
   <div class="tb-cell tb-proj"><span class="tb-k">공사명</span><span class="tb-v empty" id="tb-proj">미입력</span></div>
   <div class="tb-cell tb-std"><span class="tb-k">적용 기준</span><span class="tb-v mono">KS C IEC 60364-5-52 / KEC 232</span></div>
@@ -1041,11 +1045,12 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
     <button class="btn btn-secondary btn-sm nav-b" data-tab="2" onclick="navTo(2)" title="간선 계산">간선</button>
     <button class="btn btn-secondary btn-sm nav-b" data-tab="3" onclick="navTo(3)" title="분기회로(동력) 계산">분기(동력)</button>
     <button class="btn btn-secondary btn-sm nav-b" data-tab="7" onclick="navTo(7)" title="분기(일반) — 일반부하 분전반 계산서">분기(일반)</button>
+    <button class="btn btn-secondary btn-sm nav-b" data-tab="9" onclick="navTo(9)" title="분기(반송) — 엘리베이터·에스컬레이터 간선 (엑셀 계산식)">분기(반송)</button>
   </div>
   <div class="act-grp ext-grp" id="ext-grp">
     <button class="btn btn-secondary btn-sm nav-b" data-tab="8" onclick="navTo(8)" title="동력 부하 리스트 — 장비번호로 분기(동력)와 비교">동력 부하</button>
     <button class="btn btn-secondary btn-sm" id="ext-btn" onclick="extMenuToggle(event)" title="부하 DATA 도구 · KEC-FCC 사용설명서" aria-haspopup="true">기타 ▾</button>
-    <button class="btn btn-secondary btn-sm" id="edc-btn" onclick="edcOpen()" title="KEC-EDC (Electrical Design Calculator) — 작성 중">EDC</button>
+    <button class="btn btn-secondary btn-sm" id="edc-btn" onclick="edcOpen()" title="KEC-EDC (수변전 계산서) — 자동저장 후 같은 창에서 열기">EDC</button>
     <div id="ext-menu" role="menu">
       <div class="em-h">부하 DATA 도구</div>
       <button onclick="extOpen('KEC-DataTools.html#general')">일반부하 변환<small>부하계산서 → 분전반 양식</small></button>
@@ -1621,6 +1626,24 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
 </div>
 
 <!-- ═══ Tab8: 동력 부하 리스트 2026-12-10 ═══ -->
+<!-- ═════════════ Tab9: 분기(반송) — EV·ES 간선 (2026-12-14) ═════════════ -->
+<div class="tab-panel" id="tab9">
+  <div class="t2-toolbar no-print">
+    <div class="card-dot"></div><h3>분기(반송) 계산 <span style="font-size:10.5px;color:var(--muted);font-weight:400;margin-left:8px;">엘리베이터(EV)·에스컬레이터(ES) 간선의 케이블 및 차단기 선정</span></h3>
+    <span class="circuit-count" id="rs-count">0 회로</span>
+    <div class="toolbar-spacer"></div>
+    <button class="btn btn-secondary btn-sm rs-ed" onclick="RS.add('EV')">＋ EV</button>
+    <button class="btn btn-secondary btn-sm rs-ed" onclick="RS.add('ES')">＋ ES</button>
+    <button class="btn btn-secondary btn-sm rs-ed" onclick="RS.sample()" title="102 정거장 반송설비 입력값">예제</button>
+    <button class="btn btn-secondary btn-sm rs-ed" onclick="RS.clearAll()">전체 삭제</button>
+    <button class="btn btn-primary btn-sm" id="rs-edit-btn" onclick="RS.toggleEdit()" title="행 추가·예제·복사·삭제 버튼 표시">✎ 편집</button>
+    <button class="btn btn-secondary btn-sm" onclick="RS.crit()" title="수용률 표 · 허용 전압강하 · 계수 · K 표 (새 창)">계산 기준</button>
+    <button class="btn btn-primary btn-sm" onclick="RS.printAll()" title="모든 회로의 세부 계산서 (새 창, 회로마다 1쪽)">🖨 세부 계산 출력</button>
+  </div>
+  <div id="rs-body"></div>
+  <div class="foot-note" style="font-size:10px"><span class="no-print">부하명(TO)에 간선의 분전반 이름을 넣으면 FROM·거리를 간선에서 가져옵니다. 수용률은 대수·빈도로 자동(회색 글자) — 고치면 고정, 지우면 다시 자동. 행 추가·복사·삭제는 [✎ 편집]. 회로별 세부 계산은 비고 [!] · 전체는 [🖨 세부 계산 출력].<br></span>
+  기준: 구 KDS 31 65 40 반송설비 설계(전기분야). 현행 반송설비(전기 분야) 설계기준은 KDS 32 25 30 : 2024 — 배선은 KEC를 따름(원문 확인 필요). KEC 확인 칸은 IB ≤ In ≤ Iz · I2 ≤ 1.45Iz · 운전 전압강하(KEC 232.3.9) · 가속 10% 참고 판정.</div>
+</div>
 <div class="tab-panel" id="tab8">
 <div class="t1-body">
   <div class="card">
@@ -4155,7 +4178,7 @@ function addFeederRow(preset) {
   tr.dataset.ltManual    = (p.ltManual !== undefined ? String(p.ltManual) : (p.loadtype ? '1' : '0'));
   tr.dataset.cidManual   = (p.cidManual !== undefined ? p.cidManual === '1' || p.cidManual === true : !!p.cid) ? '1' : '0';
   tr.dataset.mot         = (p.motor && typeof p.motor === 'object') ? JSON.stringify(p.motor) : '';
-  tr.dataset.kind        = /^(P|G|E)$/.test(p.kind || '') ? p.kind : '';
+  tr.dataset.kind        = /^(P|G|E|R)$/.test(p.kind || '') ? p.kind : '';
   tr.dataset.ats         = /^[12]$/.test(String(p.ats || '')) ? String(p.ats) : '';   // 이중 전원(ATS): 1 = 상용, 2 = 예비 (같은 이름 간선 행끼리 한 면)   // 분전반 성질 (12-02): P=부하(동력) G=부하(일반) E=기타(단독) · 빈칸=자동(이름)
   tr.className = 'feeder-row';
 
@@ -4710,7 +4733,9 @@ function runFeederCalc0() {
 
     // ── 자동 CB 선정 → 강제값 우선 적용 ─────────────────────────
     const f0T = (!isBD && !feederHasMotor(row)) ? f0Tables(phase, methodLoc, arr) : null;   // 일반부하 간선 = F0
-    const autoIN = f0T ? f0TreeIN(IB) : Math.max(selectFeederCB(IB * getCBmargin(IB)), minCBof('F'));
+    const rsCB = +row.dataset.rsCB || 0, rsSz = +row.dataset.rsSz || 0;   // 12-14 분기(반송) 간선 결과 — 간선 자동값과 비교해 큰 값
+    const autoIN0 = f0T ? f0TreeIN(IB) : Math.max(selectFeederCB(IB * getCBmargin(IB)), minCBof('F'));
+    const autoIN = rsCB > autoIN0 ? (FEEDER_CB_LIST.find(a => a >= rsCB) || rsCB) : autoIN0;
     const IN = forcedCBval > 0 ? forcedCBval : autoIN;
 
     let sz, autoSz, IZ, VD_V, VD_pct, ok_IZ, ok_IN, ok_VD, zcR = 0, zcX = 0;   // zc: 케이블 임피던스[Ω/km] (차단용량 누적용)
@@ -4739,7 +4764,7 @@ function runFeederCalc0() {
       const sinPhi = Math.sqrt(Math.max(0, 1 - pf * pf)), k_vd = (phase === '1상2선') ? 2 : sqrt3;
       const vdOf = z => k_vd * IB * (f0T.rx[z][0] / par * pf + f0T.rx[z][1] * sinPhi) * L / 1000 / volt * 100;
       let zz = s0; for (let g = 0; g < 40 && vdOf(zz) > vdpct; g++) { const i = f0T.sizes.indexOf(zz); if (i < 0 || i >= f0T.sizes.length - 1) break; zz = f0T.sizes[i + 1]; }
-      autoSz = zz;
+      autoSz = rsSz > zz ? first(z => z >= rsSz) : zz;
       sz = forcedCableVal > 0 ? forcedCableVal : autoSz;
       const rxz = f0T.rx[sz] || f0T.rx[autoSz];
       IZ = (f0T.base[sz] || f0T.base[autoSz]) * Ka * par;
@@ -4750,7 +4775,7 @@ function runFeederCalc0() {
       const sz_cb_f = selectSize(IN / (Ct * par), method, phase, ctype);
       const sz_vd = selectSizeByVD(IB, L, phase, pf, vdpct, volt, ctype, arr);
       const f_minsz = parseInt(row.dataset.minsz) || 0;
-      autoSz = Math.max(selectSize(IB_req, method, phase, ctype), sz_cb_f, sz_vd, f_minsz, minSzof('F'));
+      autoSz = Math.max(selectSize(IB_req, method, phase, ctype), sz_cb_f, sz_vd, f_minsz, minSzof('F'), rsSz);
       sz = forcedCableVal > 0 ? forcedCableVal : autoSz;
       IZ = getAmpacity(sz, method, phase) * Ct * par;
       const imp = getCableImp(ctype, sz, phase, arr);
@@ -5352,7 +5377,7 @@ window.PL = (function(){
       if (it.cls !== 'M') return '<span style="color:var(--muted);display:block;text-align:center">-</span>';
       return '<select data-k="start">' + Object.keys(START_METHODS).map(x => '<option value="' + x + '"' + (x === v ? ' selected' : '') + '>' + esc(START_METHODS[x].label) + '</option>').join('') + '</select>';
     }
-    return '<input data-k="' + k + '" value="' + esc(v) + '"' + (type === 'num' ? ' inputmode="decimal" style="text-align:right"' : '') + '>';
+    return '<input data-k="' + k + '" value="' + esc(v) + '"' + (type === 'num' ? ' inputmode="decimal"' : '') + '>';
   }
 
   function render() {
@@ -5581,6 +5606,7 @@ function collectProjectData() {
     brView: (window.BRV ? {mode: BRV.mode, dp: BRV.dp} : undefined),   // 분기(동력) 화면 전체/개별
     general: (window.G0 ? G0.exportState() : undefined),   // 분기(일반) 일반부하 분전반 계산서
     powerList: (window.PL ? PL.exportState() : undefined),   // 동력부하 리스트 (탭8) 2026-12-10
+    conveyor: (window.RS ? RS.exportState() : undefined),   // 분기(반송) EV·ES (탭9) 2026-12-14
     designSet: JSON.parse(JSON.stringify(DESIGN_SET)),
     sc: (() => { try { return scPoints(); } catch (e) { return undefined; } })(),   // KEC-EDC 단선도 BUS 단락전류 (12-11)
     saved: new Date().toISOString(),
@@ -5780,6 +5806,7 @@ function applyProjectData(data) {
     if (window.BRV) { BRV.mode = (data.brView && data.brView.mode) || 'all'; BRV.dp = (data.brView && data.brView.dp) || ''; setTimeout(function(){ if (window.brvApply) brvApply(); }, 60); }
     if (window.G0 && data.general) { try { G0.importState(data.general); } catch (e) { console.warn('G0 import', e); } }   // 분기(일반)
     if (window.PL) { try { PL.importState(data.powerList); } catch (e) { console.warn('PL import', e); } }   // 동력부하 리스트
+    if (window.RS) { try { RS.importState(data.conveyor); } catch (e) { console.warn('RS import', e); } }   // 분기(반송)
     TREE_DEF_OPEN = false; TREE_EXC.clear(); TREE_LAST_DP = null;   // 불러오면 트리 모두 접기(TR·저압반만)
     renderTree();
 
@@ -5882,6 +5909,7 @@ async function applyProjectDataAsync(data) {
     if (window.BRV) { BRV.mode = (data.brView && data.brView.mode) || 'all'; BRV.dp = (data.brView && data.brView.dp) || ''; setTimeout(function(){ if (window.brvApply) brvApply(); }, 60); }
     if (window.G0 && data.general) { try { G0.importState(data.general); } catch (e) { console.warn('G0 import', e); } }   // 분기(일반)
     if (window.PL) { try { PL.importState(data.powerList); } catch (e) { console.warn('PL import', e); } }   // 동력부하 리스트
+    if (window.RS) { try { RS.importState(data.conveyor); } catch (e) { console.warn('RS import', e); } }   // 분기(반송)
     TREE_DEF_OPEN = false; TREE_EXC.clear(); TREE_LAST_DP = null;   // 불러오면 트리 모두 접기(TR·저압반만)
     renderTree();
 
@@ -5926,7 +5954,8 @@ const PRINT_META = {
   3: { orientation: 'landscape', label: '분기회로 입력·계산결과' },
   4: { orientation: 'landscape', label: '분기(동력) 계산결과' },
   5: { orientation: 'portrait',  label: '프로젝트 정보·설계기준' },
-  6: { orientation: 'portrait',  label: '참조 DATA' }
+  6: { orientation: 'portrait',  label: '참조 DATA' },
+  9: { orientation: 'landscape', label: '분기(반송) 계산' }
 };
 
 /** 현재 활성 탭 번호 반환 */
@@ -5940,6 +5969,7 @@ function getCurrentTabNo() {
 function printCurrentTab() {
   const n = getCurrentTabNo();
   if (n === 8) { alert('동력 부하 리스트는 [엑셀 내보내기]로 저장해 인쇄하세요.'); return; }
+  if (n === 9) { printTab(9); return; }   // 분기(반송): 현재 화면(표)만 — 세부 계산은 [🖨 세부 계산 출력]
   if (n === 7) { if (window.G0) G0.printWindow(false); return; }   // 분기(일반): A3 가로 별도 창
   printTab(n);
 }
@@ -6012,6 +6042,16 @@ function printTab(tabNo, collect) {
 
   // ① .no-print 요소 제거
   clone.querySelectorAll('.no-print').forEach(el => el.remove());
+  if (tabNo === 9) { const rb = clone.querySelector('#rs-body'); if (rb) { rb.querySelectorAll('datalist').forEach(x => x.remove()); rb.querySelectorAll('table').forEach(t => { t.classList.add('tc', 'rt');   // 12-14 인쇄 정돈: 고른 가는 선 · 머리 음영 · 결과값 굵게 · 판정 색
+        const S = (el, k, v) => el.style.setProperty(k, v, 'important');
+        S(t, 'border', '1.2px solid #2b3137'); S(t, 'border-collapse', 'collapse');
+        t.querySelectorAll('th,td').forEach(c => { S(c, 'border', '1px solid #b3bac1'); S(c, 'text-align', 'center'); S(c, 'vertical-align', 'middle'); });
+        t.querySelectorAll('thead tr').forEach((tr, k) => tr.querySelectorAll('th').forEach(th => { S(th, 'background', k === 0 ? '#dfe5ea' : '#eef1f4'); S(th, 'color', '#1b1f23'); S(th, 'font-weight', '700'); S(th, 'padding-top', '4px'); S(th, 'padding-bottom', '4px'); S(th, 'print-color-adjust', 'exact'); S(th, '-webkit-print-color-adjust', 'exact'); }));
+        t.querySelectorAll('tbody tr').forEach((tr, k) => tr.querySelectorAll('td').forEach(td => { S(td, 'height', '24px'); S(td, 'background', k % 2 ? '#f6f8f9' : '#ffffff'); S(td, 'print-color-adjust', 'exact'); S(td, '-webkit-print-color-adjust', 'exact'); }));
+        t.querySelectorAll('tbody b').forEach(b => b.setAttribute('style', 'font-weight:700;color:#1b1f23'));
+        t.querySelectorAll('tbody tr').forEach(tr => { const lc = tr.lastElementChild; if (lc && /OK|⚠|NG/.test(lc.textContent)) { const ok = /OK/.test(lc.textContent); lc.innerHTML = '<span style="font-weight:700;color:' + (ok ? '#1b6e3a' : '#c62828') + '">' + (ok ? 'OK' : 'NG') + '</span>'; } }); });
+      const es = [...rb.querySelectorAll('.sec-title')].find(x => /에스컬레이터 \(ES\) 간선/.test(x.textContent)); if (es) { const pb = document.createElement('div'); pb.className = 'kec-pagebreak'; es.parentNode.insertBefore(pb, es); }
+      rb.replaceWith(...rb.childNodes); } }   // 12-14 분기(반송): 표를 최상위 블록으로, 가운데 정렬(tc), 엘리베이터·에스컬레이터 쪽 나눔   // 12-14 분기(반송): 표를 최상위 블록으로 (쪽 나눔)
   clone.querySelectorAll('.flt-hide,.fold-hide').forEach(r => r.classList.remove('flt-hide', 'fold-hide'));   // 열 필터·접기와 무관하게 전체 인쇄
   { // 변압기 용량 계산서: 카드 껍질을 풀어 변압기별 블록을 최상위로 올림 → 인쇄 엔진이 행 단위로 쪽 분할(축소 방지)
     const tc = clone.querySelector('#trcap-card');
@@ -7263,6 +7303,7 @@ function switchTab(n,btn) {
   if (n==5) { try { renderDesignSummary(); } catch(e) {} }
   if (n==7) { try { G0.show(); } catch(e) { console.warn('G0.show', e); } }
   if (n==8) { try { PL.render(); } catch(e) { console.warn('PL.render', e); } }
+  if (n==9) { try { RS.render(); } catch(e) { console.warn('RS.render', e); } }
 }
 
 // ═══════════════════════════════════════════════════════════════════
@@ -7689,7 +7730,7 @@ function exportResultsToExcel() {
   add('프로젝트', XL_SHEETS.proj, [['프로젝트명', D.project.name], ['일자', D.project.date], ['수전 단락용량[MVA]', D.design.srcMVA], ['수전 X/R', D.design.srcXR], ['설계온도[℃]', D.design.designTemp]], [22, 24]);
   add('변압기', XL_SHEETS.tr, D.banks.map(b => [b.name, b.use || '일반', +b.kva, b.src === '2' ? 2 : 1]), [14, 8, 12, 11]);
   add('저압반', XL_SHEETS.lv, D.lvPanels.map(l => [l.name, l.fromLv || trName[l.bankId] || '', +l.dist]), [14, 14, 10]);
-  add('간선', XL_SHEETS.fd, D.feeders.map(f => [f.cid || '', f.name, f.from, (f.loadtype === '조명' ? '일반' : '동력'), f.phase, +f.volt, +f.kva, +f.demand, +f.pf, f.ctype, f.method, +f.len, f.cbType, f.loc || '', ({P: '동력', G: '일반', E: '기타'})[f.kind] || '', ({'1': 'ATS 상용', '2': 'ATS 예비'})[f.ats] || '', f.site || '']), [10, 14, 14, 10, 9, 8, 10, 9, 7, 8, 8, 9, 9, 8, 7, 10, 14]);
+  add('간선', XL_SHEETS.fd, D.feeders.map(f => [f.cid || '', f.name, f.from, (f.loadtype === '조명' ? '일반' : '동력'), f.phase, +f.volt, +f.kva, +f.demand, +f.pf, f.ctype, f.method, +f.len, f.cbType, f.loc || '', ({P: '동력', G: '일반', R: '반송', E: '기타'})[f.kind] || '', ({'1': 'ATS 상용', '2': 'ATS 예비'})[f.ats] || '', f.site || '']), [10, 14, 14, 10, 9, 8, 10, 9, 7, 8, 8, 9, 9, 8, 7, 10, 14]);
   add('분기', XL_SHEETS.br, D.circuits.map(c => {
     const M = c.loadType === '전동기';
     const lp = (c.ldn !== undefined || c.eq !== undefined) ? {ld: c.ldn || '', eq: c.eq || ''} : splitLoadName(c.name);
@@ -7726,7 +7767,7 @@ function importInputExcel(wb) {
   if (fd && fd.length) D.feeders = fd.filter(r => r['명칭']).map(r => ({cid: String(r['회로번호'] || ''), name: String(r['명칭']), loc: String(r['위치'] || ''), site: String(r['설치장소'] || ''), from: String(r['FROM(전원)'] !== undefined ? r['FROM(전원)'] : r['FROM(저압반)']), loadtype: ({'일반':'조명','조명':'조명','동력':'기타동력'})[String(r['부하종류']||'').trim()] || '',
     phase: String(r['전기방식'] || '3상3선'), volt: String(r['전압[V]'] || 380), kva: String(r['용량[kVA]'] || 0), demand: String(r['수용률[%]'] || 80), pf: String(r['역률'] || 0.85),
     ctype: String(r['도체'] || 'XLPE'), method: String(r['공사법'] || 'E'), len: String(r['길이[m]'] || 20), cbType: String(r['CB종류'] || '산업용'),
-    kind: ({'동력': 'P', '부하(동력)': 'P', 'P': 'P', '일반': 'G', '부하(일반)': 'G', 'G': 'G', '기타': 'E', '기타(단독)': 'E', '단독': 'E', 'E': 'E'})[String(r['성질'] || '').trim()] || '',
+    kind: ({'동력': 'P', '부하(동력)': 'P', 'P': 'P', '일반': 'G', '부하(일반)': 'G', 'G': 'G', '반송': 'R', '부하(반송)': 'R', 'R': 'R', '기타': 'E', '기타(단독)': 'E', '단독': 'E', 'E': 'E'})[String(r['성질'] || '').trim()] || '',
     ats: /예비|2/.test(String(r['이중전원'] || '')) ? '2' : (/상용|ATS|1/i.test(String(r['이중전원'] || '')) ? '1' : '')}));
   let skipped = 0;
   if (br && br.length) D.circuits = br.filter(r => r['부하명'] || r['회로명']).map(r => {
@@ -9708,6 +9749,13 @@ function autoSave() {
 function scheduleAutoSave() { clearTimeout(_asTimer); _asTimer = setTimeout(autoSave, 1500); }
 async function restoreAutoSave() {
   try {
+    // 12-14 KEC-EDC [FCC]에서 같은 창으로 넘어온 경우: EDC가 넘긴 자료(EDC 부분 포함)로 열고, EDC에서 바꾼 전기실 조건은 반영 여부를 물음
+    let ho = null; try { ho = JSON.parse(localStorage.getItem('kec_handoff') || 'null'); } catch (e) {}
+    if (ho && ho.to === 'FCC' && ho.data && ho.data.version && Date.now() - (ho.at || 0) < 30 * 60e3) {
+      localStorage.removeItem('kec_handoff');
+      let data = ho.data; try { data = await edcRoomGate(data); } catch (e) {}
+      localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(data));
+    }
     const t = localStorage.getItem(AUTOSAVE_KEY);
     if (t) {
       const data = JSON.parse(t);
@@ -10504,7 +10552,7 @@ function printFeederSummary() {
 </div>
 <div id="start-modal" class="no-print">
   <div class="pa-box" style="min-width:440px">
-    <div class="pa-head"><strong>KEC-FCC</strong> <small style="color:var(--muted)">Feeder &amp; Circuit Calculator · 리비전 <b>v2612111640</b></small></div>
+    <div class="pa-head"><strong>KEC-FCC</strong> <small style="color:var(--muted)">Feeder &amp; Circuit Calculator · 리비전 <b>v2612141340</b></small></div>
     <div class="pa-body">
       <div>작업할 방법을 고르세요.</div>
       <div id="start-info" style="padding:8px 10px;border:1px solid var(--border);background:var(--surface2);font-size:12px"></div>
@@ -10528,6 +10576,7 @@ setTimeout(function(){ const m=document.getElementById('start-modal'); if(!(m&&m
 function showLoading(on){ const o=document.getElementById('load-ov'); if(o) o.style.display=on?'flex':'none'; if(on) __ldMsg(''); }
 function withLoading(fn){ showLoading(true); setTimeout(function(){ Promise.resolve().then(fn).catch(function(e){ console.warn(e); }).then(function(){ showLoading(false); }); }, 40); }
 function startChoice(){
+  try { const ho = JSON.parse(localStorage.getItem('kec_handoff') || 'null'); if (ho && ho.to === 'FCC' && Date.now() - (ho.at || 0) < 30 * 60e3) { withLoading(restoreAutoSave); return; } } catch (e) {}   // 12-14 KEC-EDC에서 같은 창으로 넘어옴 → 시작 창 없이 바로 이어서
   let d=null; try{ const t=localStorage.getItem(AUTOSAVE_KEY); if(t) d=JSON.parse(t); }catch(e){}
   if(!d || !d.version){ AUTOSAVE_READY=true; showLoading(false); return; }
   const g=(d.general&&d.general.panels)?d.general.panels:[];
@@ -11059,6 +11108,18 @@ function brOptMsg(t){ const h = document.getElementById('br-opt-hint'); if (!h) 
 #tree-root > .sidebar-section .tree-tr-dp .tree-node.k-E .tn-icon::before{content:'기타';color:#9fb4c4;border-style:dashed}
 .tree-dp > .tree-node.k-G .tn-icon::before{content:'일반'}
 .tree-dp > .tree-node.k-E .tn-icon::before{content:'기타';color:#9fb4c4;border-style:dashed}
+.tree-dp > .tree-node.k-R .tn-icon::before,#tree-root > .sidebar-section .tree-tr-dp .tree-node.k-R .tn-icon::before{content:'반송';color:#7fd0a8;border-color:#3f8a64}
+#rs-body tr.dp-flash td{animation:dpflash 1.4s ease;}
+#tab9:not(.rs-editing) .rs-ed{display:none!important}
+#rs-body .rs-tbl td{height:30px;text-align:center!important}
+#rs-body .rs-tbl td input,#rs-body .rs-tbl td select{text-align:center!important;text-align-last:center}
+#rs-body input.rs-auto{color:var(--ink2)}
+#rs-body input.rs-inh{color:var(--ink2);background:transparent!important}
+#rs-body .rs-bk{display:flex;align-items:center;justify-content:center;gap:3px}
+#rs-body .rs-bk .btn{padding:0 5px;height:22px;line-height:20px}
+#rs-body .rs-link{font-size:11px;cursor:help}
+#rs-body .rs-x{width:22px;height:22px;padding:0;font-size:13px;font-weight:800;line-height:1;background:#fff3e0;color:#e65100;border:1px solid #e65100;border-radius:4px;cursor:pointer}
+#rs-body input.rs-lk{background:#eef7ef!important;color:#2e6b3c!important;font-weight:600;}
 .tree-dp > .tree-node.k-auto .tn-icon::before{opacity:.8}
 .tree-edit-bar{display:none;margin:4px 8px 6px;padding:6px 8px;font-size:11px;line-height:1.5;color:#ffd58a;background:#3a3020;border:1px solid #6a5420;border-radius:3px;white-space:normal}
 .tree-edit-bar button{float:right;margin-left:6px;font-size:11px;padding:1px 8px;background:#c98a1a;color:#fff;border:0;border-radius:2px;cursor:pointer}
@@ -11081,18 +11142,20 @@ function brOptMsg(t){ const h = document.getElementById('br-opt-hint'); if (!h) 
 </style>
 <script>
 /* 2026-12-02 TREE 편집모드
-   ① 분전반 성질: P = 부하(동력) → 분기(동력) · G = 부하(일반) → 분기(일반) · E = 기타(단독) → 간선 용량만 (분기 계산서 없음)
+   ① 분전반 성질: P = 부하(동력) → 분기(동력) · G = 부하(일반) → 분기(일반) · R = 부하(반송) → 분기(반송) EV·ES (12-14) · E = 기타(단독) → 간선 용량만 (분기 계산서 없음)
       저장 = 간선 행 data-kind (빈칸 = 자동: 이름이 MCC·MCP·P로 시작하면 동력, 그 밖 일반 — 기존 규칙)
    ② 분전반을 꾸욱 눌러(0.35초) 저압반 또는 다른 분전반 위에 놓으면 간선 FROM 변경 → 회로번호 재부여 · 분기(동력) 소속 저압반 보정 · 간선 재계산 */
 window.TREE_EDIT = false;
-const TK_TXT = {P: '부하(동력)', G: '부하(일반)', E: '기타(단독)'};
+const TK_TXT = {P: '부하(동력)', G: '부하(일반)', R: '부하(반송)', E: '기타(단독)'};
 function fdRowsAll(){ return Array.from(document.querySelectorAll('#feeder-body tr.feeder-row')); }
 function fdName(r){ return ((r && r.querySelector('.f-name')?.value) || '').trim(); }
 function fdFrom(r){ return ((r && r.querySelector('.f-from')?.value) || '').trim(); }
 function panelKindOf(name, row){
   name = String(name || '').trim();
   row = row || fdRowsAll().find(r => fdName(r) === name && r.dataset.kind) || null;
-  if (row && row.dataset.kind) return row.dataset.kind;
+  const ek = row ? (row.dataset.kind || '') : '';
+  if ((ek === '' || ek === 'G') && window.RS && RS.has(name) && !(window.G0 && G0.dpInfo && G0.dpInfo(name))) return 'R';   // 12-14 분기(반송) 행이 있는 반 = 반송 (예전 '일반' 지정보다 우선, 분기(일반) 계산서가 있으면 일반)
+  if (ek) return ek;
   return /^(MCC|MCP|P)/i.test(name) ? 'P' : 'G';
 }
 function treeToggleEdit(on){
@@ -11107,11 +11170,11 @@ function treeDecorate(){
   const rows = fdRowsAll();
   document.querySelectorAll('#tree-root .tree-dp > .tree-node[data-fi]').forEach(el => {
     const row = rows[+el.dataset.fi], name = el.dataset.dp || '';
-    const exp = row ? (row.dataset.kind || '') : '', k = panelKindOf(name, row);
-    el.classList.remove('k-P', 'k-G', 'k-E', 'k-auto'); el.classList.add('k-' + k); if (!exp) el.classList.add('k-auto');
+    const k = panelKindOf(name, row), exp = row ? ((row.dataset.kind || '') === k ? k : '') : '';
+    el.classList.remove('k-P', 'k-G', 'k-R', 'k-E', 'k-auto'); el.classList.add('k-' + k); if (!exp) el.classList.add('k-auto');
     let sel = el.querySelector('.tk-sel');
     if (!sel) { sel = document.createElement('span'); sel.className = 'tk-sel'; el.appendChild(sel); }
-    sel.innerHTML = ['P', 'G', 'E'].map(x => `<b data-k="${x}" class="${k === x ? 'on' + (exp ? '' : ' auto') : ''}" title="${TK_TXT[x]}${k === x && !exp ? ' (자동 — 이름 규칙)' : ''}">${({P: '동', G: '일', E: '기'})[x]}</b>`).join('');
+    sel.innerHTML = ['P', 'G', 'R', 'E'].map(x => `<b data-k="${x}" class="${k === x ? 'on' + (exp ? '' : ' auto') : ''}" title="${TK_TXT[x]}${k === x && !exp ? ' (자동 — ' + (x === 'R' ? '분기(반송) 행 있음' : '이름 규칙') + ')' : ''}">${({P: '동', G: '일', R: '반', E: '기'})[x]}</b>`).join('');
     if (window.TREE_EDIT) el.title = name + ' — 성질: ' + TK_TXT[k] + (exp ? '' : ' (자동)') + ' · 꾸욱 눌러 끌면 전원(FROM) 변경 · 현재 FROM: ' + fdFrom(row);
   });
 }
@@ -11146,6 +11209,7 @@ document.addEventListener('click', e => {
   const el = b.closest('.tree-node'), row = fdRowsAll()[+el.dataset.fi]; if (!row) return;
   const k = b.dataset.k, cur = row.dataset.kind || '';
   row.dataset.kind = (cur === k) ? '' : k;   // 같은 버튼 다시 누르면 자동으로
+  if (k === 'R' && row.dataset.kind === 'R' && window.RS && !RS.has(fdName(row))) tdToast(fdName(row) + ' — 반송으로 지정. TREE에서 누르면 분기(반송)에 EV·ES 행을 만듭니다 (FROM·거리는 간선에서).');
   if (k === 'E' && row.dataset.kind === 'E') {
     const n = [...document.querySelectorAll('#input-body tr.circuit-row')].filter(r => (r.querySelector('.i-dp')?.value || '').trim() === fdName(row)).length;
     const g = window.G0 && G0.dpInfo && G0.dpInfo(fdName(row));
@@ -11178,6 +11242,10 @@ function treeNodeClick(lvId, dpQ, el, hasG0){
   const exp = row ? (row.dataset.kind || '') : '';
   const key = lvId + '|' + dp, cur = document.querySelector('.tab-panel.active')?.id, again = TREE_KLAST === key;
   TREE_KLAST = key;
+  if (exp === 'R' || (typeof panelKindOf === 'function' && panelKindOf(dp, row) === 'R')) {   // 12-14 부하(반송): 분기(반송) EV·ES 행 ↔ 간선 행
+    if (again && cur === 'tab9') return treeGoFeederRow(row, el);
+    return RS.goPanel(dp, row, el);
+  }
   if (exp === 'E' || (lvId === '' && exp !== 'G')) return treeGoFeederRow(row, el);   // 기타(단독)·변압기 직결: 간선 행
   if (exp === 'G') {
     const g = window.G0 && G0.dpInfo(dp);
@@ -11399,7 +11467,7 @@ setTimeout(() => { try { treeDecorate(); } catch (e) {} }, 400);
     const T = (x, y, s, o) => { o = o || {}; return `<text x="${x}" y="${y}" font-size="${o.fs || 10}" text-anchor="${o.a || 'start'}"${o.b ? ' font-weight="700"' : ''} fill="${o.c || '#1b1f23'}"${o.f ? ' font-family="' + o.f + '"' : ''}>${esc(s)}</text>`; };
     const ln = (x1, y1, x2, y2, o) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${(o && o.c) || '#1b1f23'}" stroke-width="${(o && o.w) || 1}"${o && o.d ? ' stroke-dasharray="4 3"' : ''}${o && o.arr ? ' marker-end="url(#bd-ar)"' : ''}/>`;
     const sty = n => n.type === 'HV' ? ['#fdecec', '#a33', ''] : n.type === 'TR' ? ['#eaf3ea', '#2f6b3a', ''] : n.type === 'LV' ? ['#e4e8ec', '#2b3137', n.noEdge ? '4 3' : ''] :
-      n.kind === 'P' ? ['#fff3dd', '#b07812', n.ats === '2' ? '6 4' : ''] : n.kind === 'E' ? ['#f3f3f3', '#777', n.ats === '2' ? '6 4' : ''] : ['#edf3fa', '#3e6690', n.ats === '2' ? '6 4' : ''];   // 12-02 테두리: ATS 예비만 점선 (상용·일반 = 실선)
+      n.kind === 'P' ? ['#fff3dd', '#b07812', n.ats === '2' ? '6 4' : ''] : n.kind === 'R' ? ['#eaf6ef', '#2e7d55', n.ats === '2' ? '6 4' : ''] : n.kind === 'E' ? ['#f3f3f3', '#777', n.ats === '2' ? '6 4' : ''] : ['#edf3fa', '#3e6690', n.ats === '2' ? '6 4' : ''];   // 12-02 테두리: ATS 예비만 점선 (상용·일반 = 실선)
     // 연결선
     L.all.forEach(p => {
       const hk = p.kids;
@@ -11616,7 +11684,8 @@ function lvToggleEdit(on){
     sec('err', '같은 이름 간선에 분기 회로가 붙음', "어느 간선(FROM)의 부하인지 모호 — 이중 전원 한 면이면 TREE [✎ 편집]에서 [ATS?] 지정", dups.filter(k => brDp.has(k) || g0Dp.has(k)).map(k => k + ' : ' + fl(k)));
     sec('warn', '같은 이름 간선 (분기 회로 없음)', "이중 전원 한 면이면 TREE [✎ 편집]에서 [ATS?] 지정 · 별개 반이면 이름을 다르게", dups.filter(k => !brDp.has(k) && !g0Dp.has(k)).map(k => k + ' : ' + fl(k) + (atsSt(k) === 'PART' ? '<span class="hint">ATS 지정이 일부만 됨</span>' : '')));
     sec('info', '이중 전원(ATS) 분전반', '상용 간선 기준으로 분기 회로·FROM 연결 · 부하는 상용·예비 간선 모두에 반영', atsOk.map(k => k + ' : ' + fl(k)));
-    sec('warn', '분기 계산서 없는 간선 (용량만 입력)', "용량만 쓰는 반이면 TREE [✎ 편집]에서 '기타'로 지정하면 목록에서 빠짐", fds.filter(f => f.name && f.kind !== 'E' && !brDp.has(f.name) && !g0Dp.has(f.name)).map(f => link(fdLbl(f) + ' · ' + (+f.kva || 0) + ' kVA', () => goFeeder(f.r)) + ((+f.kva || 0) <= 0 ? '<span class="hint">용량 0</span>' : '')));
+    sec('warn', '분기(반송) — 성질 반송인데 EV·ES 행 없음', 'TREE에서 그 반을 누르면 분기(반송) 행을 만듭니다', fds.filter(f => f.name && f.kind === 'R' && !(window.RS && RS.has(f.name))).map(f => link(fdLbl(f), () => goFeeder(f.r))));
+    sec('warn', '분기 계산서 없는 간선 (용량만 입력)', "용량만 쓰는 반이면 TREE [✎ 편집]에서 '기타'로 지정하면 목록에서 빠짐", fds.filter(f => f.name && f.kind !== 'E' && !brDp.has(f.name) && !g0Dp.has(f.name) && !(window.RS && RS.has(f.name)) && f.kind !== 'R').map(f => link(fdLbl(f) + ' · ' + (+f.kva || 0) + ' kVA', () => goFeeder(f.r)) + ((+f.kva || 0) <= 0 ? '<span class="hint">용량 0</span>' : '')));
     sec('warn', '분전반 없는 저압반', '간선 FROM으로 쓰이지 않고 아래 저압반도 없음', lvs.filter(l => !fds.some(f => f.from === l.name) && !lvs.some(x => x.up && x !== l && typeof lvByUid === 'function' && lvByUid(x.up) === l.r)).map(l => link(l.name, () => goLV(l.r))));
     return {S, nErr: S.filter(s => s.lv === 'err').reduce((a, s) => a + s.items.length, 0), nWarn: S.filter(s => s.lv === 'warn').reduce((a, s) => a + s.items.length, 0), n: {lv: lvs.length, fd: fds.length, circ: circ.length, g0: g0.length}};
   }
@@ -12187,7 +12256,13 @@ function edcRoomGate(data) {
   });
 }
 function edcOpen(){
-  if (KEC_EDC_URL) { extOpen(KEC_EDC_URL); return; }
+  if (KEC_EDC_URL) {   // 12-14 저장(자동저장) 후 같은 창에서 KEC-EDC로 — 프로젝트 자료는 kec_handoff로 넘김
+    try { const d = collectProjectData(); const js = JSON.stringify(d); localStorage.setItem(AUTOSAVE_KEY, js);
+      localStorage.setItem('kec_handoff', JSON.stringify({to: 'EDC', at: Date.now(), name: ((d.project && d.project.name) || 'KEC') + '.json', data: d})); }
+    catch (e) { if (!confirm('자동저장에 실패했습니다 (' + e.message + ').\nKEC-EDC로 그냥 넘어갈까요?')) return; }
+    window.removeEventListener('beforeunload', autoSave);
+    location.href = KEC_EDC_URL; return;
+  }
   let ov = document.getElementById('edc-ov');
   if (!ov) {
     ov = document.createElement('div'); ov.id = 'edc-ov';
@@ -12202,6 +12277,303 @@ function edcOpen(){
 }
 function edcClose(){ document.getElementById('edc-ov')?.classList.remove('on'); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') edcClose(); });
+</script>
+<script>
+/* ═══ 분기(반송) — 엘리베이터·에스컬레이터 간선 (12-14) ═══
+   위쪽 표 = 엑셀 '정거장계산서(반송)' 4.2 EV · 4.3 ES 계산식 (구 KDS 31 65 40 '반송설비 설계(전기분야)' 기준)
+   엑셀 수식 오류(대수·수용률 이중 적용, kVA를 A에 더함, 1.25 이중)는 바로잡아 계산. [!] = 세부 계산·기준 새 창(인쇄) */
+window.RS = (function () {
+  const V = 380, VP = 220, SQ3 = Math.sqrt(3);
+  const SIZES = [1.5, 2.5, 4, 6, 10, 16, 25, 35, 50, 70, 95, 120, 150, 185, 240, 300];
+  const MCCB = [15, 20, 30, 40, 50, 60, 75, 100, 125, 150, 175, 200, 225, 250, 300, 350, 400, 500, 600];
+  // 엑셀 '0.3 케이블' 차단기에의한굵기 (AT → 굵기): [AT, B2(3C) 5열, F(1C×3) 10열]
+  const CB_SIZE = [[15, 4, 4], [20, 4, 4], [30, 4, 4], [40, 6, 6], [50, 10, 10], [60, 16, 10], [75, 16, 16], [100, 25, 25], [125, 35, 35], [150, 50, 50], [175, 70, 70], [200, 95, 70], [225, 95, 95], [250, 120, 95], [300, 185, 120], [350, 240, 150], [400, 300, 185], [500, 300, 240], [600, 240, 120]];
+  // 엑셀 '0.3 케이블' 허용전류표 5열 (B2 3C×1) [A]
+  const IZ = {1.5: 19.5, 2.5: 26, 4: 35, 6: 44, 10: 60, 16: 80, 25: 105, 35: 128, 50: 154, 70: 194, 95: 233, 120: 268, 150: 300, 185: 340, 240: 398, 300: 455};
+  // 엑셀 '3.0.5 반송설비' 참고#1 전압강하 계수 K = (R cosθ + X sinθ)/R : [R, X] (Ω/km, 단심 삼각배열)
+  const KRX = {1.5: [15.43, .1749], 2.5: [9.45, .1619], 4: [5.88, .1494], 6: [3.93, .1402], 10: [2.33, .1346], 16: [1.467, .128], 25: [.927, .1246], 35: [.669, .1189], 50: [.494, .115], 70: [.343, .1081], 95: [.247, .1076], 120: [.197, .1042], 150: [.16, .1031], 185: [.1291, .1022], 240: [.0988, .1004], 300: [.0811, .0998]};
+  // 엘리베이터 대수별 수용률 [%] (사용빈도 큼 / 보통)
+  const DFE = {2: [91, 85], 3: [85, 78], 4: [80, 72], 5: [76, 67], 6: [72, 63], 7: [69, 59], 8: [67, 56], 9: [64, 54], 10: [62, 51]};
+  let ROWS = [];
+  const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const n = (v, d) => { const x = parseFloat(v); return isFinite(x) ? x : d; };
+  const f1 = (v, d) => isFinite(v) ? (+v).toFixed(d == null ? 1 : d) : '—';
+  const up = (L, x) => L.find(a => a >= x - 1e-9);
+  const K = (sz, pf) => { const r = KRX[sz]; if (!r) return 1; const c = pf / 100, s = Math.sin(Math.acos(c)); return +((r[0] * c + r[1] * s) / r[0]).toFixed(3); };
+  const afOf = at => at <= 50 ? 50 : at <= 100 ? 100 : at <= 225 ? 225 : at <= 400 ? 400 : at <= 600 ? 630 : 800;
+  const pe = s => s <= 16 ? s : s <= 35 ? 16 : up(SIZES, s / 2) || s / 2;   // KEC 표 142.3-1
+  const vdAllow = L => { const h = L > 20 ? L + 20 : L; return {h, p: h <= 120 ? 4 : h <= 200 ? 5 : 6}; };   // 엑셀: 보정거리 = 거리 + 20m
+  const dfeAuto = (N, fr) => N <= 1 ? 100 : (DFE[Math.min(10, N)] || DFE[10])[fr === '보통' ? 1 : 0];
+  const kecVd = () => n(document.getElementById('design-vdpct') && document.getElementById('design-vdpct').value, 8);
+  function def(t) { return t === 'EV' ? {t, name: '', from: '', len: 50, a: 20, b: 60, kw: 37, c: 1, N: 2, pc: 2, fr: '큼', dfe: '', pf: 95, eff: 80, drv: '1.5', mth: 'F', lv: 'F'}
+    : {t, name: '', from: '', len: 50, a: 1000, b: 6000, kw: 11, c: 1, N: 2, pc: 2, fr: '', dfe: 100, pf: 95, eff: 80, drv: '', mth: 'F', lv: 'F'}; }
+  const INH = ['a', 'b', 'kw', 'c', 'pc', 'fr', 'pf', 'eff', 'drv'];   // 분기가 간선에서 물려받는 값
+  function syncKids() {   // 12-14 간선(반송반) 대수 N ≥ 2 → 분기(반송반 → 각 카·각 대) N개. EV = 엘리베이터 N대 각각, ES = N대가 한 세트
+    const out = [];
+    ROWS.filter(r => r.lv !== 'B').forEach(f => { out.push(f);
+      const N = Math.max(1, Math.round(n(f.N, 1))), old = ROWS.filter(k => k.lv === 'B' && k.t === f.t && k.from === f.name && f.name);
+      const want = N >= 2 ? N : 0;
+      for (let j = 0; j < want; j++) { const k = old[j] || Object.assign(def(f.t), {lv: 'B', name: f.name + '-' + String.fromCharCode(65 + j), len: 20, mth: f.mth});
+        INH.forEach(q => k[q] = f[q]); k.from = f.name; k.N = 1; k.dfe = ''; k.t = f.t; out.push(k); } });
+    ROWS.filter(k => k.lv === 'B' && !out.includes(k) && !ROWS.some(f => f.lv !== 'B' && f.name && f.name === k.from)).forEach(k => out.push(k));   // 간선 없는 분기(직접 입력)는 그대로
+    ROWS = out;
+  }
+  // ── 계산 (행 하나) ──
+  function calc(r) {
+    const ev = r.t === 'EV', N = Math.max(1, n(r.N, 1)), c = Math.max(1, n(r.c, 1)), kw = n(r.kw, 0) * c, pf = n(r.pf, 95), eff = n(r.eff, 80), pc = n(r.pc, 0), L = n(r.len, 0);
+    const dfe = ev ? (r.dfe === '' || r.dfe == null ? dfeAuto(N, r.fr) : n(r.dfe, 100)) : 100, D = dfe / 100;
+    const pin = kw / (pf / 100) / (eff / 100);                       // 입력 [kVA/대]
+    const Str = ev ? (pin * D + pc) * N : 1.25 * (pin + pc) * N;      // 변압기 수용부하 [kVA]
+    const Ir = pin * 1000 / (SQ3 * V), Ic = pc * 1000 / VP;           // [A/대]
+    const base = Ir * N * D, Km = base <= 50 ? 1.25 : 1.1;
+    const It = Km * base + Ic * N;                                    // 간선 설계전류
+    const am = ev ? (n(r.kw, 0) > 11 ? 1.5 : 2) : (n(r.kw, 0) > 11 ? 2 : 2.5), Ia = Ir * am;   // 가속(EV)·기동(ES) 전류 [A/대]
+    const Km2 = ev ? n(r.drv, 1.5) : 1.25;
+    const Icb = ev ? Km2 * base + Ic * N : 1.25 * (Ir * N + Ic * N);
+    const AT = up(MCCB, Icb) || 600, AF = afOf(AT);
+    const cbRow = CB_SIZE.find(x => x[0] >= AT) || CB_SIZE[CB_SIZE.length - 1], szCb = r.mth === 'B2' ? cbRow[1] : cbRow[2];
+    const va = vdAllow(L);
+    const Ivd = ev ? Ia * N * D : Ia + Ir * (N - 1) + Ic * N;         // 전압강하 계산 전류
+    const k0 = K(szCb, pf);
+    const Acalc = 34.1 * Ivd * L * k0 / (1000 * V * va.p / 100);
+    const szVd = up(SIZES, Acalc) || 300;
+    const sz = Math.max(szCb, szVd), k = K(sz, pf), e = 34.1 * Ivd * L * k / (1000 * sz), ep = e / V * 100;
+    const Iz = IZ[sz] || 0, PE = pe(sz);
+    // KEC 확인 (참고): IB ≤ In ≤ Iz, I2(1.3In) ≤ 1.45Iz, 운전 전압강하 ≤ KEC 232.3.9
+    const eRun = 34.1 * It * L * k / (1000 * sz), epRun = eRun / V * 100, kv = kecVd();
+    const k1 = It <= AT, k2 = AT <= Iz, k3 = 1.3 * AT <= 1.45 * Iz, k4 = epRun <= kv, k5 = ev ? ep <= 10 : true;
+    const kec = k1 && k2 && k3 && k4 && k5;
+    return {ev, N, c, kw, pf, eff, pc, L, dfe, D, pin, Str, Ir, Ic, base, Km, It, am, Ia, Km2, Icb, AT, AF, szCb, va, Ivd, k0, Acalc, szVd, sz, k, e, ep, Iz, PE, eRun, epRun, kv, k1, k2, k3, k4, k5, kec};
+  }
+  // ── 화면 ──
+  const inp = (i, k, v, w, t) => `<input class="rs-i" data-i="${i}" data-k="${k}" value="${esc(v)}" style="width:${w || 44}px"${t ? ' type="' + t + '"' : ''}>`;
+  const sel = (i, k, v, opts) => `<select class="rs-i" data-i="${i}" data-k="${k}">${opts.map(([a, b]) => `<option value="${a}"${String(v) === String(a) ? ' selected' : ''}>${b}</option>`).join('')}</select>`;
+  function fdRow(name) { name = String(name || '').trim(); return name ? [...document.querySelectorAll('#feeder-body tr.feeder-row')].find(tr => ((tr.querySelector('.f-name') || {}).value || '').trim() === name) : null; }
+  function linkSync() {   // 간선에 같은 이름 반이 있으면 FROM·거리를 간선 값으로 (연결)
+    let ch = false;
+    ROWS.forEach(r => { const tr = fdRow(r.name); if (!tr) { r._lk = false; return; } r._lk = true;
+      const fr = (tr.querySelector('.f-from') || {}).value || '', ln = (tr.querySelector('.f-len') || {}).value || '';
+      if (fr && r.from !== fr) { r.from = fr; ch = true; } if (ln && String(r.len) !== String(ln)) { r.len = ln; ch = true; } });
+    return ch;
+  }
+  let _pT = null;
+  function pushLoads() {   // 분기(반송) 부하 → 간선 (용량[kVA] = 변압기 수용부하 합, 수용률 100, 역률) — 분기(일반) 자동 반영과 같은 방식
+    let changed = false;
+    [...document.querySelectorAll('#feeder-body tr.feeder-row')].forEach(tr => {
+      const nm = ((tr.querySelector('.f-name') || {}).value || '').trim(), L = ROWS.filter(r => r.lv !== 'B' && r.name && r.name.trim() === nm);
+      const ins = ['.f-kva', '.f-demand', '.f-pf'].map(c => tr.querySelector(c)).filter(Boolean);
+      if (!L.length || tr.dataset.g0 === '1') { if (tr.dataset.rs === '1') { ins.forEach(i => { i.readOnly = false; i.classList.remove('g0-lk'); i.title = ''; }); delete tr.dataset.rs;
+          if (tr.dataset.rsCB || tr.dataset.rsSz) { delete tr.dataset.rsCB; delete tr.dataset.rsSz; changed = true; } } return; }
+      const X = L.map(calc), kva = X.reduce((a, x) => a + x.Str, 0), pf = kva > 0 ? X.reduce((a, x) => a + x.Str * x.pf / 100, 0) / kva : 0.95;
+      const vals = [+kva.toFixed(2), 100, +pf.toFixed(3)];
+      ins.forEach((i, k) => { if (String(i.value) !== String(vals[k])) { i.value = vals[k]; changed = true; } i.readOnly = true; i.classList.add('g0-lk');
+        i.title = '분기(반송) ' + nm + ' (' + L.map(r => r.t).join('·') + ')에서 자동 반영 — 변압기 수용부하 합 ' + vals[0] + ' kVA · 수정은 분기(반송) 화면에서'; });
+      tr.dataset.rs = '1';
+      // 12-14 반송 간선 계산 결과(차단기 AT · 케이블 굵기)를 간선 계산서에 반영 — 간선 자동 선정값과 비교해 큰 값 (간선 계산의 rsCB·rsSz 하한)
+      { const at = Math.max(...X.map(x => x.AT)), sz = Math.max(...X.map(x => x.sz));
+        if (tr.dataset.rsCB !== String(at)) { tr.dataset.rsCB = String(at); changed = true; }
+        if (tr.dataset.rsSz !== String(sz)) { tr.dataset.rsSz = String(sz); changed = true; } }
+      const lt = tr.querySelector('.f-loadtype'); if (lt && lt.value !== '기타동력') { lt.value = '기타동력'; changed = true; }
+    });
+    if (changed && window.SYNC && SYNC.hold) { SYNC.dirty = true; return changed; }
+    if (changed) { clearTimeout(_pT); _pT = setTimeout(() => { try { if (typeof runFeederCalc === 'function') runFeederCalc(); } catch (e) { console.warn('반송 → 간선 계산', e); } }, 700); }
+    try { if (typeof window.renderTree === 'function') setTimeout(() => window.renderTree(), 150); } catch (e) {}
+    return changed;
+  }
+  function feederOpts() { return [...document.querySelectorAll('#feeder-body tr.feeder-row')].map(tr => ({name: (tr.querySelector('.f-name') || {}).value || '', from: (tr.querySelector('.f-from') || {}).value || '', len: (tr.querySelector('.f-len') || {}).value || ''})).filter(x => x.name); }
+  function table(t, lv) {
+    const ev = t === 'EV', br = lv === 'B', list = ROWS.map((r, i) => ({r, i})).filter(x => x.r.t === t && (x.r.lv === 'B') === br);
+    const ro = (i, k, v, w) => br ? `<input class="rs-i rs-inh" data-i="${i}" data-k="${k}" value="${esc(v)}" style="width:${w}px" readonly title="간선(반송반) 값 — 간선 표에서 수정">` : inp(i, k, v, w);
+    const rs = (i, k, v, o) => br ? `<input class="rs-i rs-inh" value="${esc((o.find(x => String(x[0]) === String(v)) || [v, v])[1])}" style="width:62px" readonly title="간선(반송반) 값">` : sel(i, k, v, o);
+    const hdA = ev ? '<th>인승</th><th>속도<br>[m/min]</th>' : '<th>형식<br>(폭)</th><th>층고<br>[mm]</th>';
+    const nIn = ev ? 12 : 9, nAll = 4 + nIn + 4 + 2 + 6 + 2;
+    let h = `<div class="table-wrap"><table class="calc-table rs-tbl"><thead><tr class="g-header">
+      <th rowspan="2">No.</th><th rowspan="2">부하명 (TO)</th><th rowspan="2">FROM</th><th rowspan="2">거리<br>[m]</th>
+      <th colspan="${nIn}" class="ih">◈ ${ev ? '엘리베이터' : '에스컬레이터'} · 제어용 부하 · 배선</th>
+      <th colspan="4">① 부하·전류</th><th colspan="2">② 차단기</th><th colspan="6">③ 케이블 (굵기 = max(차단기, 전압강하))</th><th rowspan="2">KEC<br>확인</th><th rowspan="2" class="no-print" style="min-width:64px">비고</th></tr>
+      <tr class="col-header">${hdA}<th>용량<br>[kW]</th><th>구성</th><th>${br ? '대수' : ev ? '대수<br>(각각)' : '대수<br>(1세트)'}</th><th>제어<br>[kVA/대]</th>${ev ? '<th>빈도</th><th>수용률<br>[%]</th>' : ''}<th>역률<br>[%]</th><th>효율<br>[%]</th>${ev ? '<th>방식</th>' : ''}<th>배선</th>
+      <th>변압기<br>부하[kVA]</th><th>Ir<br>[A/대]</th><th>It<br>[A]</th><th>${ev ? 'Ia 가속' : 'Is 기동'}<br>[A/대]</th>
+      <th>ICB<br>[A]</th><th>MCCB<br>AF/AT</th><th>차단기<br>기준[㎟]</th><th>허용<br>VD[%]</th><th>VD<br>기준[㎟]</th><th>선정<br>[㎟]</th><th>전압강하<br>[V / %]</th><th>Iz [A]<br>· PE[㎟]</th></tr></thead><tbody>`;
+    if (!list.length) h += `<tr><td colspan="${nAll}" style="color:var(--muted);padding:10px">${br ? '분기가 없습니다. 간선 대수가 2 이상이면 대수만큼 자동으로 만듭니다.' : '행이 없습니다. [✎ 편집] → [＋ ' + t + '] 또는 [예제]'}</td></tr>`;
+    list.forEach(({r, i}, j) => { const x = calc(r);
+      const lk = r._lk ? ' readonly title="간선 ' + esc(r.name) + '과 연결 — FROM·거리는 간선 값 (간선 탭에서 수정)"' : '';
+      const auto = r.dfe === '' || r.dfe == null;
+      h += `<tr data-rs-name="${esc(r.name)}"><td>${j + 1}</td><td>${br ? inp(i, 'name', r.name, 86) : inp(i, 'name', r.name, 86).replace('<input', '<input list="rs-dl" title="간선의 분전반 이름을 넣으면 간선과 연결"')}</td>
+        <td><input class="rs-i${r._lk ? ' rs-lk' : br ? ' rs-inh' : ''}" data-i="${i}" data-k="from" value="${esc(r.from)}" style="width:66px"${lk || (br ? ' readonly title="간선(반송반)"' : '')}></td><td><input class="rs-i${r._lk ? ' rs-lk' : ''}" data-i="${i}" data-k="len" value="${esc(r.len)}" style="width:40px"${lk}></td>
+        <td>${ro(i, 'a', r.a, 40)}</td><td>${ro(i, 'b', r.b, 44)}</td><td>${ro(i, 'kw', r.kw, 40)}</td><td>${ro(i, 'c', r.c, 28)}</td><td>${ro(i, 'N', r.N, 28)}</td><td>${ro(i, 'pc', r.pc, 32)}</td>
+        ${ev ? `<td>${rs(i, 'fr', r.fr, [['큼', '큼'], ['보통', '보통']])}</td><td><input class="rs-i${auto ? ' rs-auto' : ''}${br ? ' rs-inh' : ''}" data-i="${i}" data-k="dfe" value="${auto ? x.dfe : esc(r.dfe)}" style="width:34px"${br ? ' readonly' : ''} title="${auto ? '대수·사용빈도로 자동 — 값을 고치면 고정, 지우면 다시 자동' : '직접 입력 — 지우면 자동'}"></td>` : ''}
+        <td>${ro(i, 'pf', r.pf, 30)}</td><td>${ro(i, 'eff', r.eff, 30)}</td>
+        ${ev ? `<td>${rs(i, 'drv', r.drv, [['1.5', '기어리스'], ['1.25', '기어드']])}</td>` : ''}<td>${br ? sel(i, 'mth', r.mth, [['F', 'F'], ['B2', 'B2(B1)']]) : sel(i, 'mth', r.mth, [['F', 'F'], ['B2', 'B2(B1)']])}</td>
+        <td>${f1(x.Str)}</td><td>${f1(x.Ir)}</td><td><b>${f1(x.It)}</b></td><td>${f1(x.Ia)}</td>
+        <td>${f1(x.Icb)}</td><td><b>${x.AF}/${x.AT}</b></td><td>${x.szCb}</td><td>${x.va.p}</td><td>${x.szVd}</td><td><b>${x.sz}</b></td><td>${f1(x.e)} / <span style="color:${x.ep > x.va.p ? '#c62828' : 'inherit'}">${f1(x.ep)}</span></td><td>${x.Iz} · ${x.PE}</td>
+        <td>${x.kec ? '<b style="color:#1b6e3a">OK</b>' : '<b style="color:#c62828" title="비고 [!]에서 확인">⚠</b>'}</td>
+        <td class="no-print"><div class="rs-bk">${br ? '' : `<button class="btn btn-sm rs-ed" onclick="RS.dup(${i})" title="복사">⧉</button>`}<button class="btn btn-sm rs-ed" onclick="RS.del(${i})" title="삭제">✕</button><button class="rs-x" onclick="RS.detail(${i})" title="세부 계산·순서·기준 (새 창, 인쇄)">!</button></div></td></tr>`; });
+    return h + '</tbody></table></div>';
+  }
+  function render() {
+    syncKids(); linkSync();
+    const host = document.getElementById('rs-body'); if (!host) { pushLoads(); return; }
+    const fo = feederOpts();
+    host.innerHTML = `<datalist id="rs-dl">${fo.map(f => `<option value="${esc(f.name)}">${esc(f.from)} · ${esc(f.len)} m</option>`).join('')}</datalist>
+      <div class="sec-title">엘리베이터 (EV) 간선 — 저압반 → 반송반 (대수 = 엘리베이터 각각)</div>${table('EV', 'F')}
+      <div class="sec-title" style="margin-top:10px">엘리베이터 (EV) 분기 — 반송반 → 각 엘리베이터</div>${table('EV', 'B')}
+      <div class="sec-title" style="margin-top:14px">에스컬레이터 (ES) 간선 — 저압반 → 반송반 (대수 = 1세트 구성)</div>${table('ES', 'F')}
+      <div class="sec-title" style="margin-top:10px">에스컬레이터 (ES) 분기 — 반송반 → 각 에스컬레이터</div>${table('ES', 'B')}`;
+    const cnt = document.getElementById('rs-count'); if (cnt) cnt.textContent = '간선 ' + ROWS.filter(r => r.lv !== 'B').length + ' · 분기 ' + ROWS.filter(r => r.lv === 'B').length + ' · 간선 연결 ' + ROWS.filter(r => r._lk).length;
+    pushLoads();
+  }
+  document.addEventListener('change', e => { const el = e.target; if (!el.classList || !el.classList.contains('rs-i')) return;
+    const r = ROWS[+el.dataset.i]; if (!r) return; const k = el.dataset.k, old = r[k]; r[k] = el.value.trim();
+    if (k === 'name' && r.lv !== 'B' && old && old !== r.name) ROWS.forEach(c => { if (c.lv === 'B' && c.from === old) { c.from = r.name; if (String(c.name).indexOf(old + '-') === 0) c.name = r.name + c.name.slice(old.length); } });   // 간선 이름을 바꾸면 분기도 따라감
+    if (k === 'dfe' && el.classList.contains('rs-auto') && r.dfe !== '' && +r.dfe === dfeAuto(Math.max(1, n(r.N, 1)), r.fr)) r.dfe = '';
+    if (k === 'name') { const f = feederOpts().find(x => x.name === r.name); if (f) { if (f.from) r.from = f.from; if (f.len) r.len = f.len; } }
+    render(); if (typeof scheduleAutoSave === 'function') scheduleAutoSave(); });
+  // ── 세부 (새 창) ──
+  const CSS = `body{font-family:'Pretendard','Nanum Gothic','Malgun Gothic',sans-serif;font-size:11px;color:#1b1f23;margin:18px 24px;background:#fff}
+    h1{font-size:16px;margin:0 0 4px;font-weight:700}
+    h2{font-size:12.5px;margin:18px 0 6px;font-weight:700;border-left:4px solid #c9780c;padding-left:8px;line-height:1.4}
+    table{border-collapse:collapse;width:100%;margin:4px 0 8px;font-size:11px}
+    th{background:#2b3137;color:#eef1f3;border:1px solid #485058;text-align:center;vertical-align:middle;padding:5px 6px;line-height:1.25;font-weight:500;font-size:10.5px;white-space:nowrap;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+    td{border:1px solid #cfd6df;padding:3px 6px;height:24px;vertical-align:middle;background:#fcfdfb;line-height:1.3;text-align:center}
+    tr:nth-child(even) td{background:#f5f7f4}
+    td.l{text-align:center}
+    .f{color:#3e6690}.r{font-weight:700}.ok{color:#1b6e3a;font-weight:700}.ng{color:#c62828;font-weight:700}
+    .note{color:#5b6570;font-size:10.5px;line-height:1.6;margin:2px 0 6px}
+    td.hl,tr:nth-child(even) td.hl{background:#fff1d6;font-weight:700}
+    .bar{position:sticky;top:0;background:#fff;padding:6px 0;border-bottom:1px solid #cfd6df;margin-bottom:10px;z-index:2}
+    .bar button{font:inherit;font-size:11.5px;padding:3px 12px;border:1px solid #cfd6df;background:#fff;border-radius:3px;cursor:pointer}
+    .bar button:first-child{background:#c9780c;border-color:#c9780c;color:#fff}
+    .dh{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2.5px solid #2b3137;padding-bottom:7px;margin-bottom:10px}
+    .dh-k{font-size:10px;letter-spacing:.12em;color:#c9780c;font-weight:700}
+    .dh-t{font-size:17px;font-weight:800;color:#1b1f23;margin-top:2px}
+    .dh-n{display:inline-block;margin-left:6px;padding:1px 9px;border:1.5px solid #2b3137;border-radius:3px;font-size:14px}
+    .dh-r{text-align:right;font-size:10px;color:#5b6570;line-height:1.55}
+    .sum{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid #2b3137;margin:0 0 8px}
+    .sum div{padding:6px 8px;border-right:1px solid #cfd6df;text-align:center;background:#f7f8f9;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+    .sum div:last-child{border-right:none}
+    .sum span{display:block;font-size:9.5px;color:#5b6570;margin-bottom:2px}
+    .sum b{font-size:13px;color:#1b1f23}
+    .sum i{display:block;font-style:normal;font-size:9px;color:#5b6570}
+    .sum .g{background:#e9f5ee}.sum .g b{color:#1b6e3a}.sum .r{background:#fdecec}.sum .r b{color:#c62828}
+    .ft{display:flex;justify-content:space-between;border-top:1px solid #cfd6df;margin-top:10px;padding-top:4px;font-size:9px;color:#8a939c}
+    td.r{background:#fbf6ec!important}
+    .pg{page-break-after:always;break-after:page}.pg:last-child{page-break-after:auto;break-after:auto}
+    @media print{.bar{display:none}body{margin:0}@page{size:A4;margin:10mm}td{height:20px;padding:2px 5px}th{padding:3px 5px}h2{margin:10px 0 4px}}`;
+  function critHtml(x) {
+    const N = x ? x.N : 0;
+    return `<h2>기준표 (구 KDS 31 65 40 반송설비 설계(전기분야))</h2>
+    <table><tr><th>엘리베이터 대수</th>${Object.keys(DFE).map(k => `<th>${k}</th>`).join('')}</tr>
+      <tr><td>수용률 [%] 사용빈도 큼</td>${Object.keys(DFE).map(k => `<td class="${x && x.ev && Math.min(10, N) == k ? 'hl' : ''}">${DFE[k][0]}</td>`).join('')}</tr>
+      <tr><td>수용률 [%] 사용빈도 보통</td>${Object.keys(DFE).map(k => `<td>${DFE[k][1]}</td>`).join('')}</tr></table>
+    <table><tr><th>엘리베이터 가속 시 허용 전압강하</th><th>변압기</th><th>간선</th><th>합계</th></tr><tr><td>직류 엘리베이터</td><td>4 %</td><td>3 %</td><td>7 %</td></tr><tr><td>교류 엘리베이터</td><td>5 %</td><td>5 %</td><td>10 %</td></tr></table>
+    <table><tr><th>항목</th><th>값</th><th>비고</th></tr>
+      <tr><td>Km (설계전류)</td><td>1.25 (Ir·N·DfE ≤ 50 A) / 1.1</td><td>간선 산출 전류 계수</td></tr>
+      <tr><td>Km2 (EV 차단기)</td><td>1.25 기어드 / 1.5 기어리스</td><td>22kW 이하 전동기·인버터 제어 시</td></tr>
+      <tr><td>ES 차단기</td><td>1.25 × (Ir·N + Ic·N)</td><td>ICB ≤ 2.5·Iz (구 기준, 참고)</td></tr>
+      <tr><td>가속·기동전류 배율</td><td>EV 1.5 (11kW 초과) / 2 · ES 2 (11kW 초과) / 2.5</td><td>제조사 사양이 있으면 그 값</td></tr>
+      <tr><td>제어용 전력</td><td>제어·표시 1.0~1.5kW, 카 콘센트 0.5kW, 외장조명 2.0~3.5kW</td><td>Ic = kVA × 1000 ÷ 220 V</td></tr>
+      <tr><td>허용 전압강하</td><td>보정거리 120m 이하 4% / 200m 이하 5% / 초과 6%</td><td>보정거리 = 거리 + 20m (20m 초과 시)</td></tr>
+      <tr><td>전압강하 식</td><td>e = 34.1 × I × L × K ÷ (1000 × A)</td><td>34.1 = 50℃ 구리 저항 계수, K = (R cosθ + X sinθ) ÷ R</td></tr>
+      <tr><td>굵기 (차단기 기준)</td><td>차단기 정격별 굵기 표</td><td>F(트레이 1C×3) / B2(관 3C) 열</td></tr>
+      <tr><td>허용전류 Iz</td><td>허용전류표 (B2 3C×1)</td><td>KEC-FCC 간선 엔진 값과 다를 수 있음</td></tr>
+      <tr><td>보호도체</td><td>KEC 표 142.3-1</td><td>S ≤ 16: S · 16 < S ≤ 35: 16 · S > 35: S/2</td></tr></table>
+    <table><tr><th>굵기 [㎟]</th>${SIZES.map(s => `<th>${s}</th>`).join('')}</tr><tr><td>K (역률 ${x ? x.pf : 95}%)</td>${SIZES.map(s => `<td class="${x && s === x.sz ? 'hl' : ''}">${K(s, x ? x.pf : 95)}</td>`).join('')}</tr></table>
+    <div class="note">※ 현행 기준: 반송설비(전기 분야) 설계기준은 KDS 32 25 30 : 2024 (2024.8.22 개정, 전기 분야 KDS 32 체계). 2차 자료 기준으로 현행 본문에는 수용률 표·가속 전압강하·계산식이 없고 배선은 한국전기설비규정(KEC)을 따르도록 함 — 원문(국가건설기준센터) 확인 필요. 위 표는 구 기준(KDS 31 65 40) 값으로 참고용.</div>`;
+  }
+  function rowHtml(r, i) {
+    const x = calc(r), ev = x.ev, cm = v => Number(v).toLocaleString('ko-KR');
+    const ok = b => b ? '<span class="ok">OK</span>' : '<span class="ng">NG</span>';
+    const pj = esc(((document.getElementById('proj-name') || {}).value) || ''), dt = esc(((document.getElementById('proj-date') || {}).value) || new Date().toISOString().slice(0, 10));
+    const kind = (ev ? '엘리베이터' : '에스컬레이터') + ' ' + (r.lv === 'B' ? '분기' : '간선');
+    return `<div class="dh"><div class="dh-l"><div class="dh-k">분기(반송) 세부 계산서</div><div class="dh-t">${kind} <span class="dh-n">${esc(r.name || '(이름 없음)')}</span></div></div>
+      <div class="dh-r"><div>${pj || '&nbsp;'}</div><div>${esc(r.from)} → ${esc(r.name)} · ${x.L} m</div><div>${dt}</div></div></div>
+    <div class="sum">
+      <div><span>MCCB</span><b>${x.AF} AF / ${x.AT} AT</b></div>
+      <div><span>케이블</span><b>${x.sz} ㎟ · PE ${x.PE} ㎟</b></div>
+      <div><span>설계전류 It</span><b>${f1(x.It)} A</b></div>
+      <div><span>전압강하</span><b>${f1(x.ep, 2)} %</b><i>허용 ${x.va.p} %</i></div>
+      <div class="${x.kec ? 'g' : 'r'}"><span>KEC 확인</span><b>${x.kec ? 'OK' : 'NG'}</b></div>
+    </div>
+    ${r._lk ? '<div class="note">간선 ' + esc(r.name) + '과 연결 — 용량·수용률·역률과 차단기·케이블(큰 값 기준)이 간선 계산서에 반영됩니다.</div>' : ''}
+    <h2>1. 입력 조건</h2>
+    <table><tr><th>FROM</th><th>TO</th><th>방식 · 전압</th><th>거리</th><th>${ev ? '인승 · 속도' : '형식 · 층고'}</th><th>용량 × 구성</th><th>${r.lv === 'B' ? '대수' : ev ? '대수 (각각)' : '대수 (1세트)'}</th><th>제어용</th>${ev ? '<th>수용률</th>' : ''}<th>역률 · 효율</th><th>${ev ? '방식 · 배선' : '배선'}</th></tr>
+      <tr><td>${esc(r.from)}</td><td>${esc(r.name)}</td><td>3Φ4W 380/220 V</td><td>${x.L} m</td><td>${esc(r.a)}${ev ? '인승 · ' + esc(r.b) + ' m/min' : ' · ' + esc(r.b) + ' mm'}</td><td>${n(r.kw, 0)} kW × ${x.c}</td><td>${x.N}</td><td>${x.pc} kVA/대</td>${ev ? `<td>${x.dfe} %${r.dfe === '' || r.dfe == null ? ' (자동, 빈도 ' + esc(r.fr) + ')' : ''}</td>` : ''}<td>${x.pf} % · ${x.eff} %</td><td>${ev ? (x.Km2 >= 1.5 ? '기어리스' : '기어드') + ' · ' : ''}${r.mth === 'B2' ? 'B2(B1)' : 'F'}</td></tr></table>
+    <h2>2. 계산 순서</h2>
+    <table><tr><th style="width:24px">순서</th><th style="width:150px">항목</th><th>계산식 · 대입</th><th style="width:90px">결과</th></tr>
+      <tr><td>①</td><td class="l">입력 용량 (1대)</td><td class="l f">Pin = kW ÷ cosθ ÷ η = ${f1(x.kw, 2)} ÷ ${x.pf / 100} ÷ ${x.eff / 100}</td><td class="r">${f1(x.pin, 2)} kVA</td></tr>
+      <tr><td>②</td><td class="l">변압기 수용부하</td><td class="l f">${ev ? `PTR = (Pin × DfE + Pc) × N = (${f1(x.pin, 2)} × ${x.D} + ${x.pc}) × ${x.N}` : `PTR = 1.25 × (Pin + Pc) × N = 1.25 × (${f1(x.pin, 2)} + ${x.pc}) × ${x.N}`}</td><td class="r">${f1(x.Str, 2)} kVA</td></tr>
+      <tr><td>③</td><td class="l">정격전류 Ir (1대)</td><td class="l f">Ir = Pin × 1000 ÷ (√3 × ${V}) = ${f1(x.pin, 2)} × 1000 ÷ ${f1(SQ3 * V, 1)}</td><td class="r">${f1(x.Ir, 2)} A</td></tr>
+      <tr><td>④</td><td class="l">제어전류 Ic (1대)</td><td class="l f">Ic = Pc × 1000 ÷ ${VP} = ${x.pc} × 1000 ÷ ${VP}</td><td class="r">${f1(x.Ic, 2)} A</td></tr>
+      <tr><td>⑤</td><td class="l">간선 설계전류 It</td><td class="l f">Ir·N·DfE = ${f1(x.Ir, 2)} × ${x.N} × ${x.D} = ${f1(x.base, 2)} A → Km ${x.Km} (${x.base <= 50 ? '≤' : '>'} 50 A)<br>It = Km × Ir·N·DfE + Ic × N = ${x.Km} × ${f1(x.base, 2)} + ${f1(x.Ic, 2)} × ${x.N}</td><td class="r">${f1(x.It, 2)} A</td></tr>
+      <tr><td>⑥</td><td class="l">${ev ? '가속전류 Ia' : '기동전류 Is'} (1대)</td><td class="l f">${ev ? 'Ia' : 'Is'} = Ir × ${x.am} (${n(r.kw, 0) > 11 ? '11 kW 초과' : '11 kW 이하'})</td><td class="r">${f1(x.Ia, 2)} A</td></tr>
+      <tr><td>⑦</td><td class="l">차단기 ICB</td><td class="l f">${ev ? `ICB > Km2 × Ir·N·DfE + Ic × N = ${x.Km2} × ${f1(x.base, 2)} + ${f1(x.Ic, 2)} × ${x.N}` : `ICB ≥ 1.25 × (Ir × N + Ic × N) = 1.25 × (${f1(x.Ir, 2)} × ${x.N} + ${f1(x.Ic, 2)} × ${x.N})`} = ${f1(x.Icb, 2)} A<br>→ 표준 MCCB 바로 위 정격 (100 A 초과 시 가장 가까운 상위 정격, 내선규정 3115-8)</td><td class="r">${x.AF} AF / ${x.AT} AT</td></tr>
+      <tr><td>⑧</td><td class="l">굵기 (차단기 기준)</td><td class="l f">차단기 정격별 굵기 표 ${x.AT} AT · ${r.mth === 'B2' ? 'B2(B1)' : 'F'}</td><td class="r">${x.szCb} ㎟</td></tr>
+      <tr><td>⑨</td><td class="l">허용 전압강하</td><td class="l f">보정거리 = ${x.L} ${x.L > 20 ? '+ 20' : ''} = ${x.va.h} m → ${x.va.h <= 120 ? '120 m 이하' : x.va.h <= 200 ? '200 m 이하' : '200 m 초과'}</td><td class="r">${x.va.p} %</td></tr>
+      <tr><td>⑩</td><td class="l">전압강하 계산 전류</td><td class="l f">${ev ? `I = Ia × N × DfE = ${f1(x.Ia, 2)} × ${x.N} × ${x.D}` : `I = Is + Ir × (N − 1) + Ic × N = ${f1(x.Ia, 2)} + ${f1(x.Ir, 2)} × ${x.N - 1} + ${f1(x.Ic, 2)} × ${x.N}`}</td><td class="r">${f1(x.Ivd, 2)} A</td></tr>
+      <tr><td>⑪</td><td class="l">굵기 (전압강하 기준)</td><td class="l f">A = 34.1 × I × L × K ÷ (1000 × e) = 34.1 × ${f1(x.Ivd, 2)} × ${x.L} × ${x.k0} ÷ (1000 × ${V} × ${x.va.p}%) = ${f1(x.Acalc, 2)} ㎟</td><td class="r">${x.szVd} ㎟</td></tr>
+      <tr><td>⑫</td><td class="l">케이블 선정</td><td class="l f">max(${x.szCb}, ${x.szVd})</td><td class="r">${x.sz} ㎟</td></tr>
+      <tr><td>⑬</td><td class="l">전압강하 확인</td><td class="l f">e = 34.1 × ${f1(x.Ivd, 2)} × ${x.L} × ${x.k} ÷ (1000 × ${x.sz}) = ${f1(x.e, 2)} V → ${f1(x.ep, 2)} % (허용 ${x.va.p} %)</td><td class="r">${x.ep <= x.va.p ? '<span class="ok">OK</span>' : '<span class="ng">초과</span>'}</td></tr>
+      <tr><td>⑭</td><td class="l">허용전류 · 보호도체</td><td class="l f">Iz = 허용전류표(B2 3C) · PE = KEC 표 142.3-1</td><td class="r">${x.Iz} A · ${x.PE} ㎟</td></tr></table>
+    <h2>3. KEC 확인 (참고)</h2>
+    <table><tr><th>항목</th><th>조건</th><th>값</th><th>판정</th></tr>
+      <tr><td class="l">과부하 보호 ①</td><td>IB ≤ In (KEC 212.4.1)</td><td>${f1(x.It, 1)} ≤ ${x.AT} A</td><td>${ok(x.k1)}</td></tr>
+      <tr><td class="l">과부하 보호 ②</td><td>In ≤ Iz</td><td>${x.AT} ≤ ${x.Iz} A</td><td>${ok(x.k2)}</td></tr>
+      <tr><td class="l">과부하 보호 ③</td><td>I2 ≤ 1.45 Iz (MCCB I2 = 1.3 In)</td><td>${f1(1.3 * x.AT, 1)} ≤ ${f1(1.45 * x.Iz, 1)} A</td><td>${ok(x.k3)}</td></tr>
+      <tr><td class="l">운전 전압강하</td><td>KEC 232.3.9 (설계기준 ${x.kv} %)</td><td>It 기준 ${f1(x.epRun, 2)} %</td><td>${ok(x.k4)}</td></tr>
+      ${ev ? `<tr><td class="l">가속 시 전압강하</td><td>구 기준 교류 10 % (변압기 5 + 간선 5)</td><td>${f1(x.ep, 2)} %</td><td>${ok(x.k5)}</td></tr>` : ''}</table>
+    <div class="note">※ Iz는 허용전류표(B2 3C, 30℃ 기준으로 보임) 값입니다. KEC-FCC 간선 엔진(주위온도·공사방법 보정)과 다를 수 있어 최종 판정은 간선 탭에서 확인하세요. 전동기 기동 때문에 In이 Iz를 넘는 경우의 KEC 허용 조항은 확인 필요.</div>`;
+  }
+  function openWin(title, body) {
+    const w = window.open('', '_blank', 'width=1000,height=900'); if (!w) { alert('새 창이 차단되었습니다. 팝업 차단을 해제해 주세요.'); return; }
+    w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${esc(title)}</title><style>${CSS}</style></head><body><div class="bar"><button onclick="window.print()">🖨 인쇄</button> <button onclick="window.close()">닫기</button></div>${body}</body></html>`); w.document.close();
+  }
+  return {
+    render, calc,
+    add(t) { ROWS.push(def(t)); render(); if (typeof scheduleAutoSave === 'function') scheduleAutoSave(); },
+    dup(i) { const c = JSON.parse(JSON.stringify(ROWS[i])); delete c._lk; c.name = (c.name || '') + ' 복사'; ROWS.splice(i + 1, 0, c); render(); scheduleAutoSave && scheduleAutoSave(); },
+    del(i) { const r = ROWS[i]; if (!r) return; const kids = r.lv !== 'B' ? ROWS.filter(k => k.lv === 'B' && k.from === r.name && r.name) : [];
+      if (r.lv === 'B' && ROWS.some(f => f.lv !== 'B' && f.name === r.from)) { alert('간선 대수로 자동으로 만든 분기입니다. 줄이려면 간선(' + r.from + ')의 대수를 바꾸세요.'); return; }
+      if (!confirm('이 행을 지울까요?' + (kids.length ? ' (분기 ' + kids.length + '개도 함께)' : ''))) return; ROWS = ROWS.filter(x => x !== r && !kids.includes(x)); render(); scheduleAutoSave && scheduleAutoSave(); },
+    clearAll() { if (!ROWS.length || !confirm('반송 행을 모두 지울까요?')) return; ROWS = []; render(); scheduleAutoSave && scheduleAutoSave(); },
+    sample() {
+      if (ROWS.length && !confirm('지금 행을 지우고 예제(102 정거장)를 불러올까요?')) return;
+      const E = (name, from, len, kw, N, dfe) => Object.assign(def('EV'), {name, from, len, kw, N, dfe: dfe == null ? '' : dfe});
+      const S = (name, from, len, N) => Object.assign(def('ES'), {name, from, len, N});
+      ROWS = [E('P-EV1A', 'LV-EP', 50, 37, 2), E('P-EV1B', 'LV-EP', 49, 37, 2), E('P-EV1C', 'LV-EP', 50, 37, 2), E('P-EV1D', 'LV-EP', 51, 37, 2), E('P-EV2A', 'LV-EP', 234, 11, 1), E('P-EV2B', 'LV-EP', 211, 11, 1),
+        S('P-ES1A', 'LV-P1-1', 177, 2), S('P-ES1B', 'LV-P2-1', 166, 2)];
+      syncKids(); ROWS.forEach(k => { if (k.lv === 'B' && /^P-ES/.test(k.from)) k.len = /-B$/.test(k.name) ? 25 : 20; });
+      render(); scheduleAutoSave && scheduleAutoSave();
+    },
+    detail(i) { const r = ROWS[i]; if (r) openWin('반송 세부 — ' + (r.name || ''), '<div class="pg">' + rowHtml(r, i) + '<div class="ft"><span>KEC-FCC · 분기(반송) 세부 계산서</span><span>' + esc(r.name || '') + '</span></div></div>'); },
+    crit() { openWin('반송설비 계산 기준', '<h1>반송설비(EV·ES) 간선 계산 기준</h1>' + critHtml(null)); },
+    printAll() { if (!ROWS.length) { alert('반송 행이 없습니다.'); return; } const ord = []; ROWS.forEach(f => { if (f.lv === 'B' && ROWS.some(g => g.lv !== 'B' && g.name === f.from)) return; ord.push(f); ROWS.filter(k => k.lv === 'B' && k.from === f.name && f.lv !== 'B').forEach(k => ord.push(k)); });
+      openWin('분기(반송) 세부 계산', ord.map((r, k) => '<div class="pg">' + rowHtml(r, ROWS.indexOf(r)) + '<div class="ft"><span>KEC-FCC · 분기(반송) 세부 계산서</span><span>' + (k + 1) + ' / ' + ord.length + '</span></div></div>').join('')); },
+    exportState() { return ROWS.length ? {ver: 1, rows: ROWS.map(r => { const o = Object.assign({}, r); delete o._lk; return o; })} : undefined; },
+    toggleEdit(on) { const t = document.getElementById('tab9'); if (!t) return; const v = on === undefined ? !t.classList.contains('rs-editing') : !!on; t.classList.toggle('rs-editing', v);
+      const b = document.getElementById('rs-edit-btn'); if (b) b.textContent = v ? '✔ 편집 완료' : '✎ 편집'; },
+    has(name) { name = String(name || '').trim(); return !!name && ROWS.some(r => r.lv !== 'B' && (r.name || '').trim() === name); },
+    pushLoads,
+    goPanel(name, row, el) {   // TREE에서 반송 반 클릭 → 분기(반송) 그 행 (없으면 만들기)
+      name = String(name || '').trim();
+      if (typeof selectTreeNode === 'function') selectTreeNode(el);
+      switchTab(9, document.createElement('button'));
+      if (!this.has(name)) {
+        const t = /(^|[-_ ])ES|에스컬/i.test(name) ? 'ES' : 'EV';
+        if (!confirm(name + ' — 분기(반송)에 행이 없습니다.\n' + (t === 'EV' ? '엘리베이터(EV)' : '에스컬레이터(ES)') + ' 행으로 만들까요? (이름에 ES가 있으면 ES)\nFROM·거리는 간선에서 가져오고, 부하는 간선에 자동 반영됩니다.')) { render(); return; }
+        const r = def(t); r.name = name; ROWS.push(r);
+        const fr = row || fdRow(name); if (fr && !fr.dataset.kind) fr.dataset.kind = 'R';
+      }
+      render(); if (typeof scheduleAutoSave === 'function') scheduleAutoSave();
+      const trs = [...document.querySelectorAll('#rs-body tr[data-rs-name]')].filter(x => x.dataset.rsName === name);
+      trs.forEach(x => { x.classList.remove('dp-flash'); void x.offsetWidth; x.classList.add('dp-flash'); });
+      if (trs[0]) try { trs[0].scrollIntoView({behavior: 'smooth', block: 'center'}); } catch (e) {}
+    },
+    importState(s) { ROWS = (s && s.rows) ? s.rows.map(r => Object.assign(def(r.t === 'ES' ? 'ES' : 'EV'), r)) : [];
+      if (s && s.rows && !s.rows.some(r => r.lv)) ROWS.forEach(r => { r.lv = ROWS.some(f => f !== r && f.name && f.name === r.from) ? 'B' : 'F'; });   // 이전 저장본: FROM이 다른 반송 행이면 분기
+      render(); }
+  };
+})();
+
 </script>
 </body>
 </html>

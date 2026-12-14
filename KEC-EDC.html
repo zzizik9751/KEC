@@ -1138,6 +1138,7 @@ td .was a{color:#3e6690;text-decoration:none}
     <button class="hb" onclick="EDC.openFile()" title="불러오기 — KEC-FCC 프로젝트 JSON(공용)"><span class="hi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5h6l2 2h8v3"/><path d="M3 7v12h15l3-9H6l-3 9"/></svg></span><span class="hl">불러오기</span></button>
     <button class="hb" onclick="EDC.exportMenu()" title="내보내기 — 단선도 SVG · 단락전류 결과 CSV · KEC-FCC에서 가져오기"><span class="hi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v6h16v-6"/><path d="M12 15V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/></svg></span><span class="hl">내보내기</span></button>
     <span class="hb-sep"></span>
+    <button class="hb" onclick="EDC.toFcc()" title="KEC-FCC (간선·분기 계산서) — 자동저장 후 같은 창에서 열기"><span class="hi" style="font-weight:800;font-size:12px">FCC</span><span class="hl">KEC-FCC</span></button>
     <button class="hb" onclick="EDC.fullscreen()" title="전체화면 (F11)"><span class="hi">⛶</span><span class="hl">전체화면</span></button>
     <button class="hb" onclick="EDC.printCur()" title="현재 화면 인쇄 (KEC-FCC와 같은 인쇄 양식)"><span class="hi">🖨</span><span class="hl">인쇄</span></button>
     <button class="hb" onclick="EDC.exitApp()" title="자동저장 후 종료"><span class="hi">⏻</span><span class="hl">종료</span></button>
@@ -2332,7 +2333,7 @@ function sldPrintSvg() {
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
 'use strict';
-const REV = 'v2612140900';
+const REV = 'v2612141340';
 const LS = 'kec_edc_autosave';
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -2486,6 +2487,11 @@ function saveFile() {
   a.download = FNAME.replace(/\.json$/i, '') + '.json'; a.click();
   const n = chgKeys().length; setStatus('✓ 저장 ' + a.download);
   setTimeout(() => alert('저장했습니다: ' + a.download + '\nFCC 부분은 바꾸지 않았습니다.' + (n ? '\n전기실 조건 변경 ' + n + '건은 KEC-FCC에서 이 파일을 열 때 반영 여부를 묻습니다.' : '')), 100);
+}
+function toFcc() {   // 12-14 자동저장 후 같은 창에서 KEC-FCC로 — EDC 부분(edc)을 붙인 공용 자료를 kec_handoff로 넘김
+  try { autosave(); if (FILE) { const o = JSON.parse(JSON.stringify(FILE)); o.edc = edcPart(); localStorage.setItem('kec_handoff', JSON.stringify({to: 'FCC', at: Date.now(), name: FNAME, data: o})); } }
+  catch (e) { if (!confirm('자동저장에 실패했습니다 (' + e.message + ').\nKEC-FCC로 그냥 넘어갈까요?')) return; }
+  location.href = 'KEC-FCC.html';
 }
 function autosave() { if (!FILE) return; try { const o = JSON.parse(JSON.stringify(FILE)); o.edc = edcPart(); localStorage.setItem(LS, JSON.stringify({name: FNAME, data: o}));
   try { const op = window.opener; if (op && !op.closed && typeof op.collectProjectData === 'function') op.FCC_EXTRA = {edc: o.edc}; } catch (e) {}   // 열린 FCC 창에도 바로 넘김 → FCC [저장] 파일에 단선도 포함
@@ -3037,11 +3043,19 @@ document.addEventListener('change', e => {
     delete CRIT.acbIn; autosave(); try { sldEnsure(); sldPushSc(); } catch (e) {} render(); }
 });
 $('f-in').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const rd = new FileReader(); rd.onload = ev => { try { loadData(JSON.parse(ev.target.result), f.name, f.name); } catch (err) { alert('JSON을 읽지 못했습니다.'); } }; rd.readAsText(f, 'utf-8'); });
-window.EDC = {dxfSld, dxfFault, recoverMenu, recoverUse, faultWin, newMenu, tplMenu, tplLoad, treeRefresh, treeAll, treeEdit, runAll, fullscreen, exitApp, exportMenu, csvSc, go, openFile, fromFcc, saveFile, printCur, closeDlg, critReset, rkBack, rkBackAll, fccData, sldSaved, sldView, sldRebuild, crit: () => CRIT, fccMg, rev: REV, _st: () => ({FILE, ROOM, SC, CRIT})};
+window.EDC = {toFcc, dxfSld, dxfFault, recoverMenu, recoverUse, faultWin, newMenu, tplMenu, tplLoad, treeRefresh, treeAll, treeEdit, runAll, fullscreen, exitApp, exportMenu, csvSc, go, openFile, fromFcc, saveFile, printCur, closeDlg, critReset, rkBack, rkBackAll, fccData, sldSaved, sldView, sldRebuild, crit: () => CRIT, fccMg, rev: REV, _st: () => ({FILE, ROOM, SC, CRIT})};
 document.querySelector('.rev-tag').textContent = REV;
 window.addEventListener('DOMContentLoaded', () => {
   window.SLD_VIEW = 'all';
   let auto = null; try { const t = localStorage.getItem(LS); if (t) auto = JSON.parse(t); } catch (e) {}
+  try {   // 12-14 KEC-FCC [EDC]에서 같은 창으로 넘어온 경우
+    const ho = JSON.parse(localStorage.getItem('kec_handoff') || 'null');
+    if (ho && ho.to === 'EDC' && ho.data && Date.now() - (ho.at || 0) < 30 * 60e3) {
+      localStorage.removeItem('kec_handoff');
+      const d = ho.data; d.edc = newestEdc(d) || d.edc;
+      loadData(d, ho.name || 'KEC.json', 'KEC-FCC (같은 창)'); return;
+    }
+  } catch (e) { console.warn('handoff', e); }
   try {
     if (window.opener && !window.opener.closed && typeof window.opener.collectProjectData === 'function') {
       const d = window.opener.collectProjectData();
