@@ -1014,7 +1014,7 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
 <body>
 
 <header class="page-header no-print" role="banner">
-  <div class="tb-cell tb-mark"><span class="tb-mark-sym" aria-hidden="true"></span><div><b>KEC-FCC</b><small>Feeder &amp; Circuit Calculator <span class="rev-tag" title="리비전 (년월일시분)">v2612141340</span></small></div></div>
+  <div class="tb-cell tb-mark"><span class="tb-mark-sym" aria-hidden="true"></span><div><b>KEC-FCC</b><small>Feeder &amp; Circuit Calculator <span class="rev-tag" title="리비전 (년월일시분)">v2612141500</span></small></div></div>
   <div class="tb-cell tb-title"><span class="tb-k">계산서명</span><h1 id="tb-title" title="클릭하면 계산서명 변경 (설계기준 > 프로젝트 정보의 계산서명과 같음)" style="cursor:pointer">간선·분기회로 과전류보호장치 및 도체 선정 계산서</h1></div>
   <div class="tb-cell tb-proj"><span class="tb-k">공사명</span><span class="tb-v empty" id="tb-proj">미입력</span></div>
   <div class="tb-cell tb-std"><span class="tb-k">적용 기준</span><span class="tb-v mono">KS C IEC 60364-5-52 / KEC 232</span></div>
@@ -1027,6 +1027,7 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
     <button class="hb" onclick="exportResultsToExcel()" title="엑셀(.xlsx)로 내보내기 — 입력 DATA·결과"><span class="hi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v6h16v-6"/><path d="M12 15V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/></svg></span><span class="hl">내보내기</span></button>
     <input type="file" id="excel-import-input" accept=".xlsx,.xls" style="display:none" onchange="importLoadsFromExcel(this)">
     <span class="hb-sep"></span>
+    <button class="hb" id="edc-btn" onclick="edcOpen()" title="KEC-EDC (수변전 계산서) — 자동저장 후 같은 창에서 열기"><span class="hi" style="font-weight:800;font-size:12px">EDC</span><span class="hl">KEC-EDC</span></button>
     <button class="hb" id="btn-fs" onclick="toggleFullscreen()" title="전체화면 (F11)"><span class="hi">⛶</span><span class="hl">전체화면</span></button>
     <button class="hb" onclick="openPrintAll()" title="인쇄할 구간을 선택하여 한 번에 출력"><span class="hi">🖨</span><span class="hl">인쇄</span></button>
     <button class="hb" onclick="exitApp()" title="저장 후 종료"><span class="hi">⏻</span><span class="hl">종료</span></button>
@@ -1050,7 +1051,6 @@ button[style*="#e3f2fd"]:hover{background:#e6edf5!important;}
   <div class="act-grp ext-grp" id="ext-grp">
     <button class="btn btn-secondary btn-sm nav-b" data-tab="8" onclick="navTo(8)" title="동력 부하 리스트 — 장비번호로 분기(동력)와 비교">동력 부하</button>
     <button class="btn btn-secondary btn-sm" id="ext-btn" onclick="extMenuToggle(event)" title="부하 DATA 도구 · KEC-FCC 사용설명서" aria-haspopup="true">기타 ▾</button>
-    <button class="btn btn-secondary btn-sm" id="edc-btn" onclick="edcOpen()" title="KEC-EDC (수변전 계산서) — 자동저장 후 같은 창에서 열기">EDC</button>
     <div id="ext-menu" role="menu">
       <div class="em-h">부하 DATA 도구</div>
       <button onclick="extOpen('KEC-DataTools.html#general')">일반부하 변환<small>부하계산서 → 분전반 양식</small></button>
@@ -3591,18 +3591,34 @@ function rootLvNameOf(from) {
   return cur;
 }
 // f-from 드롭다운 옵션: 저압반 + (자기 하위가 아닌) 다른 간선 분전반
-function feederFromOptsHtml(selfRow, cur) {
-  let h = '<option value="">— 선택 —</option>';
+// 12-14 응답 없음 방지: 간선 이름·FROM을 한 번만 읽어 두는 색인 (드롭다운 전체 갱신 때 O(n³) → O(n))
+function feederIdx() {
+  const rows = feederRows(), nm = new Map(), fr = new Map(), byName = new Map();
+  rows.forEach(r => { const n = (r.querySelector('.f-name')?.value || '').trim(), f = (r.querySelector('.f-from')?.value || '').trim(); nm.set(r, n); fr.set(r, f); if (n && !byName.has(n)) byName.set(n, r); });
   const lvs = Array.from(document.querySelectorAll('#lv-tbody .lv-name')).map(e => (e.value || '').trim()).filter(Boolean);
-  const dps = feederRows().filter(r => r !== selfRow)
-    .map(r => (r.querySelector('.f-name')?.value || '').trim())
-    .filter((n, i, a) => n && !lvs.includes(n) && a.indexOf(n) === i)
-    .filter(n => !selfRow || !feederChainHasName(feederRows().find(r => (r.querySelector('.f-name')?.value || '').trim() === n) || selfRow, (selfRow.querySelector('.f-name')?.value || '').trim()));
   const trs = Array.from(document.querySelectorAll('#bank-tbody tr')).map(b => (b.querySelector('.b-name')?.value || '').trim()).filter(n => n && !lvs.includes(n));
+  return {rows, nm, fr, byName, lvs, lvSet: new Set(lvs), trs};
+}
+function feederIdxChainHas(ix, row, name) {
+  for (let d = 0; row && d <= 21; d++) {
+    if (ix.nm.get(row) === name) return true;
+    const f = ix.fr.get(row); if (!f || d > 20) return false;
+    let par = ix.byName.get(f); if (par === row) par = ix.rows.find(r => r !== row && ix.nm.get(r) === f);
+    row = par;
+  }
+  return false;
+}
+function feederFromOptsHtml(selfRow, cur, ix) {
+  ix = ix || feederIdx();
+  let h = '<option value="">— 선택 —</option>';
+  const lvs = ix.lvs, trs = ix.trs, selfName = selfRow ? (ix.nm.has(selfRow) ? ix.nm.get(selfRow) : (selfRow.querySelector('.f-name')?.value || '').trim()) : '';
+  const seen = new Set(), dps = [];
+  ix.rows.forEach(r => { if (r === selfRow) return; const n = ix.nm.get(r); if (!n || ix.lvSet.has(n) || seen.has(n)) return; seen.add(n); dps.push(n); });
+  const dpOk = selfRow ? dps.filter(n => !feederIdxChainHas(ix, ix.byName.get(n) || selfRow, selfName)) : dps;
   h += '<optgroup label="저압반">' + lvs.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('') + '</optgroup>';
   if (trs.length) h += '<optgroup label="변압기(직접 연결)">' + trs.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('') + '</optgroup>';
-  if (dps.length) h += '<optgroup label="분전반(상위 간선)">' + dps.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('') + '</optgroup>';
-  if (cur && !lvs.includes(cur) && !dps.includes(cur) && !trs.includes(cur)) h += `<option value="${esc(cur)}">${esc(cur)}</option>`;
+  if (dpOk.length) h += '<optgroup label="분전반(상위 간선)">' + dpOk.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('') + '</optgroup>';
+  if (cur && !lvs.includes(cur) && !dpOk.includes(cur) && !trs.includes(cur)) h += `<option value="${esc(cur)}">${esc(cur)}</option>`;
   return h;
 }
 // 입력 DATA를 저압반 순서로 묶어 정렬 (같은 저압반 안에서는 현재 순서 유지, 하위 분전반은 상위 바로 아래)
@@ -5884,7 +5900,8 @@ async function applyProjectDataAsync(data) {
     // 간선 재구성
     document.getElementById('feeder-body').innerHTML = '';
     feederCount = 0;
-    (data.feeders || []).forEach(f => addFeederRow(f));
+    { const _fs = data.feeders || []; for (let _i = 0; _i < _fs.length; _i++) { addFeederRow(_fs[_i]); if (_i % 40 === 39) await __yl(); } }
+    await __yl();
     updateFromDropdown(); sortFeedersByLV(false); renumberFeederIds();   // 상위 간선(분전반)을 FROM으로 쓰는 행 복원·저압반순 정렬
 
     await __yl();
@@ -5902,10 +5919,13 @@ async function applyProjectDataAsync(data) {
     updateCount();
 
     updateActiveLVDropdown();
+    await __yl();
     updateDPDropdowns();
+    await __yl();
     fillRefTables();
     clearDPFilter();
     autoSortDP();
+    await __yl();
     if (window.BRV) { BRV.mode = (data.brView && data.brView.mode) || 'all'; BRV.dp = (data.brView && data.brView.dp) || ''; setTimeout(function(){ if (window.brvApply) brvApply(); }, 60); }
     if (window.G0 && data.general) { try { G0.importState(data.general); } catch (e) { console.warn('G0 import', e); } }   // 분기(일반)
     if (window.PL) { try { PL.importState(data.powerList); } catch (e) { console.warn('PL import', e); } }   // 동력부하 리스트
@@ -6264,9 +6284,12 @@ function toggleImpResults() {
 }
 
 function updateFromDropdown() {
+  const ix = feederIdx();
   document.querySelectorAll('#feeder-body .f-from').forEach(sel => {
     const cur = sel.value;
-    sel.innerHTML = feederFromOptsHtml(sel.closest('tr'), cur);
+    const h = feederFromOptsHtml(sel.closest('tr'), cur, ix);
+    if (sel.__fh === h && sel.options.length === sel.__fn) return;   // 같은 옵션이면 다시 그리지 않음
+    sel.innerHTML = h; sel.__fh = h; sel.__fn = sel.options.length;
     if (cur) sel.value = cur;
   });
 }
@@ -9792,7 +9815,8 @@ function doExit() {
     ? '<div style="font-weight:700;color:var(--ok)">✓ 저장되었습니다.</div><div>이 창을 닫습니다. 닫히지 않으면 브라우저 탭을 직접 닫아 주세요. 다시 실행하면 이 작업이 자동으로 열립니다.</div>'
     : '<div style="font-weight:700;color:var(--err)">⚠ 자동저장에 실패했습니다.</div><div>상단 [저장 (.json)]으로 파일을 직접 저장한 뒤 닫아 주세요.</div>';
   document.getElementById('exit-foot').innerHTML = '<span style="flex:1"></span><button class="btn btn-secondary btn-sm" onclick="document.getElementById(\'exit-modal\').classList.remove(\'open\')">닫기</button>';
-  if (ok) setTimeout(() => { try { window.open('', '_self'); window.close(); } catch (e) {} }, 600);
+  if (ok) setTimeout(() => { try { window.open('', '_self'); window.close(); } catch (e) {}
+    setTimeout(() => { if (!window.closed) { const b = document.getElementById('exit-body'); if (b) b.innerHTML += '<div style="margin-top:8px;font-weight:700">창이 닫히지 않았습니다. 키보드 <b>Alt + F4</b>를 눌러 닫아 주세요. (작업 내용은 이미 저장되었습니다)</div>'; } }, 500); }, 600);
 }
 </script>
 
@@ -10552,7 +10576,7 @@ function printFeederSummary() {
 </div>
 <div id="start-modal" class="no-print">
   <div class="pa-box" style="min-width:440px">
-    <div class="pa-head"><strong>KEC-FCC</strong> <small style="color:var(--muted)">Feeder &amp; Circuit Calculator · 리비전 <b>v2612141340</b></small></div>
+    <div class="pa-head"><strong>KEC-FCC</strong> <small style="color:var(--muted)">Feeder &amp; Circuit Calculator · 리비전 <b>v2612141500</b></small></div>
     <div class="pa-body">
       <div>작업할 방법을 고르세요.</div>
       <div id="start-info" style="padding:8px 10px;border:1px solid var(--border);background:var(--surface2);font-size:12px"></div>
@@ -11292,7 +11316,7 @@ function tdCheck(src, t){   // 놓을 수 있는가 → '' 또는 이유
 }
 function tdSetFrom(row, to){
   const sel = row.querySelector('.f-from'); if (!sel) return false;
-  if (![...sel.options].some(o => o.value === to)) { try { sel.innerHTML = feederFromOptsHtml(row, to); } catch (e) {} }
+  if (![...sel.options].some(o => o.value === to)) { try { sel.innerHTML = feederFromOptsHtml(row, to); sel.__fh = null; } catch (e) {} }
   if (![...sel.options].some(o => o.value === to)) { const o = document.createElement('option'); o.value = o.textContent = to; sel.appendChild(o); }
   sel.value = to;
   if (sel.value !== to) return false;
@@ -11862,7 +11886,7 @@ async function syncFlush(){
   window.tdSetFrom = tdSetFrom = function(row, to){
     if (!SYNC.hold) return _set.apply(this, arguments);
     const sel = row.querySelector('.f-from'); if (!sel) return false;
-    if (![...sel.options].some(o => o.value === to)) { try { sel.innerHTML = feederFromOptsHtml(row, to); } catch (e) {} }
+    if (![...sel.options].some(o => o.value === to)) { try { sel.innerHTML = feederFromOptsHtml(row, to); sel.__fh = null; } catch (e) {} }
     if (![...sel.options].some(o => o.value === to)) { const o = document.createElement('option'); o.value = o.textContent = to; sel.appendChild(o); }
     sel.value = to; if (sel.value !== to) return false;
     SYNC.dirty = true;
@@ -12261,7 +12285,7 @@ function edcOpen(){
       localStorage.setItem('kec_handoff', JSON.stringify({to: 'EDC', at: Date.now(), name: ((d.project && d.project.name) || 'KEC') + '.json', data: d})); }
     catch (e) { if (!confirm('자동저장에 실패했습니다 (' + e.message + ').\nKEC-EDC로 그냥 넘어갈까요?')) return; }
     window.removeEventListener('beforeunload', autoSave);
-    location.href = KEC_EDC_URL; return;
+    location.replace(KEC_EDC_URL); return;   // 12-14 replace: 기록이 쌓이지 않아야 [종료]로 창을 닫을 수 있음
   }
   let ov = document.getElementById('edc-ov');
   if (!ov) {

@@ -2333,7 +2333,7 @@ function sldPrintSvg() {
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
 'use strict';
-const REV = 'v2612141340';
+const REV = 'v2612141500';
 const LS = 'kec_edc_autosave';
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -2491,7 +2491,7 @@ function saveFile() {
 function toFcc() {   // 12-14 자동저장 후 같은 창에서 KEC-FCC로 — EDC 부분(edc)을 붙인 공용 자료를 kec_handoff로 넘김
   try { autosave(); if (FILE) { const o = JSON.parse(JSON.stringify(FILE)); o.edc = edcPart(); localStorage.setItem('kec_handoff', JSON.stringify({to: 'FCC', at: Date.now(), name: FNAME, data: o})); } }
   catch (e) { if (!confirm('자동저장에 실패했습니다 (' + e.message + ').\nKEC-FCC로 그냥 넘어갈까요?')) return; }
-  location.href = 'KEC-FCC.html';
+  location.replace('KEC-FCC.html');   // 12-14 replace: 기록이 쌓이지 않아야 [종료]로 창을 닫을 수 있음
 }
 function autosave() { if (!FILE) return; try { const o = JSON.parse(JSON.stringify(FILE)); o.edc = edcPart(); localStorage.setItem(LS, JSON.stringify({name: FNAME, data: o}));
   try { const op = window.opener; if (op && !op.closed && typeof op.collectProjectData === 'function') op.FCC_EXTRA = {edc: o.edc}; } catch (e) {}   // 열린 FCC 창에도 바로 넘김 → FCC [저장] 파일에 단선도 포함
@@ -2567,11 +2567,30 @@ const CONN_OPT = [['DY', 'Δ-Y'], ['YY', 'Y-Y'], ['1P', '단상'], ['3W', 'Y-Δ-
 function connDef() { return ROOM['d.trVoltage'] === '220' ? '1P' : 'DY'; }
 function connOf(i) { return ROOM['b' + i + '.conn'] || connDef(); }
 function connSel(i) { return fld('b' + i + '.conn', CONN_OPT); }
-function connSync() {   // 전기실 조건의 결선 → 단선도 변압기 블록 종류
-  const m = sldM(); if (!m) return 0; let n = 0;
-  [...Array(nBank()).keys()].forEach(i => { const nm = ROOM['b' + i + '.name'] || 'TR-' + (i + 1), k = connOf(i);
-    walk(c => c.blocks.forEach(b => { if (b.t === 'TR' && b.p.name === nm && b.p.kind !== k) { b.p.kind = k; if (k === '1P') b.p.v = String(b.p.v || '').replace(/\/[^/]*$/, '/220V'); n++; } })); });
-  if (n) { sldSaved(m); render2(); } return n;
+function connSync() { return trSync().n; }
+// 12-14 전기실 조건(= FCC 값 반영 후)의 변압기 결선·용량·%Z·X/R → 단선도 변압기 블록 (이름 기준), 2차 연결선이 자동값이면 새 용량 기준으로
+function linkSame(b, r) { if (!b || !r) return false; if (b.t === 'BUSDUCT') return r.t === 'BUSDUCT' && b.p.spec === r.p.spec; if (b.t === 'CABLE') return r.t === 'CABLE' && String(b.p.size) === String(r.p.size) && String(b.p.n || '1') === String(r.p.n || '1') && b.p.spec === r.p.spec; return false; }
+function trSync() {
+  const m = sldM(), R = {n: 0, list: [], link: 0}; if (!m) return R;
+  [...Array(nBank()).keys()].forEach(i => {
+    const nm = ROOM['b' + i + '.name'] || 'TR-' + (i + 1), k = connOf(i), kva = String(ROOM['b' + i + '.kva'] || '').trim(), pz = String(ROOM['b' + i + '.pz'] || '').trim(), xr = String(ROOM['b' + i + '.xr'] || '').trim();
+    walk(c => c.blocks.forEach((b, j) => {
+      if (b.t !== 'TR' || String(b.p.name || '').trim() !== nm) return;
+      const ch = [];
+      if (b.p.kind !== k) { b.p.kind = k; if (k === '1P') b.p.v = String(b.p.v || '').replace(/\/[^/]*$/, '/220V'); ch.push('결선 ' + k); }
+      const oldKva = +b.p.kva || 0;
+      if (kva && String(b.p.kva) !== kva) { ch.push('용량 ' + (b.p.kva || '—') + ' → ' + kva + 'kVA'); b.p.kva = kva;
+        if (k !== '3W') {   // 2차 연결선: 이전 용량의 자동값 그대로면 새 용량 기준으로 바꿈 (사용자가 고친 값은 유지)
+          const tg = j + 1 < c.blocks.length ? [[c.blocks, j + 1]] : (c.br || []).map(x => [x.blocks, 0]);
+          tg.forEach(([arr, q]) => { const cur = arr[q]; if (!cur || !linkSame(cur, lvLink(oldKva, ''))) return; const nb = lvLink(+kva, cur.p.len || ''); if (cur.t === 'CABLE' && nb.t === 'CABLE') nb.p.ph = cur.p.ph;
+            if (linkSame(cur, nb)) return; nb.id = cur.id; if (cur.pn) nb.pn = cur.pn; arr[q] = nb; R.link++; }); } }
+      if (pz && String(b.p.pz) !== pz) { ch.push('%Z ' + (b.p.pz || '—') + ' → ' + pz); b.p.pz = pz; }
+      if (xr && String(b.p.xr || '') !== xr) { ch.push('X/R ' + (b.p.xr || '—') + ' → ' + xr); b.p.xr = xr; }
+      if (ch.length) { R.n++; R.list.push(nm + ': ' + ch.join(', ')); }
+    }));
+  });
+  if (R.n) { sldSaved(m); try { render2(); } catch (e) {} }
+  return R;
 }
 function pageRoom() {
   const dual = ROOM['d.srcDual'] === '2', tr11 = ROOM['d.srcTr11'] === '1', dist = ROOM['d.srcDist'] === '1', ohm = ROOM['d.srcMode'] === 'ohm', cs = dual ? 4 : 3;
@@ -2609,7 +2628,7 @@ function pageRoom() {
 }
 function rkBack(k) { ROOM[k] = FCCR()[k] == null ? '' : FCCR()[k]; changed(); }
 function rkBackAll() { if (!confirm('전기실 조건을 모두 KEC-FCC 값으로 되돌릴까요?')) return; ROOM = Object.assign({}, FCCR()); changed(); }
-function changed() { calc(); try { connSync(); } catch (e) {} autosave(); render(); }
+function changed() { calc(); try { const r = trSync(); if (r.n && SC) sldPushSc(); } catch (e) {} autosave(); render(); }
 
 /* ── 단락전류 ── */
 function renderSc() {
@@ -2662,7 +2681,11 @@ function pageSc2() {
 }
 
 /* ── 단선도 (단락전류 ①) ── */
-function sldEnsure() { if (!SLD_READY) { SLD_READY = true; if (SLDM) sldMount(SLDM); else sldAuto(); } sldPushSc(); }
+function sldEnsure() { if (!SLD_READY) { SLD_READY = true; if (SLDM) sldMount(SLDM); else sldAuto(); }
+  let r = {n: 0}; try { r = trSync(); } catch (e) {}
+  sldPushSc();
+  if (r.n) { try { sldSaved(sldM()); } catch (e) {} setStatus('✓ 단선도 변압기 ' + r.n + '대를 전기실 조건 값으로 맞춤' + (r.link ? ' · 2차 연결선 ' + r.link + '곳' : '') + ' — ' + r.list.join(' / ')); }
+}
 function sldShow() {
   const host = $('sld-host'), app = $('sld-app'); if (host && app && app.parentNode !== host) host.appendChild(app); if (app) app.style.display = 'block';
   sldEnsure();
@@ -2721,7 +2744,10 @@ document.addEventListener('click', e => { const h = e.target.closest('#e-comp .c
 document.addEventListener('dblclick', e => { const it = e.target.closest('#e-comp .ci[data-bid]'); if (it) findBlock(it.dataset.bid, true); });
 function runAll() { if (!FILE) return; calc(); render(); sldPushSc(); setStatus('✓ 계산 완료'); }
 function fullscreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); else document.exitFullscreen && document.exitFullscreen(); }
-function exitApp() { autosave(); if (confirm('자동저장했습니다. 창을 닫을까요?\n(파일로 남기려면 먼저 [저장]을 누르세요)')) window.close(); }
+function exitApp() { autosave(); if (!confirm('자동저장했습니다. 창을 닫을까요?\n(파일로 남기려면 먼저 [저장]을 누르세요)')) return;
+  try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+  try { window.open('', '_self'); window.close(); } catch (e) {}
+  setTimeout(() => { if (!window.closed) alert('창이 닫히지 않았습니다. 키보드 Alt + F4를 눌러 닫아 주세요.\n(작업 내용은 이미 자동저장되었습니다)'); }, 500); }
 function newMenu() { if (!FILE) { alert('먼저 KEC-FCC 프로젝트 JSON을 불러오세요.'); return; } go('sld'); sldEnsure(); sldRebuild(); }
 function tplMenu() {
   if (!FILE) { alert('먼저 KEC-FCC 프로젝트 JSON을 불러오세요.'); return; }
