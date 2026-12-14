@@ -1202,7 +1202,7 @@ td .was a{color:#3e6690;text-decoration:none}
 /* ═══ 단선도 (04_기타도구/EDC_SLD_Builder.html v2612111430 이식) ═══ */
 
 'use strict';
-const SLD_REV = 'v2612111430';
+const SLD_REV = 'v2612140900';
 
 /* ═══ 블록 정의 ═══  p: [키, 이름, 기본값] · side: 옆으로 빠지는 블록 · dual: 두 전원을 받는 절환 블록 */
 const BT = {
@@ -1738,7 +1738,10 @@ function renderSide() {
       h += `<label>TIE 연결 (이 BUS ↔ 다른 BUS)</label><div class="row" style="margin-top:2px"><select id="tie-to" style="flex:1">${others.map(b => `<option value="${b.id}">${esc(b.p.name)}${b.p.note ? ' · ' + esc(b.p.note) : ''}</option>`).join('')}</select><button class="btn" onclick="addTie(document.getElementById('tie-to').value)">연결</button></div>`; }
     if (BRK.has(f.b.t) || ['CT', 'PF', 'PFLBS'].includes(f.b.t)) h += `<div class="muted" style="margin-top:6px">${f.b.p.auto === '0' ? '정격: <b style="color:#c8781e">사용자 수정</b> — 다시 계산하지 않음 <a href="#" onclick="autoBack();return false">[자동 정격으로]</a>' : '정격: 자동 (선정 기준 탭)'}${f.b.p.chk ? '<br><b style="color:#c62828">⚠ ' + esc(f.b.p.chk) + '</b>' : ''}</div>`;
     if (f.b.t === 'VCB' || f.b.t === 'ACB') h += `<div class="row"><button class="btn" onclick="addVtBefore()" title="공용 VT 대신 이 차단기 전단에 전용 VT를 넣습니다">+ 전용 VT (전단)</button><button class="btn" onclick="fillCt()" title="아래 CT의 CT비를 하위 변압기 용량으로 다시 계산">CT비 다시 계산</button></div>`;
-    h += `<div class="muted" style="margin-top:8px">이 줄: <b>${esc(f.c.name || '')}</b> (${f.role === 'inc' ? '수전' : f.role === 'fd' ? '피더' : '갈래'})</div><div class="row" style="margin-top:4px"><button class="btn" onclick="chainAct('addBranch')" title="이 줄 마지막 블록 아래로 갈래 추가">+ 갈래</button><button class="btn" onclick="groupDlg()" title="같은 BUS 아래 갈래 여러 개를 공용 VCB 하나로 묶고 각 갈래는 PF로 분기">공용 VCB로 묶기</button><button class="btn" onclick="chainAct('moveChain',-1)">◀ 줄</button><button class="btn" onclick="chainAct('moveChain',1)">줄 ▶</button><button class="btn" onclick="chainAct('dupChain')">줄 복사</button><button class="btn del" onclick="chainAct('delChain')">줄 삭제</button></div>`;
+    h += `<div class="muted" style="margin-top:8px">이 줄: <b>${esc(f.c.name || '')}</b> (${f.role === 'inc' ? '수전' : f.role === 'fd' ? '피더' : '갈래'})</div><div class="row" style="margin-top:4px"><button class="btn" onclick="chainAct('addBranch')" title="이 줄 마지막 블록 아래로 갈래 추가">+ 갈래</button><button class="btn" onclick="chainAct('moveChain',-1)">◀ 줄</button><button class="btn" onclick="chainAct('moveChain',1)">줄 ▶</button><button class="btn" onclick="chainAct('dupChain')">줄 복사</button><button class="btn del" onclick="chainAct('delChain')">줄 삭제</button></div>`;
+    if (f.role !== 'inc') { const cur = (() => { const pa = parentOf(f.c); return pa && pa.blocks.length ? pa.blocks[pa.blocks.length - 1] : null; })(); const T = [];
+      walk(c => { if (inSub(f.c, c)) return; c.blocks.forEach(b => { if (b.t === 'BUS' && b !== cur) T.push(b); }); });
+      if (T.length) h += `<label>갈래 옮기기 — 이 줄(${esc(f.c.name || '')})을 다른 BUS 아래로</label><div class="row" style="margin-top:2px"><select id="mv-to" style="flex:1">${T.map(b => `<option value="${b.id}">${esc(b.p.name)} · ${esc(b.p.kv || '')}${b.p.note ? ' · ' + esc(b.p.note) : ''}</option>`).join('')}</select><button class="btn" onclick="moveBranchTo(document.getElementById('mv-to').value)" title="공용 VCB: BUS에서 [+ VCB반]을 만든 뒤 변압기 갈래를 그 BUS 아래로 옮기면 VCB+CT를 PF로 바꿀지 묻습니다">옮기기</button></div>`; }
     h += `<div class="row"><button class="btn" onclick="moveBlk(-1)">▲ 위로</button><button class="btn" onclick="moveBlk(1)">▼ 아래로</button><button class="btn" onclick="dupBlk()">복사</button><button class="btn del" onclick="delBlk()">삭제</button></div></div>`;
   } else if (SEL && SEL.chain) {
     const f = findChain(SEL.chain);
@@ -1761,13 +1764,17 @@ function renderSide() {
     h += `<div class="sec"><b>모선</b><div class="muted">${esc(sv.name)}</div><label>이름</label><input data-bk="name" value="${esc(sv.bus.name)}"><label>전압</label><input data-bk="v" value="${esc(sv.bus.v)}">
       ${sv.bus.split ? `<label>TIE VCB 정격</label><input data-tie="r" value="${esc(sv.bus.tie && sv.bus.tie.r || '')}">` : ''}</div>`;
   } else {
+    const gf = GAP ? findChain(GAP.chain) : null;
+    if (gf) { const rn = gf.role === 'inc' ? '수전 줄' : gf.role === 'fd' ? '피더' : '갈래';
+      h += `<div class="sec"><b>선택한 ⊕ 자리</b><div class="muted">${rn} <b>${esc(gf.c.name || '')}</b> · ${GAP.i + 1}번째 자리 · 블록 ${gf.c.blocks.length}개 · 갈래 ${gf.c.br.length}개${gf.c.blocks.length ? '' : '<br>빈 ' + rn + '입니다. 위 리본에서 심벌을 넣거나 지우세요.'}</div><div class="row" style="margin-top:4px"><button class="btn del" onclick="gapAct('delChain')">이 ${rn} 삭제</button></div></div>`; }
     h += `<div class="sec"><label>도면 제목</label><input data-tk="title" value="${esc(M.title)}"></div>
       <div class="sec muted"><b style="color:var(--text)">사용 방법</b><ul>
       <li>처음 그리기·템플릿: 맨 위 <b>[새로 시작]</b> (전기실 조건으로 그리기 / 템플릿 불러오기).</li>
       <li>전원·변압기는 <b>전기실 조건</b> 탭 값으로 그려집니다. 변압기 결선도 그 탭의 [변압기 구성]에서 고릅니다.</li>
       <li><b>[편집 모드]</b>(오른쪽 위)를 켜고 ⊕ 를 누른 뒤 위 리본의 심벌을 누르면 그 자리에 들어갑니다.</li>
       <li>블록을 누르면 속성 · 종류 바꾸기 · 번호 · 위쪽 간격. 편집 모드에서 블록을 위아래로 끌어 높이를 맞춥니다.</li>
-      <li>BUS를 누르면 ACB·ATCB 반 추가, 공용 VCB로 묶기, TIE 연결.</li>
+      <li>BUS를 누르면 ACB·ATCB 반 추가, TIE 연결. 블록을 누르면 그 줄을 다른 BUS 아래로 <b>갈래 옮기기</b>.</li>
+      <li>VCB 1대에 변압기 여러 대: 뼈대 자동 생성 창의 <b>공급 VCB</b> 칸에 같은 번호를 적거나, [+ VCB반]을 만든 뒤 변압기 갈래를 그 BUS 아래로 옮깁니다.</li>
       <li>BUS와 BUS 사이에는 케이블·버스덕트·BUS-BAR 직결이 하나 이상 있어야 합니다 (없으면 빨간 점선).</li>
       <li>확대·축소: Ctrl+마우스 휠, 또는 오른쪽 위 [−][%][+][맞춤].</li>
       <li>Delete = 선택 블록 삭제, Ctrl+Z = 되돌리기, Esc = 선택 해제.</li></ul></div>
@@ -1787,6 +1794,7 @@ function insert(t) {
   if (prev && prev.pn && !['CABLE', 'BUSDUCT'].includes(t)) b.pn = prev.pn;
   if (t === 'TR' && /TR/i.test(f.c.name || '')) b.p.name = f.c.name;
   f.c.blocks.splice(GAP.i, 0, b);
+  if (t === 'PT' || t === 'MOF') b.p.pt = vtRatio(kvAt(f.c, GAP.i));   // 12-14: VT비 = 놓인 자리 계통전압 (22.9kV 13200/110V · 380V 380/110V …)
   if (t === 'VCB' || t === 'ACB') {   // 차단기 2차(부하 쪽)에 CT 자동
     if (t === 'ACB') { const kva = (() => { for (let j = GAP.i - 1; j >= 0; j--) if (f.c.blocks[j].t === 'TR') return +f.c.blocks[j].p.kva; return 0; })(); if (kva) Object.assign(b.p, acbProps(kva), {rly: undefined}); delete b.p.rly; }
     const nx = f.c.blocks[GAP.i + 1];
@@ -1800,7 +1808,10 @@ function insert(t) {
 }
 function moveBlk(d) { const f = findBlk(SEL.blk); if (!f) return; const j = f.i + d; if (j < 0 || j >= f.c.blocks.length) return; push(); f.c.blocks.splice(f.i, 1); f.c.blocks.splice(j, 0, f.b); render(); save(); }
 function dupBlk() { const f = findBlk(SEL.blk); if (!f) return; push(); const b = JSON.parse(JSON.stringify(f.b)); b.id = uid(); f.c.blocks.splice(f.i + 1, 0, b); SEL = {blk: b.id}; render(); save(); }
-function delBlk() { const f = findBlk(SEL.blk); if (!f) return; push(); f.c.blocks.splice(f.i, 1); SEL = null; GAP = null; render(); save(); }
+function delBlk() { const f = findBlk(SEL.blk); if (!f) return; push(); f.c.blocks.splice(f.i, 1);
+  if (f.role === 'br' && !f.c.blocks.length && !(f.c.br || []).length) f.list.splice(f.list.indexOf(f.c), 1);   // 12-14: 마지막 블록을 지우면 빈 갈래도 지움
+  SEL = null; GAP = null; render(); save(); }
+function gapAct(fn, arg) { if (!GAP) return; const f = findChain(GAP.chain); if (!f) return; SEL = {chain: f.c.id}; window[fn](arg); if (SEL && SEL.chain === f.c.id && !findChain(f.c.id)) SEL = null; }   // 12-14: ⊕ 자리에서 줄·갈래 삭제
 function reId(c) { c.id = uid(); c.blocks.forEach(b => b.id = uid()); (c.br || []).forEach(reId); return c; }
 function addSys() { push(); const s = sy('계통 ' + (M.sys.length + 1), null, [ch('줄 1', [blk('FEED')])]); M.sys.push(s); SEL = {sys: s.id}; GAP = {chain: s.inc[0].id, i: 1}; render(); save(); }
 function addChain(k) {
@@ -1836,14 +1847,16 @@ const CRIT_DEF = [
   ['vcbKa', 'VCB 정격차단전류 계열', '12.5,16,25', 'kA (BUS Ik" 이상 최소값)', '[협회] 설치 계통 단락전류보다 큰 값 — 24(25.8)kV 12.5·16·25 kA'],
   ['vcbMk', 'VCB 투입전류 / 차단전류', 2.6, '배 (60 Hz)', '[협회] 정격투입전류 = 정격차단전류 × 2.5(50 Hz) / 2.6(60 Hz) — Ip와 비교'],
   ['g', '저압 차단기 (ACB · MCCB)'],
-  ['acbIn', 'ACB·MCCB 정격전류', 1.0, '× 변압기 2차 정격전류', '[KEC] IB ≤ In ≤ Iz — 법규 배율 없음, LH 수배전반 계산서와 같은 1.0'],
+  ['acbMg', '차단기 여유율 (ACB·MCCB)', '', '적용 ×1.10 / 미적용 ×1.00', 'KEC-FCC 설계기준 \'차단기 여유율\'과 같음 (적용: IB > 50 A ×1.10, 미적용: ×1.00 KEC IB ≤ In ≤ Iz). 처음 값은 KEC-FCC 값을 따름'],
   ['acbKw', 'ACB 적용 하한 (미만은 MCCB)', 300, 'kVA', '가정 — 변압기 용량 기준'],
   ['acbKa', 'ACB 정격차단전류(Icu) 계열', '42,50,65,85,100', 'kA', '[IEC] Icu ≥ BUS Ik", Icm = n × Icu ≥ Ip (n: 표 2)'],
   ['mccbKa', 'MCCB 정격차단전류(Icu) 계열', '25,35,50,65,85', 'kA', '[IEC] 같은 기준'],
   ['g', '변압기 1차 보호 (기본값)'],
   ['trProt', '변압기 1차 보호 기본', 'VCB', '', '변압기마다 [2층] 대화상자에서 VCB+CT / LBS+PF 선택']
 ];
-function crit() { const c = {}; CRIT_DEF.forEach(r => { if (r[0] !== 'g') c[r[0]] = r[2]; }); return Object.assign(c, (window.EDC && EDC.crit()) || (M && M.crit) || {}); }
+function crit() { const c = {}; CRIT_DEF.forEach(r => { if (r[0] !== 'g') c[r[0]] = r[2]; }); Object.assign(c, (window.EDC && EDC.crit()) || (M && M.crit) || {});
+  if (!c.acbMg) c.acbMg = (window.EDC && EDC.fccMg && EDC.fccMg()) || 'step';   // 12-14: 비어 있으면 KEC-FCC 차단기 여유율
+  c.acbIn = c.acbMg === 'none' ? 1.0 : 1.1; return c; }
 const num = (v, d) => { const x = parseFloat(v); return isFinite(x) ? x : d; };
 const kaList = s => String(s || '').split(/[,\s]+/).map(Number).filter(x => x > 0).sort((a, b) => a - b);
 function icmN(icu) { return icu <= 1.5 ? 1.41 : icu <= 3 ? 1.42 : icu <= 4.5 ? 1.47 : icu <= 6 ? 1.53 : icu <= 10 ? 1.7 : icu <= 20 ? 2.0 : icu <= 50 ? 2.1 : 2.2; }   // IEC 60947-2 표 2
@@ -1860,7 +1873,7 @@ function renderCrit() {
   CRIT_DEF.forEach(r => {
     if (r[0] === 'g') { h += `<tr><td colspan="4" style="background:#e6eef6;font-weight:700">${esc(r[1])}</td></tr>`; return; }
     const [k, n, d, u, src] = r, v = C[k], chg = String(v) !== String(d);
-    const inp = k === 'trProt' ? `<select data-crit="${k}"><option value="VCB"${v === 'VCB' ? ' selected' : ''}>VCB + CT</option><option value="PF"${v === 'PF' ? ' selected' : ''}>LBS + PF</option></select>` : `<input data-crit="${k}" value="${esc(v)}">`;
+    const inp = k === 'trProt' ? `<select data-crit="${k}"><option value="VCB"${v === 'VCB' ? ' selected' : ''}>VCB + CT</option><option value="PF"${v === 'PF' ? ' selected' : ''}>LBS + PF</option></select>` : k === 'acbMg' ? (mgv => `<select data-crit="${k}"><option value="step"${mgv !== 'none' ? ' selected' : ''}>적용</option><option value="none"${mgv === 'none' ? ' selected' : ''}>미적용</option></select>`)(v || ((window.EDC && EDC.fccMg && EDC.fccMg()) || 'step')) : `<input data-crit="${k}" value="${esc(v)}">`;
     h += `<tr><td>${esc(n)}${chg ? ' <span style="color:#c8781e">(변경)</span>' : ''}</td><td class="v">${inp}</td><td>${esc(u)}</td><td class="src">${esc(src)}</td></tr>`;
   });
   h += `</tbody></table><h3>참고 — 저압 차단기 투입/차단 비 n (IEC 60947-2 표 2)</h3><table style="max-width:620px"><thead><tr><th>Icu [kA]</th><th>~1.5</th><th>~3</th><th>~4.5</th><th>~6</th><th>~10</th><th>~20</th><th>~50</th><th>50 초과</th></tr></thead><tbody><tr><td>n (Icm = n·Icu)</td><td>1.41</td><td>1.42</td><td>1.47</td><td>1.53</td><td>1.7</td><td>2.0</td><td>2.1</td><td>2.2</td></tr></tbody></table>
@@ -1939,12 +1952,13 @@ function addVtBefore() { const f = findBlk(SEL.blk); if (!f) return; if (f.i > 0
 function fillCt() { const f = findBlk(SEL.blk); if (!f) return; const n = f.c.blocks[f.i + 1]; if (!n || n.t !== 'CT') { alert('차단기 바로 아래에 CT가 없습니다.'); return; } const r = ctFor(f.c, f.i, f.b.t); if (!r) { alert('하위 변압기 용량을 찾지 못했습니다.'); return; } push(); n.p.ct = r; render(); save(); }
 function auto2() {
   if (!countBlocks()) return;
-  const C = crit(), trs = []; walk(c => c.blocks.forEach(b => { if (b.t === 'TR' && !/1:1/.test(b.p.name || '')) trs.push(b); }));
+  const C = crit(), trs = []; walk(c => c.blocks.forEach(b => { if (b.t === 'TR' && !/1:1/.test(b.p.name || '')) { const pa = parentOf(c); b._g = !!(pa && pa.blocks.length && pa.blocks[pa.blocks.length - 1].t === 'BUS' && vcbFed(pa, pa.blocks.length - 1) && c.blocks.indexOf(b) <= 1); trs.push(b); } }));
   document.getElementById('dlg').innerHTML = `<h3>2층 · 차단기·CT·VT 자동 배치</h3><div class="b">변압기 1차 보호를 고르세요. 정격·CT비·PF·차단전류는 [선정 기준] 탭 값과 BUS 단락전류로 정합니다.
-    <table><thead><tr><th>변압기</th><th>용량 [kVA]</th><th>1차 보호</th></tr></thead><tbody>${trs.map(b => `<tr><td>${esc(b.p.name)}</td><td>${esc(b.p.kva)}</td><td><select data-tp="${b.id}"><option value="VCB"${C.trProt !== 'PF' ? ' selected' : ''}>VCB + CT</option><option value="PF"${C.trProt === 'PF' ? ' selected' : ''}>LBS + PF</option></select></td></tr>`).join('')}</tbody></table>
+    <table><thead><tr><th>변압기</th><th>용량 [kVA]</th><th>1차 보호</th></tr></thead><tbody>${trs.map(b => `<tr><td>${esc(b.p.name)}</td><td>${esc(b.p.kva)}</td><td>${b._g ? 'PF (공용 VCB 아래)' : `<select data-tp="${b.id}"><option value="VCB"${C.trProt !== 'PF' ? ' selected' : ''}>VCB + CT</option><option value="PF"${C.trProt === 'PF' ? ' selected' : ''}>LBS + PF</option></select>`}</td></tr>`).join('')}</tbody></table>
     <div style="margin-top:8px"><button class="btn" style="background:#f4f5f6;color:#222;border-color:#cfd4d9" onclick="document.querySelectorAll('#dlg [data-tp]').forEach(s=>s.value='VCB')">모두 VCB</button> <button class="btn" style="background:#f4f5f6;color:#222;border-color:#cfd4d9" onclick="document.querySelectorAll('#dlg [data-tp]').forEach(s=>s.value='PF')">모두 PF</button></div>
     <div style="color:var(--muted);margin-top:6px">수전점 송출·전기실 인입은 VCB+CT, 저압반 앞은 ACB+CT (${C.acbKw} kVA 미만 MCCB), 고압 BUS에 공용 VT. 이미 차단기가 있는 자리는 건너뜁니다.</div></div>
     <div class="f"><button class="btn" onclick="fccClose()">취소</button><button class="btn btn-p" onclick="auto2Run()">배치</button></div>`;
+  trs.forEach(b => delete b._g);
   document.getElementById('ov').classList.add('on');
 }
 function auto2Run() {
@@ -1961,9 +1975,9 @@ function auto2Run() {
   const lvAt = (c, i) => { let kva = 0; for (let j = i - 1; j >= 0; j--) if (c.blocks[j].t === 'TR') { kva = +c.blocks[j].p.kva || 0; break; }
     const big = kva >= C.acbKw || !kva; const b = big ? blk('ACB', kva ? (({r, ka}) => ({r, ka}))(acbProps(kva)) : {}) : blk('MCCB', {r: mccbOf(kva), ka: '50kA'});
     c.blocks.splice(i, 0, b); if (big) { c.blocks.splice(i + 1, 0, blk('CT', {ct: ''})); c.blocks[i + 1].p.ct = ctFor(c, i, 'ACB') || BT.CT.p[0][2]; } nB++; };
-  const rec = (c, role, parentHV, kvaUp) => {
-    // R2: 고압 BUS 아래 갈래 시작 → VCB+CT
-    if (role === 'br' && parentHV && c.blocks.length && !BRK.has(c.blocks[0].t) && !['BUS', 'PFLBS', 'PF'].includes(c.blocks[0].t)) hvAt(c, 0, parentHV);
+  const rec = (c, role, parentHV, kvaUp, pGrp) => {
+    // R2: 고압 BUS 아래 갈래 시작 → VCB+CT (공용 VCB BUS 아래면 PF, 12-14)
+    if (role === 'br' && parentHV && c.blocks.length && !BRK.has(c.blocks[0].t) && !['BUS', 'PFLBS', 'PF'].includes(c.blocks[0].t)) { if (pGrp) { c.blocks.unshift(blk('PF')); nB++; } else hvAt(c, 0, parentHV); }
     for (let i = 0; i < c.blocks.length; i++) {
       const b = c.blocks[i];
       if (b.t !== 'BUS') continue;
@@ -1992,7 +2006,7 @@ function auto2Run() {
     }
     const last = c.blocks[c.blocks.length - 1];
     let up = kvaUp; for (let j = c.blocks.length - 1; j >= 0; j--) if (c.blocks[j].t === 'TR') { up = +c.blocks[j].p.kva || up; break; }
-    (c.br || []).forEach(x => rec(x, 'br', isHV(last) ? kvOf(last.p.kv) : 0, up));
+    (c.br || []).forEach(x => rec(x, 'br', isHV(last) ? kvOf(last.p.kv) : 0, up, isHV(last) && vcbFed(c, c.blocks.length - 1)));
   };
   M.sys.forEach(s => { s.inc.forEach(c => rec(c, 'inc', 0, 0)); s.fd.forEach(c => rec(c, 'br', s.bus ? kvOf(s.bus.v) || 22.9 : 22.9, 0)); });
   SEL = null; GAP = null; const r = rateAll(); save();
@@ -2035,13 +2049,14 @@ function fccDialog(d, src) {
     <table><thead><tr><th>전원</th><th>전압</th><th>단락용량</th><th>X/R</th><th>Cmax / Cmin</th></tr></thead><tbody><tr>
       <td><select id="sk-src"><option value="KEPCO">한전 유틸</option><option value="FEED">수전 변전소 (FROM)</option></select></td>
       <td>${hv} kV</td><td>${dual ? '#1 ' : ''}${ohm ? 'R ' + esc(ds.srcROhm) + ' / X ' + esc(ds.srcXOhm) + ' Ω' : esc(ds.srcMVA || '') + ' MVA'}${dual ? '<br>#2 ' + (ohm ? 'R ' + esc(ds.src2ROhm) + ' / X ' + esc(ds.src2XOhm) + ' Ω' : esc(ds.src2MVA || '') + ' MVA') : ''}</td><td>${esc(ds.srcXR || '')}${dual ? '<br>' + esc(ds.src2XR || '') : ''}</td><td>${esc(ds.srcCmax || '1.1')} / ${esc(ds.srcCmin || '0.95')}</td></tr></tbody></table>
-    <table><thead><tr><th>변압기</th><th>용량 [kVA]</th><th>%Z</th><th>X/R</th><th>용도</th><th>전원</th><th>결선</th></tr></thead><tbody>
-    ${banks.map((b, i) => `<tr><td>${esc(b.name)}</td><td>${esc(b.kva)}</td><td>${esc(b.pz || '')}</td><td>${esc(b.xr || '')}</td><td>${esc(b.use || '')}</td><td>${dual ? '#' + (b.src === '2' ? 2 : 1) : '-'}</td><td><select data-k="${i}">${kopt(b.conn || kind0)}</select></td></tr>`).join('')}
+    <table><thead><tr><th>변압기</th><th>용량 [kVA]</th><th>%Z</th><th>X/R</th><th>용도</th><th>전원</th><th>결선</th><th title="같은 번호를 적은 변압기는 VCB 1대에서 PF로 나눠 받음">공급 VCB</th></tr></thead><tbody>
+    ${banks.map((b, i) => `<tr><td>${esc(b.name)}</td><td>${esc(b.kva)}</td><td>${esc(b.pz || '')}</td><td>${esc(b.xr || '')}</td><td>${esc(b.use || '')}</td><td>${dual ? '#' + (b.src === '2' ? 2 : 1) : '-'}</td><td><select data-k="${i}">${kopt(b.conn || kind0)}</select></td><td><input data-g="${i}" value="${esc(b.vcbGrp || '')}" placeholder="단독" style="width:52px"></td></tr>`).join('')}
     </tbody></table>
     <div style="margin-top:10px"><b>2단계 · 자동 연결</b></div>
     <ul style="margin:4px 0 0 18px;padding:0">
       <li>전원 → 특고압 케이블 (22.9kV FR-CNCO-W ${esc(ds.hvCableType || '60')}㎟, ${esc(ds.hvLen || '0')} km)${ds.srcDist === '1' ? ' → 수전점 BUS' : ''}${ds.srcTr11 === '1' ? ' → 1:1 변압기 (' + esc(ds.tr11Kva || '') + 'kVA %Z ' + esc(ds.tr11Pz || '') + ')' : ''}${ds.srcDist === '1' ? ' → 배전 케이블 (' + esc(ds.distCableType || '60') + '㎟, ' + esc(ds.distLen || '0') + ' km)' : ''} → 고압 BUS (${ds.srcDist === '1' ? '전기실' : '수전점'})</li>
       <li>고압 BUS → TR 1차 케이블 (CN-CV-W ${esc(ds.tr1CableType || '60')}㎟, ${esc(ds.tr1Len || '0')} m) → 변압기</li>
+      <li><b>공급 VCB</b> 칸에 같은 번호(예: 1)를 적은 변압기 2대 이상 → 고압 BUS → BUS-BAR → 공용 BUS(BUS-…-G번호) 아래로 모읍니다. [2층]에서 공용 BUS 앞에 VCB+CT, 각 변압기 앞에 PF가 들어갑니다. 비우면 단독(변압기마다 VCB 또는 PF).</li>
       <li>변압기 → 저압반 거리만큼 케이블/버스덕트 (KEC-FCC 기준표: 630kVA 이하 케이블, 750kVA 이상 버스덕트) → 저압 BUS</li>
       <li>하위 저압반 → BUS-BAR 직결 → BUS · 저압반 ${lvs.length}면 (하위 ${lvs.filter(l => l.fromLv).length})</li></ul>
     <div style="margin-top:8px">BUS 이름: <select id="sk-nm"><option value="n1">BUS-001 · BUS-011 · BUS-021 … (변압기 번호)</option><option value="k">BUS-1000 · BUS-1100 · BUS-1200 … (1000 단위)</option></select></div>
@@ -2075,6 +2090,7 @@ function fccApply() {
   const {d, src, banks, hv, v2} = FCC, ds = d.design || {}, lvs = d.lvPanels || [];
   const srcT = document.getElementById('sk-src').value, nm = document.getElementById('sk-nm').value;
   const kinds = banks.map((b, i) => document.querySelector(`#dlg select[data-k="${i}"]`).value);
+  const grps = banks.map((b, i) => ((document.querySelector(`#dlg input[data-g="${i}"]`) || {}).value || '').trim());
   fccClose();
   const ohm = ds.srcMode === 'ohm';
   const dual = ds.srcDual === '2' && document.getElementById('sk-dual')?.checked;
@@ -2120,8 +2136,14 @@ function fccApply() {
   const sysList = [];
   (dual ? ['1', '2'] : ['1']).forEach(k => {
     sysNo = +k; tIdx = 0;
-    const brs = banks.map((b, i) => ({b, i})).filter(x => !dual || (x.b.src === '2' ? '2' : '1') === k).map(x => mkBr(x.b, x.i));
-    sysList.push(sy(dual ? '전원 #' + k : '계통 1', null, [ch(dual ? '전원 #' + k + ' 수전' : '수전', trunkOf(k === '1' ? '' : '2'), brs)]));
+    const items = banks.map((b, i) => ({b, i})).filter(x => !dual || (x.b.src === '2' ? '2' : '1') === k);
+    const tk = trunkOf(k === '1' ? '' : '2'), hb = tk[tk.length - 1], cnt = {}, G = {}, brs = [];
+    items.forEach(x => { const g = grps[x.i]; if (g) cnt[g] = (cnt[g] || 0) + 1; });
+    items.forEach(x => { const g = grps[x.i], br = mkBr(x.b, x.i);   // 12-14: 공급 VCB 같은 번호 2대 이상 → 공용 BUS 아래 갈래
+      if (!g || cnt[g] < 2) { brs.push(br); return; }
+      if (!G[g]) { G[g] = ch('공용 VCB ' + g, [blk('BBAR'), blk('BUS', {name: hb.p.name + '-G' + g, kv: hb.p.kv, note: '공용 VCB ' + g, sck: hb.p.sck || '', grp: '1'})], []); brs.push(G[g]); }
+      G[g].br.push(br); });
+    sysList.push(sy(dual ? '전원 #' + k : '계통 1', null, [ch(dual ? '전원 #' + k + ' 수전' : '수전', tk, brs)]));
   });
   if (M && countBlocks() && !confirm('지금 도면을 KEC-FCC 값으로 만든 뼈대로 바꿀까요?\n(되돌리기로 복구할 수 있습니다)')) return;
   if (M) push();
@@ -2255,32 +2277,38 @@ function swapType(nt) {
   if (!brk && nx && nx.t === 'CT' && (o.t === 'VCB' || o.t === 'ACB')) f.c.blocks.splice(f.i + 1, 1);
   try { rateAll(); } catch (e) { render(); } save();
 }
-/* ═══ 갈래 묶기 (공용 VCB → PF 분기) ═══ */
+/* ═══ 갈래 옮기기 (12-14, 공용 VCB 묶기 대체) ═══ */
 function parentOf(c) { let r = null; walk(x => { if ((x.br || []).includes(c)) r = x; }); return r; }
-function groupDlg() {
-  const f = SEL && SEL.blk ? findBlk(SEL.blk) : null; if (!f) return;
-  const par = parentOf(f.c), list = f.list;
-  if (!par || !par.blocks.length || par.blocks[par.blocks.length - 1].t !== 'BUS') { alert('BUS 바로 아래 갈래에서만 묶을 수 있습니다.'); return; }
-  const trName = c => { const t = c.blocks.find(b => b.t === 'TR'); return t ? t.p.name + ' ' + t.p.kva + 'kVA' : c.name; };
-  document.getElementById('dlg').innerHTML = `<h3>공용 VCB로 묶기 — ${esc(par.blocks[par.blocks.length - 1].p.name)} 아래 갈래</h3><div class="b">
-    같이 묶을 갈래를 고르세요. <b>BUS → VCB + CT → BUS(BUS-BAR 직결) → 갈래마다 PF → 변압기</b> 구조로 바뀝니다. 갈래 앞에 있던 VCB·CT는 PF로 바뀝니다.
-    <table><thead><tr><th></th><th>갈래</th><th>변압기</th></tr></thead><tbody>${list.map((c, i) => `<tr><td><input type="checkbox" data-gi="${i}"${c === f.c ? ' checked' : ''}></td><td>${esc(c.name)}</td><td>${esc(trName(c))}</td></tr>`).join('')}</tbody></table>
-    <div style="margin-top:8px">묶음 BUS 이름 <input id="g-bus" value="${esc(par.blocks[par.blocks.length - 1].p.name)}-1" style="width:140px"></div></div>
-    <div class="f"><button class="btn" onclick="fccClose()">취소</button><button class="btn btn-p" onclick="groupApply()">묶기</button></div>`;
-  document.getElementById('ov').classList.add('on');
+function inSub(root, x) { if (root === x) return true; return (root.br || []).some(y => inSub(y, x)); }
+function vcbFed(c, i, loose) {   // 공용 묶음 BUS(grp)인가. loose(옮기기 확인용): 피더·갈래 줄에서 BUS 위에 VCB가 있으면(+ VCB반 등) 인정
+  if (c.blocks[i] && c.blocks[i].p.grp === '1') return true;
+  if (!loose) return false;   // 2층 자동 배치는 공용 묶음 BUS만 (수전 인입 VCB 아래 모선은 해당 없음)
+  const fc = findChain(c.id); if (!fc || fc.role === 'inc') return false;
+  for (let j = i - 1; j >= 0; j--) { const x = c.blocks[j]; if (x.t === 'TR' || x.t === 'BUS') return false; if (x.t === 'VCB') return true; }
+  return false;
 }
-function groupApply() {
-  const f = SEL && SEL.blk ? findBlk(SEL.blk) : null; if (!f) return fccClose();
-  const par = parentOf(f.c), list = f.list, pb = par.blocks[par.blocks.length - 1];
-  const S = [...document.querySelectorAll('#dlg [data-gi]')].filter(x => x.checked).map(x => list[+x.dataset.gi]);
-  const bn = (document.getElementById('g-bus').value || pb.p.name + '-1').trim(); fccClose();
-  if (S.length < 1) return;
+function moveBranchTo(bid) {
+  const f = SEL && SEL.blk ? findBlk(SEL.blk) : null; if (!f || f.role === 'inc') return;
+  const t = findBlk(bid); if (!t) return;
+  if (inSub(f.c, t.c)) { alert('자기 아래쪽 BUS로는 옮길 수 없습니다.'); return; }
   push();
-  S.forEach(c => { while (c.blocks.length && ['VCB', 'CT', 'PFLBS', 'PF', 'LBS'].includes(c.blocks[0].t)) c.blocks.shift(); c.blocks.unshift(blk('PF')); });
-  const nb = ch('F-' + bn, [blk('VCB'), blk('CT'), blk('BBAR'), blk('BUS', {name: bn, kv: pb.p.kv, sck: pb.p.sck || '', ik: pb.p.ik || '', ip: pb.p.ip || ''})], S);
-  const at = Math.min(...S.map(c => list.indexOf(c)));
-  S.forEach(c => list.splice(list.indexOf(c), 1)); list.splice(at, 0, nb);
-  SEL = {blk: nb.blocks[0].id}; GAP = null; try { rateAll(); } catch (e) { render(); } save();
+  const c = f.c; f.list.splice(f.list.indexOf(c), 1); delete c.side;
+  const tc = t.c, ti = tc.blocks.indexOf(t.b);
+  if (ti < tc.blocks.length - 1) { const rest = ch(tc.name + '-하부', tc.blocks.splice(ti + 1), tc.br); tc.br = [rest]; }   // BUS가 줄 중간이면 아래를 갈래로 떼어 냄
+  tc.br.push(c);
+  const b0 = c.blocks[0];
+  if (b0 && b0.t === 'VCB' && kvOf(t.b.p.kv) >= 1 && vcbFed(tc, ti, true) && confirm('‘' + t.b.p.name + '’은(는) 위에서 VCB로 보호되는 BUS입니다.\n옮긴 갈래 앞의 VCB' + (c.blocks[1] && c.blocks[1].t === 'CT' ? '+CT' : '') + '를 PF로 바꿀까요? (공용 VCB → 변압기별 PF)')) {
+    c.blocks.splice(0, c.blocks[1] && c.blocks[1].t === 'CT' ? 2 : 1, blk('PF'));
+  }
+  SEL = {blk: (c.blocks[0] || t.b).id}; GAP = null; try { rateAll(); } catch (e) { render(); } save();
+}
+function kvAt(c, i) {   // c.blocks[i] 자리의 전압 — 위로 BUS·변압기 2차, 없으면 위 줄, 그래도 없으면 아래 BUS
+  for (let j = i - 1; j >= 0; j--) { const x = c.blocks[j];
+    if (x.t === 'BUS') return x.p.kv;
+    if (x.t === 'TR') { const v2 = String(x.p.v || '').split('/')[1] || ''; return /220V/.test(v2) && !/380/.test(v2) ? '220V' : (v2.match(/[\d.]+k?V/) || ['380V'])[0]; } }
+  const par = parentOf(c); if (par) return kvAt(par, par.blocks.length);
+  for (let j = i; j < c.blocks.length; j++) { const x = c.blocks[j]; if (x.t === 'TR') break; if (x.t === 'BUS') return x.p.kv; }
+  return '22.9kV';
 }
 /* ═══ KEC-EDC 안에서 시작 ═══ */
 function alignToggle() { if (!M) return; push(); M.align = M.align === false ? true : false; render(); save(); }
@@ -2304,7 +2332,7 @@ function sldPrintSvg() {
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
 'use strict';
-const REV = 'v2612111645';
+const REV = 'v2612140900';
 const LS = 'kec_edc_autosave';
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -2346,6 +2374,7 @@ const nBank = () => Object.keys(ROOM).filter(k => /^b\d+\.name$/.test(k)).length
 const nLv = () => Object.keys(ROOM).filter(k => /^l\d+\.name$/.test(k)).length;
 
 /* ── 선정 기준: 정의는 단선도 코드의 CRIT_DEF (한 곳) ── */
+function fccMg() { return (FILE && FILE.design && FILE.design.designCBmargin === 'none') ? 'none' : 'step'; }
 function critDefaults() { const c = {}; CRIT_DEF.forEach(r => { if (r[0] !== 'g') c[r[0]] = r[2]; }); return c; }
 
 /* ═══ 단락전류 계산 (KEC-FCC calcCommon · scPoints와 같은 식, 전기실 조건은 EDC 값) ═══
@@ -2418,7 +2447,7 @@ function loadData(d, name, src) {
   if (!d || !d.version || !d.design) { alert('KEC-FCC 프로젝트 JSON이 아닙니다.'); return; }
   FILE = d; FNAME = name || ((d.project && d.project.name) || 'KEC') + '.json';
   const E = d.edc || {}, F = roomOf(d);
-  CRIT = Object.assign(critDefaults(), E.crit || {});
+  CRIT = Object.assign(critDefaults(), E.crit || {}); delete CRIT.acbIn;
   ROOM = Object.assign({}, F); FCCCHG = []; SLDM = E.sld || null;
   if (!SLDM) { try { const b = JSON.parse(localStorage.getItem(SLD_BAK) || 'null'); if (b && b.sld && b.p === pName(d)) { SLDM = b.sld; setTimeout(() => setStatus('✓ 단선도: 이 브라우저의 마지막 단선도(' + String(b.at || '').slice(0, 16).replace('T', ' ') + ')로 복구'), 50); } } catch (e) {} } CONN = {};
   if (E.room) {
@@ -2481,7 +2510,7 @@ function render() {
   if (TAB === 'room') $('tab-room').innerHTML = pageRoom();
   if (TAB === 'sld') sldShow();
   if (TAB === 'sc') renderSc();
-  if (TAB === 'eq') $('tab-eq').innerHTML = pagePlan('eq');
+  if (TAB === 'eq') { try { sldEnsure(); sldPushSc(); } catch (e) {} $('tab-eq').innerHTML = pageEq(); }
   if (TAB === 'alpha') $('tab-alpha').innerHTML = pagePlan('alpha');
 }
 function emptyHtml() {
@@ -2500,7 +2529,7 @@ function pageStd() {
   h += card('공통 설계기준', `<table class="cfg-tbl"><thead><tr><th style="width:170px">항목</th><th style="width:120px">값</th><th style="width:50px">단위</th><th>비고</th></tr></thead><tbody>
     ${row('설계 주위온도', ds.designTemp || '40', '℃', 'KEC-FCC 설계 조건')}
     ${row('전압강하 기준', ds.designVdpct, '%', 'KEC-FCC 설계 조건')}
-    ${row('차단기 여유율 (일반부하)', ds.designCBmargin === 'none' ? '미적용' : '적용 (≤50A ×1.25, >50A ×1.10)', '', 'KEC-FCC 간선·분기용 — 수변전 기기는 아래 선정 기준')}
+    ${row('차단기 여유율 (일반부하)', ds.designCBmargin === 'none' ? '미적용' : '적용 (≤50A ×1.25, >50A ×1.10)', '', 'KEC-FCC 간선·분기용 — 수변전 ACB·MCCB는 아래 선정 기준의 차단기 여유율 (처음 값 = 이 값)')}
     ${row('단락전류 전압계수 Cmax / Cmin', (ROOM['d.srcCmax'] || '1.1') + ' / ' + (ROOM['d.srcCmin'] || '0.95'), '', 'IEC 60909 — 전기실 조건 값')}
     ${row('다심 적용 최대 굵기', S.coreMax || 35, '㎟', 'KEC-FCC 설계기준')}
     ${row('보호도체 기준', S.pe === 'calc' ? '142.3.2 계산식' : '표 142.3-1', '', 'KEC-FCC 설계기준')}</tbody></table>`, 'KEC-FCC 값 (읽기만 — 고치려면 KEC-FCC에서)');
@@ -2508,9 +2537,9 @@ function pageStd() {
     <table class="cfg-tbl"><thead><tr><th style="width:150px">항목</th><th style="width:80px">값</th><th style="width:110px">단위</th><th>근거</th></tr></thead><tbody>`;
   CRIT_DEF.forEach(r => {
     if (r[0] === 'g') { t += `<tr class="grp-r"><td colspan="4">${esc(r[1])}</td></tr>`; return; }
-    const [k, n, d, u, src] = r, v = CRIT[k], chg = String(v) !== String(d);
-    const inp = k === 'trProt' ? `<select data-crit="${k}"><option value="VCB"${v === 'VCB' ? ' selected' : ''}>VCB + CT</option><option value="PF"${v === 'PF' ? ' selected' : ''}>LBS + PF</option></select>` : `<input data-crit="${k}" value="${esc(v)}">`;
-    t += `<tr><td style="text-align:left">${esc(n)}</td><td${chg ? ' class="chg"' : ''}>${inp}${chg ? `<span class="was">기본 ${esc(d)}</span>` : ''}</td><td>${esc(u)}</td><td style="text-align:left;white-space:normal">${esc(src)}</td></tr>`;
+    const [k, n, d, u, src] = r, v = CRIT[k], fm0 = fccMg(), chg = k === 'acbMg' ? !!v && v !== fm0 : String(v) !== String(d);
+    const inp = k === 'trProt' ? `<select data-crit="${k}"><option value="VCB"${v === 'VCB' ? ' selected' : ''}>VCB + CT</option><option value="PF"${v === 'PF' ? ' selected' : ''}>LBS + PF</option></select>` : k === 'acbMg' ? (mgv => `<select data-crit="${k}"><option value="step"${mgv !== 'none' ? ' selected' : ''}>적용</option><option value="none"${mgv === 'none' ? ' selected' : ''}>미적용</option></select>`)(v || ((window.EDC && EDC.fccMg && EDC.fccMg()) || 'step')) : `<input data-crit="${k}" value="${esc(v)}">`;
+    t += `<tr><td style="text-align:left">${esc(n)}</td><td${chg ? ' class="chg"' : ''}>${inp}${chg ? `<span class="was">${k === 'acbMg' ? 'FCC ' + (fm0 === 'none' ? '미적용' : '적용') : '기본 ' + esc(d)}</span>` : ''}</td><td>${esc(u)}</td><td style="text-align:left;white-space:normal">${esc(src)}</td></tr>`;
   });
   h += card('선정 기준', t + '</tbody></table>', '수변전 기기선정 배율 — EDC 값', '<button class="btn btn-secondary btn-sm" onclick="EDC.critReset()">기본값으로</button>');
   return h + '</div>';
@@ -2848,6 +2877,133 @@ function faultWin() {
 @media print{.hd{display:none}body{background:#fff}.pg{margin:0;border:0;padding:0;width:auto;break-after:page;page-break-after:always}.pg:last-child{break-after:auto;page-break-after:auto}@page{size:A4 landscape;margin:10mm}}</style></head>
 <body><div class="hd"><b>고장전류 단선도</b><small>${esc(P.name || '')} · KEC-EDC ${esc(REV)}${parts.length > 1 ? ' · 계통 ' + parts.length + '개 (계통마다 한 장)' : ''}</small><button onclick="try{window.opener.EDC.dxfFault()}catch(e){alert('KEC-EDC 창에서 [내보내기 → 고장전류 단선도 DXF]를 눌러 주세요.')}" style="margin-left:auto">DXF</button><button onclick="window.print()" style="margin-left:4px">인쇄</button></div>${pages}</body></html>`); w.document.close(); w.focus();
 }
+/* ═══ 기기선정 (12-14) — 수변전설비_계산기_v2 양식 (명칭 · 정격전압 · 정격용량(계열) · 선정 · 비고) ═══
+   값: 단선도 블록(rateAll 결과, 선정 기준 탭 배율). 단선도에 없는 수전 PF·MOF·LA·SC는 v2 규칙으로 계산. */
+const EQ_FUSE = [[50, 5], [100, 5], [160, 10], [200, 16], [300, 16], [400, 25], [500, 30], [630, 40], [750, 40], [800, 50], [1000, 63], [1250, 63], [1500, 75], [1600, 100], [2000, 125], [2500, 160], [3000, 200], [99999, 200]];   // v2 FUSE_TABLE (수전 PF, I₁×2 기준)
+const EQ_MCCB = [15, 20, 30, 40, 50, 60, 75, 100, 125, 150, 175, 200, 225, 250, 300, 350, 400, 500, 600, 800, 1000, 1200, 1600, 2000];
+function pageEq() {
+  const MM = sldM();
+  if (!MM || !MM.sys || !MM.sys.length) return '<div class="t1-body">' + card('기기선정', '<div style="padding:14px 18px;line-height:1.8">단선도가 없습니다. [단선결선도] 탭에서 [새로 시작]으로 단선도를 만들고 [2층 · 차단기·CT·VT]를 실행한 뒤 다시 여세요.</div>') + '</div>';
+  const C = crit(), S3 = Math.sqrt(3);
+  const cm = v => Number(v).toLocaleString('ko-KR'), fx = (v, d) => Number(v).toFixed(d == null ? 2 : d);
+  const sm = t => `<br><small style="font-size:10.5px;font-weight:400">${t}</small>`, loc = t => t ? `<br><small style="font-size:10px;font-weight:400;color:var(--muted)">${esc(t)}</small>` : '';
+  const ok = s => `<b style="color:#1b6e3a">${s}</b>`, ng = s => `<b style="color:#c62828">${s}</b>`, rv = s => `<b>→ ${s}</b>`, fm = s => `<span style="color:#3e6690">${s}</span>`;
+  const kvName = kv => kv >= 20 ? '25.8 kV' : kv >= 5 ? '7.2 kV' : kv >= 3 ? '3.6 kV' : kv >= 1 ? kv + ' kV' : '';
+  const td = (x, w, l) => `<td style="${l ? 'text-align:left!important;white-space:normal;line-height:1.55;' : 'white-space:normal;'}${w ? 'width:' + w + ';' : ''}">${x}</td>`;
+  const row = (nm, v, rg, sel, note) => `<tr>${td('<b>' + nm + '</b>', '11%')}${td(v, '10%')}${td(rg, '19%')}${td(sel, '14%')}${td(note, '46%', 1)}</tr>`;
+  const sec = t => `<tr class="grp-r"><td colspan="5" style="text-align:left!important">${t}</td></tr>`;
+  const head = '<table class="res-tbl" style="table-layout:fixed"><colgroup><col style="width:11%"><col style="width:9%"><col style="width:18%"><col style="width:13%"><col style="width:49%"></colgroup><thead><tr><th>명 칭</th><th>정격전압</th><th>정격용량 (계열)</th><th>선 정</th><th>비 고 (선정 기준)</th></tr></thead><tbody>';
+  const user = b => b.p.auto === '0' ? '<br>' + ng('※ 사용자 입력값 (자동 계산 아님)') : '';
+  // 위치·전압·단락
+  const busBefore = (c, i) => { for (let j = i - 1; j >= 0; j--) { const x = c.blocks[j]; if (x.t === 'TR') return null; if (x.t === 'BUS') return x; } if (c.blocks.slice(0, i).some(x => x.t === 'TR')) return null; const pa = parentOf(c); return pa ? busBefore(pa, pa.blocks.length) : null; };
+  const busAfter = (c, i) => { for (let j = i + 1; j < c.blocks.length; j++) { const x = c.blocks[j]; if (x.t === 'TR') return null; if (x.t === 'BUS') return x; } return null; };
+  const nameAfter = (c, i) => { for (let j = i + 1; j < c.blocks.length; j++) { const x = c.blocks[j]; if (x.t === 'TR') return x.p.name; if (x.t === 'BUS') return x.p.name + (x.p.note ? ' (' + x.p.note + ')' : ''); } return (c.br || []).length ? (c.br.map(x => x.name).join(' · ')) : ''; };
+  const where = (c, i) => { const u = busBefore(c, i); let src = u ? u.p.name : ''; if (!src) for (let j = i - 1; j >= 0; j--) { const x = c.blocks[j]; if (x.t === 'TR') { src = x.p.name + ' 2차'; break; } if (['KEPCO', 'FEED', 'FEEDTR'].includes(x.t)) { src = x.t === 'KEPCO' ? '한전' : 'FROM ' + (x.p.from || '변전실'); break; } } return (src || '—') + ' → ' + (nameAfter(c, i) || '—'); };
+  const scOf = (c, i) => { const A = [busBefore(c, i), busAfter(c, i)].filter(x => x && x.p.ik); return A.length ? {ik: Math.max(...A.map(x => +x.p.ik)), ip: Math.max(...A.map(x => +x.p.ip || 0)), at: A.map(x => x.p.name).join('·')} : null; };
+  const scTxt = (b, s, hv) => { const ka = parseFloat(b.p.ka) || 0; if (!s) return '<br>' + ng('단락전류 없음') + ' — [단락전류] 계산 후 다시 열기';
+    if (!ka) return '<br>단락: Ik" ' + fx(s.ik, 1) + ' kA (' + esc(s.at) + ')';
+    const mk = hv ? ka * C.vcbMk : icmN(ka) * ka, good = ka >= s.ik && mk >= s.ip;
+    return `<br>단락 (${esc(s.at)}): Ik" ${fx(s.ik, 1)} kA ≤ ${hv ? '' : 'Icu '}${ka} kA · Ip ${fx(s.ip, 1)} ≤ ${hv ? '투입' : 'Icm'} ${fx(mk, 1)} kA ` + (good ? ok('→ OK') : ng('→ 부족')); };
+  const kvAtB = (c, i) => { const u = busBefore(c, i) || busAfter(c, i); return kvOf(u && u.p.kv) || 22.9; };
+  const trAbove = (c, i) => { for (let j = i - 1; j >= 0; j--) if (c.blocks[j].t === 'TR') return c.blocks[j]; return null; };
+  // 기기 1개 → 행
+  const eqRow = (c, i, kvaUp, tag) => {
+    const b = c.blocks[i], t = b.t, w = loc(where(c, i));
+    if (t === 'VCB') { const kv = kvAtB(c, i), kva = chainKva(c, i + 1), I = kva * 1000 / (S3 * kv * 1000), A = parseFloat(String(b.p.r).split(' ').pop()) || 0;
+      return row('VCB' + sm(tag || '차단기') + w, kvName(kv), '630 · 1,250 · 2,000 A<br>' + esc(String(C.vcbKa).replace(/,/g, ' · ')) + ' kA', esc(b.p.r) + '<br>' + esc(b.p.ka || ''),
+        (kva ? `하위 변압기 ${cm(kva)} kVA<br>${fm(`I₁ = ${cm(kva)} ÷ √3 ÷ ${kv} = ${fx(I)} A`)}<br>${fm(`I₁ × ${C.vcbIn} = ${fx(I * C.vcbIn)} A (최소 ${C.vcbMin} A)`)}<br>` : '') + rv('VCB ' + (A || esc(b.p.r)) + ' A 선정') + scTxt(b, scOf(c, i), 1) + (b.p.chk ? '<br>' + ng('⚠ ' + esc(b.p.chk)) : '') + user(b)); }
+    if (t === 'ACB' || t === 'MCCB') { const tr = trAbove(c, i), kva = tr ? +tr.p.kva : kvaUp, v2 = kvOf((busAfter(c, i) || busBefore(c, i) || {p: {}}).p.kv) * 1000 || 380, I = kva * 1000 / (S3 * 380);
+      const lst = t === 'ACB' ? '630 · 800 · 1,000 · 1,250 · 1,600<br>2,000 · 2,500 · 3,200 · 4,000 A' : '100~800 AT';
+      return row(t + sm(tag || (t === 'ACB' ? '주차단기' : '차단기')) + w, (v2 === 220 ? '1φ' : '3φ') + ' ' + v2 + ' V', lst + '<br>Icu ' + esc(String(t === 'ACB' ? C.acbKa : C.mccbKa).replace(/,/g, ' · ')) + ' kA', esc(b.p.r) + '<br>' + esc(b.p.ka || ''),
+        (kva ? `${tr ? esc(tr.p.name) + ' ' : '상위 변압기 '}${cm(kva)} kVA · 380 V${v2 === 220 ? ' (단상 — 3상 380 V로 계산, 확인 필요)' : ''}<br>${fm(`I₂ = ${cm(kva)} ÷ √3 ÷ 0.38 = ${fx(I)} A × ${C.acbIn} (차단기 여유율 ${C.acbMg === 'none' ? '미적용' : '적용'}) = ${fx(I * C.acbIn)} A`)}<br>` : '') + rv(t + ' ' + esc(b.p.r) + ' 선정') + scTxt(b, scOf(c, i), 0) + (b.p.chk ? '<br>' + ng('⚠ ' + esc(b.p.chk)) : '') + user(b)); }
+    if (t === 'ATCB') { const s = scOf(c, i); return row('ATCB' + sm('자동절환') + w, '3φ 380 V', '—', esc(b.p.r) + '<br>' + esc(b.p.ka || ''), `상용 ${esc(b.p.s1)} / 예비 ${esc(b.p.s2)}<br>정격은 단선도 입력값 (자동 계산 없음)` + (s ? `<br>단락: Ik" ${fx(s.ik, 1)} kA ≤ ${esc(b.p.ka || '?')}` : '')); }
+    if (t === 'CT') { const pv = c.blocks[i - 1] || {}; const lv = pv.t === 'ACB' || pv.t === 'MCCB';
+      const kva = lv ? ((trAbove(c, i) || {p: {}}).p.kva || kvaUp) : chainKva(c, i + 1), kv = lv ? 0.38 : kvAtB(c, i), m = lv ? C.ctLv : C.ctHv, I = kva / (S3 * kv);
+      return row('CT' + sm(lv ? '저압측' : '특고압측') + w, lv ? '380 V' : kvName(kv), '( ) / 5 A', esc(b.p.ct),
+        (kva ? `${fm(`${lv ? 'I₂' : 'I₁'} = ${cm(kva)} ÷ √3 ÷ ${kv} = ${fx(I)} A`)}<br>${fm(`× ${m} = ${fx(I * m)} A`)}<br>` : '') + rv(esc(b.p.ct) + ' 선정') + '<br><small style="color:var(--muted)">근거: [협회] 최대부하전류 125~150% (하한) · [조항 확인 필요: KESC 230.6.3]</small>' + user(b)); }
+    if (t === 'PF' || t === 'PFLBS') { const kva = chainKva(c, i + 1), kv = kvAtB(c, i), I = kva / (S3 * kv), fu = t === 'PF' ? b.p.fu : String(b.p.pf || '').split(' ').pop();
+      return row((t === 'PF' ? 'PF' : 'LBS + PF') + sm(tag || '한류형 · 변압기 1차') + w, kvName(kv), (t === 'PFLBS' ? 'LBS ' + esc(b.p.r) + '<br>' : '') + '200AF<br>(' + PF_STD.join('·') + ' A)', (t === 'PFLBS' ? esc(b.p.r) + '<br>' : '') + '200AF<br>(F : ' + esc(fu) + ')',
+        (kva ? `변압기 ${cm(kva)} kVA<br>${fm(`I₁ = ${cm(kva)} ÷ √3 ÷ ${kv} = ${fx(I)} A`)}<br>${fm(`연속통전 I₁ × ${C.pfTr} = ${fx(I * C.pfTr)} A`)} · 여자돌입 10×I₁ = ${fx(I * 10, 1)} A (0.1초)<br>` : '') + rv('PF ' + esc(fu) + ' 선정') + '<br><small style="color:var(--muted)">돌입 10배 0.1초 견딤, 2차 단락 25배 2초 이내 차단 — 제조사 동작특성곡선 확인</small>' + user(b)); }
+    if (t === 'LBS' || t === 'ASS' || t === 'DSES' || t === 'COS') return row(BT[t].sh + w, kvName(kvAtB(c, i)), '—', esc(b.p.r || '') + (b.p.fu ? '<br>F : ' + esc(b.p.fu) : ''), '단선도 입력값');
+    if (t === 'LA' || t === 'SA') return row((t === 'LA' ? 'LA' + sm('피뢰기') : 'SA' + sm('서지흡수기')) + w, '', '18 kV · 2.5 / 5 kA', esc(b.p.r), '단선도 입력값');
+    if (t === 'PT' || t === 'GPT') { const kv = kvAtB(c, i); return row((t === 'PT' ? 'VT' : 'GPT') + sm('계기용변압기') + w, kvName(kv) || (kv * 1000 + ' V'), '( ) / 110 V', esc(b.p.pt), vtNote(kv)); }
+    if (t === 'SC3' || t === 'SC1') { const v = (t === 'SC1' ? 220 : 380), I = (+b.p.kvar || 0) * 1000 / (t === 'SC1' ? v : S3 * v), A = EQ_MCCB.find(a => a >= I * 2) || 2000;
+      return row('SC' + sm('진상콘덴서') + w, (t === 'SC1' ? '1φ' : '3φ') + ' ' + v + ' V', '—', esc(b.p.kvar) + ' kVA<br>MCCB ' + A + ' A', `단선도 입력값 ${esc(b.p.kvar)} kVA<br>${fm(`SC 전류 ${fx(I)} A × 2 = ${fx(I * 2)} A`)}<br>` + rv('MCCB ' + A + ' A')); }
+    if (t === 'MOF') return row('MOF' + w, '', '(5 ~ 750) / 5 A', 'CT ' + esc(b.p.ct) + '<br>' + esc(b.p.pt), '단선도 입력값');
+    return '';
+  };
+  const vtNote = kv => kv >= 20 ? '22.9 kV-Y 계통 · Y결선 3대 → 1차 = 22,900 ÷ √3 ≈ 13,200 V (상전압), 2차 110 V (선간 190 V)' : kv >= 1 ? '비접지 계통 · 1차 = 계통 선간전압, 2차 110 V' : '저압 380 V 계통 · 선간 접속 380/110 V (Y결선이면 220/110 V)';
+  const EQT = new Set(['VCB', 'ACB', 'MCCB', 'ATCB', 'CT', 'PF', 'PFLBS', 'LBS', 'ASS', 'DSES', 'COS', 'LA', 'SA', 'PT', 'GPT', 'SC1', 'SC3', 'MOF']);
+  const busVt = b => b.t === 'BUS' && (b.p.vt === '1' || b.p.vt === '2') ? row((b.p.vt === '2' ? 'GPT' : 'VT') + sm('BUS 공용') + loc(b.p.name), kvName(kvOf(b.p.kv)), '( ) / 110 V', esc(b.p.vtr || vtRatio(b.p.kv)), vtNote(kvOf(b.p.kv))) : '';
+  // 공용 VCB 줄인가 (변압기 없는 피더 줄, VCB → BUS, 아래에 변압기 갈래)
+  const isGrp = c => c && c.blocks.length && c.blocks[c.blocks.length - 1].t === 'BUS' && !c.blocks.some(b => b.t === 'TR' || ['KEPCO', 'FEED', 'FEEDTR', 'GEN'].includes(b.t)) && (c.blocks.some(b => b.t === 'VCB') || c.blocks[c.blocks.length - 1].p.grp === '1') && (c.br || []).some(x => x.blocks.some(b => b.t === 'TR'));
+  let h = '<div class="t1-body" style="max-width:1100px">', no = 0;
+  MM.sys.forEach((s, si) => {
+    const chains = []; const rc = (c, role) => { chains.push({c, role}); (c.br || []).forEach(x => rc(x, 'br')); }; s.inc.forEach(c => rc(c, 'inc')); s.fd.forEach(c => rc(c, 'fd'));
+    const trs = []; chains.forEach(({c, role}) => c.blocks.forEach((b, i) => { if (b.t === 'TR' && !(role === 'inc' && /1:1/.test(b.p.name || ''))) trs.push({c, i, b, ord: trs.length}); }));
+    const totKva = trs.reduce((a, x) => a + (+x.b.p.kva || 0), 0);
+    const src = (s.inc[0] && s.inc[0].blocks[0]) || {t: ''}, kepco = src.t === 'KEPCO';
+    const tb = trunkBus(s), v1 = kvOf(tb && tb.p.kv) || 22.9, I1 = totKva / (S3 * v1);
+    // ① 수전측
+    let r = '';
+    if (kepco && totKva) {
+      const incHas = t => s.inc.some(c => c.blocks.some(b => b.t === t));
+      if (!incHas('PF') && !incHas('PFLBS')) { const fu = (EQ_FUSE.find(x => x[0] >= totKva) || EQ_FUSE[EQ_FUSE.length - 1])[1];
+        r += row('PF' + sm('수전 · 비한류형'), kvName(v1), '200AF<br>(3·6·8·10·12·15·20<br>25·30·40·50·75·100 A)', '200AF<br>(F : ' + fu + ' A)', `수전용량 ${cm(totKva)} kVA<br>${fm(`I₁ = ${cm(totKva)} ÷ √3 ÷ ${v1} = ${fx(I1)} A`)}<br>${fm(`정격전류 × 2 = ${fx(I1 * 2)} A`)}<br>${rv('PF ' + fu + ' A 선정')}<br><small style="color:var(--muted)">단선도에 없음 — 계산값 (v2 PF표)</small>`); }
+      if (!incHas('MOF')) { const I = I1 * C.mof, ct = (CT_STD.find(a => a >= I) || 750); r += row('MOF', v1 + ' kV-Y', '(5 ~ 750) / 5 A', 'CT ' + ct + '/5 A<br>PT 13,200/110 V', `${fm(`I₁ = ${fx(I1)} A × ${C.mof} = ${fx(I)} A`)}<br>${rv('CT ' + ct + '/5 A 선정')}<br>과전류강도 ${ct <= 60 ? '75배 (60 A 이하)' : '40배 (60 A 초과)'}<br><small style="color:var(--muted)">단선도에 없음 — 계산값. 계약용량·역률 기준 최종값은 한전 협의 (확인 필요)</small>`); }
+      if (!incHas('LA')) { const ka = totKva >= 5000 ? '5 kA' : '2.5 kA'; r += row('LA' + sm('피뢰기'), '18 kV', '2.5 · 5 kA', '18 kV<br>(' + ka + ')', `${totKva >= 5000 ? '5,000 kVA 이상 → 5 kA' : '5,000 kVA 미만 → 2.5 kA'}<br>공칭 22.9 kV → 최고 25.8 kV → LA 정격 18 kV<br><small style="color:var(--muted)">단선도에 없음 — 계산값</small>`); }
+    }
+    s.inc.forEach(c => c.blocks.forEach((b, i) => { if (EQT.has(b.t)) r += eqRow(c, i, totKva, b.t === 'VCB' ? (c.blocks.slice(i + 1).some(x => x.t === 'TR') ? '송출' : '수전 주차단기') : ''); r += busVt(b); }));
+    (MM.ties || []).forEach(t => { const A = findBlk(t.a), B = findBlk(t.b); if (!A || !B || A.s !== s) return;
+      const iks = [A, B].filter(x => x.b.p.ik).map(x => x.b.p), ik = iks.length ? Math.max(...iks.map(p => +p.ik)) : 0, ip = iks.length ? Math.max(...iks.map(p => +p.ip || 0)) : 0, ka = parseFloat(t.ka) || 0;
+      r += row('VCB' + sm('TIE · ' + (t.no === '1' ? 'N.O' : 'N.C')) + loc(A.b.p.name + ' ↔ ' + B.b.p.name), '25.8 kV', '630 A · ' + esc(String(C.vcbKa).replace(/,/g, ' · ')) + ' kA', esc(t.r) + '<br>' + esc(t.ka), ik ? `단락: Ik" ${fx(ik, 1)} kA ≤ ${ka} kA · Ip ${fx(ip, 1)} ≤ 투입 ${fx(ka * C.vcbMk, 1)} kA ` + (ka >= ik && ka * C.vcbMk >= ip ? ok('→ OK') : ng('→ 부족')) : ng('단락전류 없음')); });
+    no++;
+    h += card(`① 수전측 기기 — ${esc(s.name)}`, head + (r || sec('수전측 기기 없음')) + '</tbody></table>', `수전 ${cm(totKva)} kVA · ${src.t === 'KEPCO' ? '한전 ' + esc(src.p.v || '') : 'FROM ' + esc(src.p.from || '변전실') + ' ' + esc(src.p.v || '')}`);
+    // ② 변압기 — 큰 용량부터 (같으면 단선도 순서). 공용 VCB 묶음은 합계 용량으로 한 단위.
+    const units = [], gmap = new Map();
+    trs.forEach(x => { const pa = parentOf(x.c); if (isGrp(pa)) { if (!gmap.has(pa)) { const u = {g: pa, list: [], kva: 0, ord: x.ord}; gmap.set(pa, u); units.push(u); } const u = gmap.get(pa); u.list.push(x); u.kva += +x.b.p.kva || 0; } else units.push({list: [x], kva: +x.b.p.kva || 0, ord: x.ord}); });
+    units.sort((a, b) => b.kva - a.kva || a.ord - b.ord); units.forEach(u => u.list.sort((a, b) => (+b.b.p.kva || 0) - (+a.b.p.kva || 0) || a.ord - b.ord));
+    let k = 0;
+    const lvRows = (c, from, kva, depth, extra) => {   // 변압기 2차 ~ 저압반 (다른 변압기 줄은 그 변압기 단위에서)
+      const bus = c.blocks.slice(from).find(b => b.t === 'BUS');
+      const rows = c.blocks.map((b, i) => i >= from && EQT.has(b.t) ? eqRow(c, i, kva) : '').join('') + (extra || '');
+      const kids = (c.br || []).map(x => x.blocks.some(b => b.t === 'TR') ? '' : lvRows(x, 0, kva, depth + 1)).join('');
+      return (depth && rows ? sec('　└ ' + esc(c.name) + (bus ? ' — ' + esc(bus.p.name) + (bus.p.note && bus.p.note !== c.name ? ' (' + esc(bus.p.note) + ')' : '') : '')) : '') + rows + kids;
+    };
+    units.forEach(u => {
+      if (u.g) { let g = ''; u.g.blocks.forEach((b, i) => { if (EQT.has(b.t)) g += eqRow(u.g, i, u.kva, b.t === 'VCB' ? '공용 · 변압기 ' + u.list.length + '대' : ''); g += busVt(b); });
+        h += card(`② ${esc(u.g.name)} — ${u.list.map(x => esc(x.b.p.name)).join(' · ')}`, head + sec(`【공용 보호기기】 ${esc(u.g.blocks[u.g.blocks.length - 1].p.name)} — 변압기 ${u.list.length}대 합계 ${cm(u.kva)} kVA`) + g + '</tbody></table>', `VCB 1대 → 변압기별 PF`); }
+      u.list.forEach(x => { k++;
+        const {c, i, b} = x, kva = +b.p.kva || 0;
+        let t = sec(`【피더 보호기기】 ${esc(b.p.name)} 1차측 — ${esc((busBefore(c, i) || {p: {name: '—'}}).p.name)} → 변압기${u.g ? ' (공용 VCB 아래)' : ''}`);
+        let f = ''; c.blocks.forEach((y, j) => { if (j < i && EQT.has(y.t)) f += eqRow(c, j, kva); });
+        t += f || row('—', '', '', '', '변압기 1차 보호기기 없음 — 단선도 [2층 · 차단기·CT·VT] 실행 또는 직접 넣기');
+        const v2 = String(b.p.v || '').split('/')[1] || '';
+        t += sec(`【저압측 기기】 ${esc(b.p.name)} 2차측 (${esc(v2)})`);
+        let lv = '';
+        // SC — 단선도에 없으면 v2 규칙 (변압기 무부하손 보상)
+        const hasSc = (() => { let f = false; const w = z => { if (z.blocks.some(y => y.t === 'SC3' || y.t === 'SC1')) f = true; (z.br || []).forEach(q => { if (!q.blocks.some(y => y.t === 'TR')) w(q); }); }; w(c); return f; })();
+        if (!hasSc && kva && kvOf(v2) < 1) { const rt = kva <= 500 ? 5 : kva <= 2000 ? 4 : 3, kvar = kva * rt / 100, ph1 = b.p.kind === '1P', vv = ph1 ? 220 : 380, I = kvar * 1000 / (ph1 ? vv : S3 * vv), A = EQ_MCCB.find(a => a >= I * 2) || 2000;
+          lv = row('SC' + sm('진상콘덴서'), (ph1 ? '1φ ' : '3φ ') + vv + ' V', '무부하손 ' + rt + ' %', fx(kvar, 1) + ' kVA<br>MCCB ' + A + ' A', `무부하손 ${rt} % = ${cm(kva)} × ${rt / 100} = ${fx(kvar, 1)} kVA<br>${fm(`SC 전류 ${fx(I)} A × 2 = ${fx(I * 2)} A`)}<br>${rv('SC ' + fx(kvar, 1) + ' kVA / MCCB ' + A + ' A')}<br><small style="color:var(--muted)">단선도에 없음 — 무부하손 보상 기준 (500 kVA 이하 5% / 2,000 kVA 이하 4% / 초과 3%). 역률 개선용은 별도 산정</small>`); }
+        t += lvRows(c, i + 1, kva, 0, lv);
+        h += card(`② ${esc(b.p.name)} 기기 선정${b.p.use ? ' — ' + esc(b.p.use) : ''}`, head + t + '</tbody></table>', `${cm(kva)} kVA · ${esc(b.p.v || '')} · ${esc(s.name)}`);
+      });
+    });
+  });
+  // 선정 근거
+  const ref = [['CT (고압·저압)', '× ' + C.ctHv + ' / × ' + C.ctLv, '[협회] 최대부하전류 125~150% (하한) · [조항 확인 필요: KESC 230.6.3]'],
+    ['MOF CT', '× ' + C.mof, '[협회] 계약용량/(√3·22.9·역률)×1.25 · 오차 보증 105~120% · 과전류강도 60 A 이하 75배 / 초과 40배 — 한전 협의'],
+    ['VCB 정격전류', '× ' + C.vcbIn + ', 최소 ' + C.vcbMin + ' A', '[협회] P/(√3·V·cosθ)×2 (참고) · 표준 630·1,250·2,000 A'],
+    ['VCB 차단·투입', esc(C.vcbKa) + ' kA · 투입 × ' + C.vcbMk, '[협회] BUS Ik" 이상 최소값 · 투입전류 = 차단전류 × 2.6 (60 Hz) ≥ Ip'],
+    ['PF (변압기 1차, 한류형)', '× ' + C.pfTr, '[협회] 연속통전 1.5배 · 여자돌입 10배 0.1초 · 2차 단락 25배 2초 이내 차단'],
+    ['PF (수전, 비한류형)', '× 2 (표)', 'v2 계산서 PF표 · [조항 확인 필요: KESC 230.5.2 / 표 230-10]'],
+    ['ACB · MCCB', '× ' + C.acbIn + ' — 차단기 여유율 ' + (C.acbMg === 'none' ? '미적용' : '적용') + ' (' + C.acbKw + ' kVA 미만 MCCB)', '[KEC] IB ≤ In ≤ Iz · Icu ≥ Ik", Icm = n·Icu ≥ Ip (IEC 60947-2 표 2)'],
+    ['SC (진상콘덴서)', '무부하손율 5 / 4 / 3 %', '업계 관행 — 변압기 무부하손 보상. MCCB = SC 전류 × 2'],
+    ['LA', '18 kV · 2.5 kA (5,000 kVA 이상 5 kA)', '업계 표준 · [조항 확인 필요: KESC 230.7]'],
+    ['VT', '22.9 kV 13,200/110 V · 380 V 380/110 V', '1차 = 계통전압 (Y결선은 상전압), 2차 110 V — 한국전기기술인협회 교육자료']];
+  h += card('선정 근거', '<table class="res-tbl"><thead><tr><th style="width:150px">기기</th><th style="width:220px">적용값</th><th>근거</th></tr></thead><tbody>' + ref.map(x => `<tr>${td(x[0])}${td(x[1])}${td(x[2], '', 1)}</tr>`).join('') + '</tbody></table><div class="tbl-note">배율은 설계기준 탭 [선정 기준]에서 바꿉니다 (단선도와 같이 바뀜). 법규에 배율이 명시되지 않은 항목은 협회 교육자료 값이며, KESC 원문 조항은 확인 필요. 최종 선정은 제조사 자료와 전문가 검토가 필요합니다.</div>', '수변전설비 계산서 v2 근거표 + EDC 선정 기준');
+  return h + '</div>';
+}
 function printCur() {
   if (!FILE) { alert('먼저 프로젝트를 불러오세요.'); return; }
   const meta = TABS.find(x => x[0] === TAB), panel = $('tab-' + TAB);
@@ -2876,10 +3032,12 @@ document.addEventListener('change', e => {
   if (el.dataset.rk) { ROOM[el.dataset.rk] = el.value.trim(); changed(); return; }
   if (el.dataset.conn != null) { const i = +el.dataset.conn, nm = ROOM['b' + i + '.name'] || 'TR-' + (i + 1); CONN[nm] = el.value; const n = connSync(); autosave(); render(); setStatus('✓ ' + nm + ' 결선 ' + el.value + (n ? ' · 단선도 반영' : '')); return; }
   if (el.dataset.ps) { const k = {dual: 'd.srcDual', tr11: 'd.srcTr11', dist: 'd.srcDist'}[el.dataset.ps]; ROOM[k] = el.type === 'radio' ? el.value : (el.checked ? '1' : '0'); changed(); return; }
-  if (el.dataset.crit) { const k = el.dataset.crit, d = CRIT_DEF.find(r => r[0] === k)[2], x = parseFloat(el.value); CRIT[k] = typeof d === 'number' ? (isFinite(x) ? x : d) : el.value.trim(); autosave(); render(); }
+  if (el.dataset.crit) { const k = el.dataset.crit, d = CRIT_DEF.find(r => r[0] === k)[2], x = parseFloat(el.value); CRIT[k] = typeof d === 'number' ? (isFinite(x) ? x : d) : el.value.trim();
+    if (k === 'acbMg' && CRIT[k] === fccMg()) CRIT[k] = '';   // FCC 값과 같으면 비워 두고 FCC를 계속 따름
+    delete CRIT.acbIn; autosave(); try { sldEnsure(); sldPushSc(); } catch (e) {} render(); }
 });
 $('f-in').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const rd = new FileReader(); rd.onload = ev => { try { loadData(JSON.parse(ev.target.result), f.name, f.name); } catch (err) { alert('JSON을 읽지 못했습니다.'); } }; rd.readAsText(f, 'utf-8'); });
-window.EDC = {dxfSld, dxfFault, recoverMenu, recoverUse, faultWin, newMenu, tplMenu, tplLoad, treeRefresh, treeAll, treeEdit, runAll, fullscreen, exitApp, exportMenu, csvSc, go, openFile, fromFcc, saveFile, printCur, closeDlg, critReset, rkBack, rkBackAll, fccData, sldSaved, sldView, sldRebuild, crit: () => CRIT, rev: REV, _st: () => ({FILE, ROOM, SC, CRIT})};
+window.EDC = {dxfSld, dxfFault, recoverMenu, recoverUse, faultWin, newMenu, tplMenu, tplLoad, treeRefresh, treeAll, treeEdit, runAll, fullscreen, exitApp, exportMenu, csvSc, go, openFile, fromFcc, saveFile, printCur, closeDlg, critReset, rkBack, rkBackAll, fccData, sldSaved, sldView, sldRebuild, crit: () => CRIT, fccMg, rev: REV, _st: () => ({FILE, ROOM, SC, CRIT})};
 document.querySelector('.rev-tag').textContent = REV;
 window.addEventListener('DOMContentLoaded', () => {
   window.SLD_VIEW = 'all';
