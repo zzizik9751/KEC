@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>KEC-GEN 비상발전기 용량 계산서 (테스트)</title>
+<style>
+/* KEC 계산서 — 제도판(Drafting) 테마 (KEC-EDC와 같은 스타일) */
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css');
+:root{
+  --app:#1c2024;--app2:#22272c;--app3:#2a3036;--app-line:#363d44;--app-line2:#4a535c;--app-text:#cdd3d8;--app-muted:#7f8992;
+  --bg:#ffffff;--paper:#f7f8f6;--surface:#fcfdfb;--surface2:#eef1ee;--border:#cfd6df;--border2:#9aa5b1;--frame:#2b3137;
+  --text:#1b1f23;--ink2:#454e57;--muted:#6b757e;
+  --accent:#c9780c;--accent-dark:#9a5a06;--accent-light:#f5ead8;
+  --ok:#2e7d4f;--ok-bg:#e5efe8;--warn:#8f6512;--warn-bg:#f3ecdc;--err:#b33a3a;--err-bg:#f4e2e0;
+  --sans:'Pretendard','Nanum Gothic','Malgun Gothic',sans-serif;
+  --num:'Arial Narrow','Liberation Sans Narrow','Pretendard','Nanum Gothic','Malgun Gothic','맑은 고딕',sans-serif;
+  --tbl-head:#2b3137;--tbl-row:#fcfdfb;--tbl-row-alt:#f5f7f4;--tbl-hover:#f3ede1;
+}
+@font-face{font-family:'Liberation Sans Narrow';font-style:normal;font-weight:400;font-display:swap;src:local('Liberation Sans Narrow'),local('LiberationSansNarrow-Regular'),url('fonts/LiberationSansNarrow-Regular.woff2') format('woff2');}
+@font-face{font-family:'Liberation Sans Narrow';font-style:normal;font-weight:700;font-display:swap;src:local('Liberation Sans Narrow Bold'),local('LiberationSansNarrow-Bold'),url('fonts/LiberationSansNarrow-Bold.woff2') format('woff2');}
+table,table th,table td,table input,table select{font-family:var(--num)!important;}
+*{box-sizing:border-box;margin:0;padding:0}
+*,*::before,*::after{border-radius:0!important}
+html{background:var(--app)}
+body{font-family:var(--sans);background:var(--app);color:var(--text);font-size:12px;line-height:1.45;letter-spacing:-0.01em;-webkit-font-smoothing:antialiased}
+input,select,button{font-family:inherit;letter-spacing:inherit}
+/* 타이틀블록 */
+.page-header{display:flex;align-items:stretch;background:var(--app);color:var(--app-text);border-bottom:1px solid var(--app-line2);min-height:58px}
+.tb-cell{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:7px 14px;border-right:1px solid var(--app-line);min-width:0}
+.tb-cell:last-child{border-right:none}
+.tb-k{font-size:10px;font-weight:500;color:var(--app-muted);white-space:nowrap}
+.tb-v{font-size:12px;font-weight:500;color:#e8ecef;white-space:nowrap}
+.page-header h1{font-size:14px;font-weight:700;letter-spacing:-0.025em;color:#fff;white-space:nowrap}
+.tb-mark{flex:0 0 auto;flex-direction:row;align-items:center;gap:10px;padding:0 16px;background:var(--app2)}
+.tb-mark-sym{width:26px;height:26px;border:1.5px solid var(--accent);position:relative;flex:0 0 auto}
+.tb-mark-sym::before{content:'';position:absolute;left:50%;top:-6px;bottom:-6px;border-left:1.5px solid var(--accent)}
+.tb-mark-sym::after{content:'';position:absolute;left:6px;right:6px;top:50%;border-top:1.5px solid var(--accent);transform:rotate(-35deg)}
+.tb-mark b{font-size:15px;font-weight:700;color:#fff;letter-spacing:.02em;line-height:1}
+.tb-mark small{display:block;font-size:10px;color:var(--app-muted);margin-top:3px}
+.tb-title{flex:1 1 auto}
+.tb-act{flex:0 0 auto;flex-direction:row;align-items:center;justify-content:center;padding:0 12px;gap:6px}
+.tb-act .hb{width:48px;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:transparent;color:var(--app-text);border:1px solid var(--app-line2);cursor:pointer}
+.tb-act .hb:hover{background:var(--app3);color:#fff;border-color:#6a747d}
+.tb-act .hb .hi{font-size:20px;line-height:1}.tb-act .hb .hl{font-size:9.5px;line-height:1;white-space:nowrap}
+/* 조작 바 */
+.tab-bar-actions{display:flex;align-items:center;flex-wrap:wrap;background:var(--app2);border-bottom:1px solid var(--app-line2);min-height:36px}
+.act-grp{display:flex;align-items:center;gap:6px;padding:5px 12px;border-right:1px solid var(--app-line);align-self:stretch}
+.act-k{font-size:10.5px;color:var(--app-muted);margin-right:2px;white-space:nowrap}
+.act-spacer{flex:1}
+.btn{font-family:var(--sans);font-size:11.5px;font-weight:500;padding:5px 12px;border:1px solid var(--border2);background:var(--surface);color:var(--text);cursor:pointer;display:inline-flex;align-items:center;gap:6px;line-height:1.2;white-space:nowrap}
+.btn:hover{background:#fff;border-color:var(--frame)}
+.tab-bar-actions .btn{background:transparent;color:var(--app-text);border:1px solid var(--app-line2);font-size:11px;padding:3px 10px;height:24px}
+.tab-bar-actions .btn:hover{background:var(--app3);border-color:#6a747d;color:#fff}
+.tab-bar-actions .btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+/* 작업영역 */
+main{background:var(--paper);min-height:calc(100vh - 95px);padding:16px 20px 28px;display:grid;grid-template-columns:minmax(430px,1fr) minmax(470px,1.15fr);gap:16px;align-items:start}
+section.pane{display:none}section.pane.on{display:contents}
+.inp{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--surface);border:1px solid var(--frame);padding:0 14px 14px}
+.card>h2{display:flex;align-items:center;gap:10px;min-height:34px;margin:0 -14px 12px;padding:0 14px 0 0;background:var(--surface2);border-bottom:1px solid var(--frame);font-size:12.5px;font-weight:700;letter-spacing:-0.02em}
+.card>h2::before{content:'';flex:0 0 34px;align-self:stretch;border-right:1px solid var(--frame);background:radial-gradient(var(--accent-light) 0 0) center/9px 9px no-repeat;box-shadow:none;position:relative}
+.card>h2::before{background:linear-gradient(var(--accent-light),var(--accent-light)) center/7px 7px no-repeat,linear-gradient(var(--accent),var(--accent)) center/10px 10px no-repeat}
+.grid{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center}
+.grid label{white-space:nowrap;font-size:11px;font-weight:500;color:var(--ink2)}
+.grid .u{color:var(--muted);font-size:10.5px}
+input,select{font-size:12px;border:1px solid var(--border2);padding:4px 8px;background:var(--bg);color:var(--text);outline:none;height:28px;width:100%}
+input:focus,select:focus{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+input[type=number]{text-align:right}
+table{border-collapse:collapse;width:100%;font-size:11.5px}
+th{background:var(--tbl-head);color:#eef1f3;border:1px solid #485058;padding:6px 8px;font-weight:500;font-size:11px;text-align:center;vertical-align:middle;line-height:1.3;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+td{border:1px solid var(--border);padding:6px 8px;background:var(--tbl-row);vertical-align:middle;line-height:1.5}
+tbody tr:nth-child(even) td,table tr:nth-child(even) td{background:var(--tbl-row-alt)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.ld td{padding:1px 2px}
+.ld td input,.ld td select{border:1px solid transparent;background:transparent;height:26px;padding:2px 4px}
+.ld td input:focus,.ld td select:focus{background:#fffaf1;border-color:var(--accent);box-shadow:none}
+.note{color:var(--muted);font-size:11px;margin-top:6px;line-height:1.6}
+.warn{color:var(--warn)}.err{color:var(--err);font-weight:700}.ok{color:var(--ok);font-weight:700}
+.ld td input:disabled,.ld td select:disabled{color:#b4bcc3;background:#eceeec}
+tr.hl td{background:var(--accent-light)!important;font-weight:700}
+.rep{font-size:12.5px}
+.rep>h2{font-size:12.5px}
+.rep h3{font-size:12.5px;margin:16px 0 6px;padding-bottom:3px;border-bottom:1.5px solid var(--frame);font-weight:700}
+.rep .eq{overflow-x:auto;margin:4px 0}
+.rep .sel{font-weight:700;margin:6px 0;color:var(--accent-dark)}
+.spec tr.hl td{background:var(--accent-light);font-weight:700}
+.spec tr.avg td{background:var(--surface2);font-weight:700}
+.tag{display:inline-block;font-size:10.5px;border:1px solid currentColor;padding:0 4px;margin-left:4px}
+.kec-pagebreak{display:none}
+@media print{@page{size:A4;margin:14mm}html,body,main{background:#fff}.page-header,.tab-bar-actions,.inp,.inp1,.btn,.scr{display:none!important}main{display:block;padding:0}.card{border:none;padding:0}.card>h2{display:none}.rep h3{break-after:avoid}.rep table,.eq{break-inside:avoid}.kec-pagebreak{display:block;break-before:page}th{background:#e4e8e4!important;color:#000!important;border:1px solid #777!important}td{border:1px solid #999!important}}
+</style>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]},chtml:{scale:1.0}};</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+</head>
+<body>
+<header class="page-header">
+  <div class="tb-cell tb-mark"><span class="tb-mark-sym"></span><div><b>KEC-GEN</b><small>Emergency Generator <span id="rev">rev 2612181100</span></small></div></div>
+  <div class="tb-cell tb-title"><span class="tb-k">계산서명</span><h1>비상용 예비발전설비 용량 계산서 (테스트)</h1></div>
+  <div class="tb-cell"><span class="tb-k">적용 기준</span><span class="tb-v">KDS 32 20 20 : 2024 (GP법) · KESC 2026 220.3</span></div>
+  <div class="tb-cell"><span class="tb-k">작성일</span><span class="tb-v" id="tb-date"></span></div>
+  <div class="tb-cell tb-act"><button class="hb" onclick="printRep()" title="현재 화면 인쇄"><span class="hi">🖨</span><span class="hl">인쇄</span></button></div>
+</header>
+<div class="tab-bar-actions">
+  <div class="act-grp"><span class="act-k">이동</span>
+    <button class="btn nav-b on" data-p="gen">발전기 용량</button><button class="btn nav-b" data-p="db">기준표</button></div>
+  <div class="act-grp"><span class="act-k">파일</span>
+    <button class="btn" id="b_save">저장 (JSON)</button><button class="btn" id="b_open">열기</button><input type="file" id="b_file" accept=".json" style="display:none"></div>
+  <span class="act-spacer"></span>
+  <div class="act-grp" style="border-right:none;border-left:1px solid var(--app-line)"><button class="btn" onclick="printRep()">현재화면 인쇄</button></div>
+</div>
+<main>
+<section class="pane on" id="p-gen">
+<div class="card inp1" style="grid-column:1/-1"><h2>1. 부하</h2>
+ <div style="overflow-x:auto"><table class="ld" style="min-width:1180px"><thead><tr>
+  <th style="width:76px">PNL명</th><th>부하명</th><th style="width:88px">구분</th><th style="width:128px">종류</th><th style="width:78px">상·전압</th>
+  <th style="width:72px">단위용량<br>[kW]*</th><th style="width:48px">수량</th><th style="width:54px">수용률<br>[%]</th><th style="width:54px">효율</th><th style="width:54px">역률</th>
+  <th style="width:54px">λ</th><th style="width:108px">기동방식</th><th style="width:54px">기동<br>계수 c</th><th style="width:64px">동시기동<br>대수</th><th style="width:64px">동시<br>기동군</th><th style="width:50px"></th></tr></thead><tbody id="ld"></tbody></table></div>
+ <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="b_add">+ 부하</button><button class="btn" id="b_def">예시 (일반 건축물)</button><button class="btn" id="b_clr">전체 지우기</button></div>
+ <div class="note">* UPS는 출력 kVA로 입력합니다. 예비기(교대 운전)는 수량에서 빼세요. · 소방·비상부하의 수용률은 100% 고정, 정전 시 필요부하만 입력값을 씁니다. · 같은 <b>동시 기동군</b> 이름을 쓴 전동기는 함께 기동하는 것으로 봅니다 (예: 스프링클러 + 옥내소화전 펌프). · 예시 부하의 용량·수용률·효율·역률은 가정값입니다.</div>
+</div>
+<div class="inp">
+ <div class="card"><h2>2. 발전기 조건</h2>
+  <div class="grid">
+   <label>공사명</label><input id="g_prj" value=""><span></span>
+   <label>발전기 방식</label><select id="g_mode"><option value="keep">소방전원 보존형 — 화재 시·정전 시 중 큰 값</option><option value="sum">합산형 — 동시 운전 부하 전체</option></select><span></span>
+   <label>전압 (3상)</label><input type="number" id="g_v" value="380"><span class="u">V</span>
+   <label>발전기 역률</label><input type="number" id="g_pf" value="0.8" step="0.01"><span class="u">불분명 시 0.8</span>
+   <label>극수</label><select id="g_pole"><option value="0">4~8극</option><option value="1">10극 이상</option></select><span></span>
+   <label>용량 여유</label><input type="number" id="g_mg" value="0"><span class="u">%</span>
+   <label>표준 용량</label><input id="g_list" value="100,125,150,200,250,300,375,500,625,750,875,1000,1250,1500,2000,2500,3125"><span class="u">kVA</span>
+  </div>
+  <div class="note">표준 용량은 KESC 표 220-22의 kVA 계열입니다. 제조사 정격으로 바꿔 쓸 수 있습니다.</div>
+ </div>
+ <div class="card"><h2>3. 계수</h2>
+  <div class="grid">
+   <label>전동기 입력계수 a</label><select id="g_a"><option value="1.38">고효율 1.38</option><option value="1.45">표준형 1.45</option><option value="ind">전동기별 1 ÷ (효율 × 역률)</option></select><span class="u">kVA/kW</span>
+   <label>전압강하계수 k</label><select id="g_kmode"><option value="tbl">표 220-21 (X″d · 전압강하율)</option><option value="man">직접 입력 (불명확 시 1.07~1.13)</option></select><span></span>
+   <label>X″d / 허용 전압강하</label><div style="display:flex;gap:4px"><select id="g_x"><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option><option selected>25</option></select><select id="g_dv"><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option selected>20</option></select></div><span class="u">% / %</span>
+   <label>k 적용값</label><input type="number" id="g_k" value="1.00" step="0.01"><span></span>
+   <label>UPS 축전지 충전용량</label><input type="number" id="g_chg" value="10"><span class="u">% (6~10)</span>
+   <label>λ 일괄 적용</label><div style="display:flex;gap:4px"><input type="number" id="g_lam" value="2.5" step="0.1"><button class="btn" id="b_lam">전체 적용</button></div><span class="u">고조파 부하</span>
+   <label>차단기 여유율</label><input type="number" id="g_cb" value="1.25" step="0.05"><span class="u">× 정격전류</span>
+  </div>
+  <div class="note">λ 2.5 = 특성을 모를 때 쓰는 가중값 (KESC 표 220-19 비고 2). 기기 종류를 알면 [기준표]의 Wj + 1.0 값을 넣으세요.<br>X″d 25% · 전압강하 20%와 차단기 여유율 1.25는 가정값입니다.</div>
+ </div>
+<div class="card"><h2>4. 발전기실 급·배기 · 배기가스관</h2>
+  <div class="grid">
+   <label>냉각 방식</label><select id="v_cool"><option value="set">라디에이터 일체형 (실내 공기로 냉각)</option><option value="remote">원격 라디에이터</option></select><span></span>
+   <label>장비 사양</label><select id="v_src"><option value="db">DB 자동 (커민스 60Hz 데이터시트)</option><option value="fit">추정식</option></select><span></span>
+  </div>
+  <div class="note" style="margin:6px 0">아래 칸을 비우면 자동값(회색 글씨)을 씁니다. 실제 제조사 데이터시트 값을 넣으면 그 값이 우선합니다.</div>
+  <div class="grid">
+   <label>연소 공기량</label><input type="number" id="v_comb" step="any"><span class="u">m³/min</span>
+   <label>라디에이터 냉각 풍량</label><input type="number" id="v_rad" step="any"><span class="u">m³/min</span>
+   <label>배기가스량 / 온도</label><div style="display:flex;gap:4px"><input type="number" id="v_exh" step="any" title="배기가스량 m³/min (배기 온도 기준)"><input type="number" id="v_ext" step="any" title="배기 온도 ℃"></div><span class="u">m³/min / ℃</span>
+   <label>허용 배압</label><input type="number" id="v_bp" step="any"><span class="u">kPa</span>
+   <label>실내 방열량</label><input type="number" id="v_heat" step="any"><span class="u">kW</span>
+   <label>외형 L / W / H</label><div style="display:flex;gap:4px"><input type="number" id="v_l"><input type="number" id="v_w"><input type="number" id="v_h"></div><span class="u">mm</span>
+   <label>중량 (건조)</label><input type="number" id="v_kg"><span class="u">kg</span>
+  </div>
+  <div class="grid" style="margin-top:10px">
+   <label>외기 / 허용 실온</label><div style="display:flex;gap:4px"><input type="number" id="v_to" value="32"><input type="number" id="v_ti" value="45"></div><span class="u">℃ / ℃</span>
+   <label>급기 루버 풍속</label><input type="number" id="v_vin" value="2.5" step="0.1"><span class="u">m/s (유효면)</span>
+   <label>배기 덕트 풍속</label><input type="number" id="v_vex" value="5" step="0.1"><span class="u">m/s</span>
+   <label>루버 유효 개구율</label><input type="number" id="v_open" value="0.5" step="0.05"><span></span>
+   <label>배기관 길이 / 엘보</label><div style="display:flex;gap:4px"><input type="number" id="v_len" value="15"><input type="number" id="v_elb" value="4"></div><span class="u">m / 개</span>
+   <label>배기관 최대 유속</label><input type="number" id="v_vmax" value="50"><span class="u">m/s</span>
+   <label>소음기 압력손실</label><input type="number" id="v_muf" value="2.5" step="0.1"><span class="u">kPa</span>
+  </div>
+  <h3 style="font-size:12px;margin:12px 0 6px">연료탱크</h3>
+  <div class="grid">
+   <label>연료 소비량 (전부하)</label><input type="number" id="f_lph" step="any"><span class="u">L/h</span>
+   <label>연료 소비율 / 경유 비중</label><div style="display:flex;gap:4px"><input type="number" id="f_b" value="0.17" step="0.005" title="kg/PS·h"><input type="number" id="f_rho" value="0.84" step="0.01" title="kg/L"></div><span class="u">kg/PS·h / kg/L</span>
+   <label>운전 시간 / 부하율</label><div style="display:flex;gap:4px"><input type="number" id="f_h" value="2" step="0.5" title="h"><input type="number" id="f_lf" value="100" title="%"></div><span class="u">h / %</span>
+   <label>여유율</label><input type="number" id="f_mg" value="1.1" step="0.05"><span class="u">× 필요 연료량</span>
+   <label>탱크 표준 용량</label><input id="f_list" value="190,390,490,950,990,1950,2950,4950,9950,19950"><span class="u">L</span>
+  </div>
+  <div class="note">연료 소비량 칸을 비우면 데이터시트 값, 없으면 연료 소비율 × 원동기 출력[PS] ÷ 비중으로 구합니다. 운전 시간 2h, 연료 소비율 0.17 kg/PS·h, 여유율 1.1, 탱크 표준 용량은 가정값입니다. 소방 비상전원 최소 운전시간(20분, 고층 40·60분)과 발주처 요구 시간을 확인해 넣으세요.</div>
+  <div class="note">풍속·개구율·배기관 최대 유속·소음기 손실·외기 온도는 가정값입니다. 덕트와 루버의 정압 손실 합은 제조사 허용 정압(보통 12.7~25.4 mmH₂O) 이하로 기계 설계에서 확인하세요.</div>
+ </div>
+</div>
+<div class="card rep" id="rep"></div>
+</section>
+<section class="pane" id="p-db"><div class="card rep" style="grid-column:1/-1"><h2>기준표 (KESC 2026 220.3)</h2><div id="db"></div></div></section>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), num=id=>parseFloat($(id).value)||0;
+const f=(x,d=2)=>Number.isFinite(x)?x.toFixed(d):'—';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* ---------- 기준표 (KESC 2026 220.3.2 ~ 220.3.3) ---------- */
+const KX=[20,21,22,23,24,25];
+const KT={15:[1.13,1.19,1.25,1.30,1.36,1.42],16:[1.05,1.10,1.16,1.20,1.26,1.31],17:[0.98,1.03,1.07,1.12,1.17,1.22],18:[0.91,0.96,1.00,1.05,1.09,1.14],19:[0.85,0.90,0.94,0.98,1.02,1.07],20:[0.80,0.84,0.88,0.92,0.96,1.00]};
+// [kVA, 4~8극 %, 10극 이상 %]
+const EFF=[[100,86.7],[125,87.6],[150,88.1],[200,88.9],[250,89.5],[300,90.0],[375,90.6],[500,91.3],[625,91.9],[750,92.3,91.7],[875,92.5,92.0],[1000,92.8,92.3],[1250,93.2,92.8],[1500,93.4,93.1],[2000,93.8,93.5],[2500,93.9,93.7],[3125,94.0,93.8]];
+const THD=[['단상전원 공급','80% (3차 이상)',2.5],['Semiconverter','부분 부하 상태에서 2, 3, 4차 이상',2.5],['6펄스 컨버터, 커패시티브 스무딩, 직렬 인덕턴스 없음','80%',2.0],['6펄스 컨버터, 직렬 인덕턴스 3% 초과 스무딩 커패시터 또는 DC drive','40%',1.0],['전류 스무딩용 대용량 인덕터가 있는 6펄스 컨버터','28%',0.8],['12펄스 컨버터','15%',0.5],['AC 전압 조정기','점호각에 따라 변화',0.7]];
+/* 커민스 60Hz 디젤 발전기 데이터시트 값 (Standby). null = 원문에 없음 → 추정식 사용
+   [kWe, 모델, 연소공기 m3/min, 배기가스 m3/min, 배기온도 ℃, 허용배압 kPa, 냉각풍량 m3/min, L, W, H(mm, 개방형), 건조중량 kg, 출처] */
+const GDB=[
+ [40,'C40D6',3.91,null,null,null,93.2,null,null,null,615,'Cummins NAD-5863 (C40 D6)'],
+ [60,'C60D6R',5.94,14.49,529,10.2,112.2,null,null,null,null,'Cummins D-6567 (C60D6R, 외형·중량은 방음형만 있어 제외)'],
+ [100,'C100D6C',9.995,24.9,489,10,218.04,null,null,null,null,'Cummins NAD-6336 (C100D6C)'],
+ [135,'C135D6',null,null,null,null,null,2537,1090,1846,null,'Cummins EMERD-5834 (C135 D6)'],
+ [500,'C500D6E',null,108.9,488,10.2,708,3427,1500,2066,null,'Cummins C500 D6e data sheet (연료 136 L/h: C500 D6 데이터시트)',136],
+ [603,'C600D6',64.6,142.8,502,10.2,null,3934,1468,2179,5630,'Cummins DS76-CPGK (C600 D6)'],
+ [1000,'C1000D6B',null,null,null,null,null,4470,1785,2229,7990,'Cummins QSK38 spec sheet (C1000D6B)'],
+ [3000,'C3000D6E',null,650,null,null,3135,null,null,null,null,'Cummins C3000D6E submittal']];
+/* 추정식 (위 데이터시트 값에서 Claude가 맞춘 근사식, kWe 기준) */
+const lgi=(x,p)=>{let a=p[0],b=p[p.length-1];for(let i=1;i<p.length;i++)if(x<=p[i][0]){a=p[i-1];b=p[i];break;}if(x<=p[0][0]){a=p[0];b=p[1];}
+  const t=(Math.log(x)-Math.log(a[0]))/(Math.log(b[0])-Math.log(a[0]));return a[1]+(b[1]-a[1])*t;};
+const DIMP=[[135,[2537,1090,1846,1635]],[500,[3427,1500,2066,4140]],[603,[3934,1468,2179,5630]],[1000,[4470,1785,2229,7990]],[2000,[6175,2494,3201,17500]]];
+const FIT={comb:k=>0.10*k,exh:k=>0.23*k,ext:()=>500,bp:k=>k>=1500?6.7:10.2,rad:k=>4.63*Math.pow(k,0.814),heat:k=>0.09*k,
+  dim:(k,i)=>Math.max(0,Math.round(lgi(Math.max(k,60),DIMP.map(d=>[d[0],d[1][i]]))/10)*10)};
+const PIPE=[[50,52.7],[65,62.7],[80,78.1],[100,102.3],[125,126.6],[150,151.0],[200,199.9],[250,248.8],[300,297.9],[350,333.4],[400,381.0],[450,431.8],[500,482.6],[550,533.4],[600,584.2]];
+function genSpec(kw,src){const m=src==='db'?GDB.find(d=>d[0]>=kw-1e-9&&d[0]<=kw*1.25):null,o={model:m?m[1]:null,src:m?m[11]:null,f:{}};
+  const pick=(k,i,fb)=>{const dv=m&&m[i]!=null?m[i]:null;o[k]=dv??fb;o.f[k]=dv!=null?'DB':'추정';};
+  pick('comb',2,FIT.comb(kw));pick('exh',3,FIT.exh(kw));pick('ext',4,FIT.ext(kw));pick('bp',5,FIT.bp(kw));pick('rad',6,FIT.rad(kw));
+  pick('l',7,FIT.dim(kw,0));pick('w',8,FIT.dim(kw,1));pick('h',9,FIT.dim(kw,2));pick('kg',10,FIT.dim(kw,3));o.heat=FIT.heat(kw);o.f.heat='추정';
+  [['comb','v_comb'],['rad','v_rad'],['exh','v_exh'],['ext','v_ext'],['bp','v_bp'],['heat','v_heat'],['l','v_l'],['w','v_w'],['h','v_h'],['kg','v_kg']].forEach(([k,id])=>{
+    const e=$(id),d=+o[k];e.placeholder=k==='l'||k==='w'||k==='h'||k==='kg'?String(Math.round(d)):String(+d.toFixed(1));if(e.value.trim()!==''&&isFinite(+e.value)){o[k]=+e.value;o.f[k]='입력';}});
+  return o;}
+const c50=x=>Math.ceil(x*1000/50)*50;
+function vent(kw){const sp=genSpec(kw,$('v_src').value),set=$('v_cool').value==='set',dT=num('v_ti')-num('v_to'),vin=num('v_vin'),vex=num('v_vex'),op=num('v_open');
+  const rho=1.2,cp=1.005,Qv=set?sp.rad:sp.heat*60/(rho*cp*Math.max(dT,0.1)),Qin=Qv+sp.comb,Qex=Qv,dTr=sp.heat*60/(rho*cp*Qin);
+  const Ain=Qin/60/vin,Agr=Ain/op,Aex=Qex/60/vex,Aexg=Aex/op;
+  const rect=A=>{const h=c50(Math.sqrt(A)),w=c50(A/(h/1000));return[w,h];};
+  const T=sp.ext,Qg=sp.exh/60,rg=1.293*273/(273+T),L=num('v_len'),ne=num('v_elb'),muf=num('v_muf'),fr=0.02,Ke=0.5;
+  const pipes=PIPE.map(([a,id])=>{const D=id/1000,v=Qg/(Math.PI*D*D/4),dyn=rg*v*v/2/1000,dp=(fr*L/D+ne*Ke+1)*dyn+muf;return{a,id,v,dp};});
+  const vmax=num('v_vmax')||1e9,pp=pipes.find(p=>p.dp<=sp.bp+1e-9&&p.v<=vmax+1e-9);
+  return{vmax,sp,set,dT,Qv,Qin,Qex,dTr,Ain,Agr,Aex,Aexg,rin:rect(Agr),rex:rect(Aexg),rect,rg,pipes,pp,Qg,L,ne,muf,fr,Ke,vin,vex,op};}
+const ST=[['직입',6],['Y-Δ',2],['리액터 50%',3],['리액터 65%',3.9],['리액터 80%',4.8],['콘돌퍼 50%',1.5],['콘돌퍼 65%',2.535],['콘돌퍼 80%',3.84]];
+const KIND={M:'전동기',V:'전동기 (인버터)',U:'UPS',H:'LED 등 고조파',N:'일반 (전등·전열)'}, CLS={F:'소방',E:'비상',N:'필요'};
+const COLS=['pnl','nm','cls','kd','ph','kw','q','dem','eff','pf','lam','st','c','sq','grp'];
+const DEF=[
+ ['FP-1','스프링클러 주펌프','F','M','3φ 380V',75,1,100,.93,.86,1,'Y-Δ',2,1,'소화'],
+ ['FP-1','옥내소화전 주펌프','F','M','3φ 380V',37,1,100,.92,.86,1,'Y-Δ',2,1,'소화'],
+ ['FF-1','부속실 제연 급기팬','F','M','3φ 380V',15,2,100,.91,.85,1,'Y-Δ',2,1,''],
+ ['FF-1','거실 제연팬','F','M','3φ 380V',22,2,100,.92,.86,1,'Y-Δ',2,1,''],
+ ['L-E','비상조명등·유도등','F','H','1φ 220V',5,1,100,.9,.95,2.5,'직입',6,1,''],
+ ['L-E','방재실·중앙감시반','F','N','1φ 220V',5,1,100,.9,.95,1,'직입',6,1,''],
+ ['UPS-1','UPS (방재·통신)','F','U','3φ 380V',20,1,100,.92,.9,2.5,'직입',6,1,''],
+ ['EV-E','비상용승강기','E','V','3φ 380V',15,1,100,.9,.85,2.5,'직입',6,1,''],
+ ['EV-P','승객용승강기','N','V','3φ 380V',15,2,60,.9,.85,2.5,'직입',6,1,''],
+ ['P-B','배수펌프','N','M','3φ 380V',5.5,4,50,.88,.84,1,'직입',6,1,''],
+ ['P-B','급수펌프','N','V','3φ 380V',11,2,60,.9,.85,2.5,'직입',6,1,''],
+ ['AC-1','항온항습기','N','M','3φ 380V',15,2,80,.91,.85,1,'직입',6,1,''],
+ ['L-N','공용 전등 (LED)','N','H','1φ 220V',20,1,80,.9,.95,2.5,'직입',6,1,''],
+ ['L-N','공용 전열','N','N','1φ 220V',20,1,50,.9,.95,1,'직입',6,1,'']];
+const opt=(o,v)=>o.map(([k,t])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(t)}</option>`).join('');
+function addRow(r,after){
+  const v=Object.fromEntries(COLS.map((k,i)=>[k,r[i]]));
+  const tr=document.createElement('tr');
+  const t=(k,w='')=>`<td><input data-k="${k}" value="${esc(v[k])}"${w}></td>`, n=(k,s='any')=>`<td><input type="number" data-k="${k}" step="${s}" min="0" value="${esc(v[k])}"></td>`;
+  tr.innerHTML=t('pnl')+t('nm')+`<td><select data-k="cls">${opt([['F','소방부하'],['E','비상부하'],['N','필요부하']],v.cls)}</select></td><td><select data-k="kd">${opt(Object.entries(KIND),v.kd)}</select></td>
+  <td><select data-k="ph">${opt([['3φ 380V','3φ 380V'],['1φ 220V','1φ 220V']],v.ph)}</select></td>`+n('kw')+n('q','1')+n('dem')+n('eff')+n('pf')+n('lam')+
+  `<td><select data-k="st">${opt(ST.map(s=>[s[0],s[0]]),v.st)}</select></td>`+n('c')+n('sq','1')+t('grp')+
+  `<td style="white-space:nowrap"><button class="btn" data-a="cp" title="복사" style="padding:0 4px">⧉</button><button class="btn" data-a="rm" title="삭제" style="padding:0 5px">×</button></td>`;
+  const q=k=>tr.querySelector(`[data-k=${k}]`);
+  tr.sync=()=>{const m=q('kd').value==='M',h='VUH'.includes(q('kd').value);
+    ['st','c','sq','grp'].forEach(k=>q(k).disabled=!m); q('lam').disabled=!h; q('dem').disabled=q('cls').value!=='N';};
+  q('st').onchange=()=>{q('c').value=ST.find(s=>s[0]===q('st').value)[1];};
+  q('kd').onchange=()=>{if('VUH'.includes(q('kd').value))q('lam').value=$('g_lam').value;};
+  tr.querySelector('[data-a=rm]').onclick=()=>{tr.remove();calc();};
+  tr.querySelector('[data-a=cp]').onclick=()=>{addRow(rowVals(tr),tr);calc();};
+  tr.sync(); after?after.after(tr):$('ld').appendChild(tr);
+}
+const rowVals=tr=>COLS.map(k=>tr.querySelector(`[data-k=${k}]`).value);
+function loads(){return [...$('ld').rows].map((tr,i)=>{tr.sync();const o=Object.fromEntries(rowVals(tr).map((v,j)=>[COLS[j],v]));
+  ['kw','q','dem','eff','pf','lam','c','sq'].forEach(k=>o[k]=parseFloat(o[k])||0);
+  o.i=i;o.D=o.cls==='N'?o.dem/100:1;o.sq=Math.min(o.sq,o.q);o.grp=o.grp.trim();
+  o.bad=o.kw*o.q>0&&(!(o.eff>0&&o.eff<=1)||!(o.pf>0&&o.pf<=1)||('VUH'.includes(o.kd)&&o.lam<1)||(o.kd==='M'&&o.c<1));
+  return o;}).filter(o=>o.kw*o.q>0);}
+/* ---------- 계산 ---------- */
+const aOf=(r,A)=>A==='ind'?1/(r.eff*r.pf):+A;
+function inKVA(r,chg){ // 식 220-15 ~ 220-18 (수용률 포함)
+  const b=r.kw*r.q*r.D;
+  if(r.kd==='U')return b/r.eff*r.lam+b*chg;
+  return b/(r.eff*r.pf)*(r.kd==='N'?1:r.lam);
+}
+const inKW=(r,chg)=>{const b=r.kw*r.q*r.D;return r.kd==='U'?b*r.pf/r.eff+b*chg:b/r.eff;};
+function calcCase(rows,P){
+  const sum=(k)=>rows.filter(r=>r.kd===k).reduce((s,r)=>s+inKVA(r,P.chg),0);
+  const c={rows,n:sum('N'),u:sum('U'),v:sum('V'),h:sum('H')}; c.sp=c.n+c.u+c.v+c.h;
+  const m=rows.filter(r=>r.kd==='M'), run=r=>r.kw*r.q*r.D;
+  c.pm=m.reduce((s,r)=>s+run(r),0); const runA=m.reduce((s,r)=>s+run(r)*aOf(r,P.a),0);
+  const g=new Map(); m.forEach(r=>{if(r.sq<=0)return;const k=r.grp?'g:'+r.grp:'r:'+r.i;if(!g.has(k))g.set(k,[]);g.get(k).push(r);});
+  c.cand=[...g.values()].map(G=>{
+    const pl=G.reduce((s,r)=>s+r.kw*r.sq,0), plA=G.reduce((s,r)=>s+r.kw*r.sq*aOf(r,P.a),0), cc=Math.max(...G.map(r=>r.c));
+    const inG=new Set(G); let rest=0,restA=0;
+    m.forEach(r=>{const x=inG.has(r)?Math.max(0,run(r)-r.kw*r.sq):run(r);rest+=x;restA+=x*aOf(r,P.a);});
+    return{nm:G.map(r=>r.nm).join(' + '),pl,plA,c:cc,mix:new Set(G.map(r=>r.c)).size>1,rest,restA,start:plA*cc,br:c.sp+restA+plA*cc};});
+  c.L=c.cand.reduce((b,x)=>!b||x.br>b.br+1e-9?x:b,null);                       // GP가 최대가 되는 기동 (안전측)
+  c.S=c.cand.reduce((b,x)=>!b||x.start>b.start+1e-9?x:b,null);                 // 기동용량이 최대인 전동기(군)
+  c.gp=(c.L?c.L.br:c.sp+runA)*P.k; c.run=c.sp+runA;
+  c.kw=rows.reduce((s,r)=>s+inKW(r,P.chg),0); c.kwS=c.kw/P.pf;
+  c.req=Math.max(c.gp,c.run,c.kwS); return c;
+}
+const pick=(l,x)=>l.find(v=>v>=x-1e-9);
+const AT=[100,125,150,175,200,225,250,300,350,400,500,630,800], ACB=[1000,1250,1600,2000,2500,3200,4000,5000,6300];
+function genEff(kva,p){const t=EFF.filter(e=>p?e[2]:true),e=t.find(e=>e[0]===kva);if(e)return{v:e[1+p],ex:true};
+  let b=t[0];t.forEach(x=>{if(x[0]<=kva)b=x;});return{v:b[1+p],ex:false,at:b[0]};}
+const D=x=>`<div class="eq">\\[${x}\\]</div>`, U=u=>`\\,\\mathrm{${u}}`, TX=t=>`\\text{${t}}`;
+let REP='',LAST=null;
+function TS(el){const MJ=window.MathJax;if(!MJ||!MJ.typesetPromise)return;try{MJ.typesetClear&&MJ.typesetClear([el]);}catch(e){}MJ.typesetPromise([el]).catch(()=>{});}
+function motorTbl(rows){const m=rows.filter(r=>r.kd==='M');if(!m.length)return '<div class="note">해당 부하 없음</div>';
+  return `<table><tr><th>PNL명</th><th>부하명</th><th>구분</th><th>상·전압</th><th>단위용량<br>[kW]</th><th>수량</th><th>수용률<br>[%]</th><th>기동방식<br>(기동계수)</th><th>용량<br>[kW]</th></tr>
+  ${m.map(r=>`<tr><td>${esc(r.pnl)}</td><td>${esc(r.nm)}</td><td>${CLS[r.cls]}</td><td>${r.ph}</td><td class="n">${r.kw}</td><td class="n">${r.q}</td><td class="n">${f(r.D*100,0)}</td><td>${r.st} (${+r.c.toFixed(2)})</td><td class="n">${f(r.kw*r.q*r.D,1)}</td></tr>`).join('')}
+  <tr><th colspan="8">합계</th><td class="n"><b>${f(m.reduce((s,r)=>s+r.kw*r.q*r.D,0),1)}</b></td></tr></table>`;}
+function etcTbl(rows,chg){const m=rows.filter(r=>r.kd!=='M');if(!m.length)return '<div class="note">해당 부하 없음</div>';
+  return `<table><tr><th>PNL명</th><th>부하명</th><th>구분</th><th>상·전압</th><th>단위용량<br>[kW]</th><th>수량</th><th>수용률<br>[%]</th><th>효율</th><th>역률</th><th>λ</th><th>입력용량<br>[kVA]</th></tr>
+  ${m.map(r=>`<tr><td>${esc(r.pnl)}</td><td>${esc(r.nm)}${r.kd==='V'?' (인버터)':''}</td><td>${CLS[r.cls]}</td><td>${r.ph}</td><td class="n">${r.kw}${r.kd==='U'?' kVA':''}</td><td class="n">${r.q}</td><td class="n">${f(r.D*100,0)}</td><td class="n">${r.eff}</td><td class="n">${r.kd==='U'?'—':r.pf}</td><td class="n">${r.kd==='N'?'—':r.lam}</td><td class="n">${f(inKVA(r,chg),2)}</td></tr>`).join('')}
+  <tr><th colspan="10">합계</th><td class="n"><b>${f(m.reduce((s,r)=>s+inKVA(r,chg),0),2)}</b></td></tr></table>`;}
+function gpEq(nm,c,P){
+  const L=c.L,ind=P.a==='ind',aR=L&&L.rest>0?L.restA/L.rest:0,aL=L?L.plA/L.pl:0;
+  if(!L)return D(`GP_{${TX(nm)}} = \\Sigma P \\times k = ${f(c.sp,2)} \\times ${f(P.k,2)} = ${f(c.gp,1)}${U('kVA')}`);
+  return D(`GP_{${TX(nm)}} = \\left[${f(c.sp,2)} + ${f(L.rest,1)} \\times ${f(ind?aR:+P.a,ind?3:2)} + (${f(L.pl,1)} \\times ${f(ind?aL:+P.a,ind?3:2)} \\times ${+L.c.toFixed(2)})\\right] \\times ${f(P.k,2)} = ${f(c.gp,1)}${U('kVA')}`)+
+  `<div class="note">PL = ${esc(L.nm)} ${f(L.pl,1)}kW, c = ${+L.c.toFixed(2)}${L.mix?' (기동방식이 달라 큰 쪽 적용)':''}${c.S!==L?`<br>기동용량(PL×a×c)만 보면 ${esc(c.S.nm)}이(가) 최대(${f(c.S.start,1)}kVA)이지만, 그때의 GP는 ${f(c.S.br*P.k,1)}kVA로 더 작아 GP가 최대인 조건을 적용(안전측).`:''}</div>`;
+}
+function calc(){
+  const tbl=$('g_kmode').value==='tbl';$('g_x').disabled=$('g_dv').disabled=!tbl;$('g_k').readOnly=tbl;
+  const x=+$('g_x').value,dv=+$('g_dv').value; if(tbl)$('g_k').value=KT[dv][KX.indexOf(x)].toFixed(2);
+  const P={a:$('g_a').value,k:num('g_k'),chg:num('g_chg')/100,pf:num('g_pf')},all=loads(),bad=all.filter(r=>r.bad);
+  save();
+  const fail=m=>{REP='';LAST=null;$('rep').innerHTML=`<h2>계산서</h2><p class="err">${m}</p>`;};
+  if(!all.length)return fail('부하를 입력하세요.');
+  if(bad.length)return fail('입력값 확인: '+bad.map(r=>esc(r.nm)).join(', ')+' — 효율·역률은 0 초과 1 이하, λ와 기동계수는 1 이상이어야 합니다.');
+  if(!(P.k>0&&P.pf>0&&P.pf<=1&&num('g_v')>0&&num('g_cb')>=1))return fail('발전기 조건 확인: k·전압은 0 초과, 역률은 0 초과 1 이하, 차단기 여유율은 1 이상이어야 합니다.');
+  const sum=$('g_mode').value==='sum',mg=1+num('g_mg')/100;
+  const fire=all.filter(r=>r.cls!=='N'),out=all.filter(r=>r.cls!=='F');
+  const C=[['화재 시',calcCase(fire,P)],['정전 시',calcCase(out,P)]]; if(sum)C.push(['합산',calcCase(all,P)]);
+  const gov=sum?C[2]:(C[0][1].req>=C[1][1].req?C[0]:C[1]), need=gov[1].req*mg;
+  const list=$('g_list').value.split(/[,\s]+/).map(Number).filter(v=>v>0).sort((a,b)=>a-b),G=pick(list,need);
+  const V=num('g_v'),pole=+$('g_pole').value;
+  LAST={C:C.map(c=>({nm:c[0],...c[1],rows:undefined})),need,G};
+  let tail;
+  if(!G)tail=`<p class="err">필요 용량 ${f(need,1)}kVA가 표준 용량 목록을 넘습니다. 병렬 운전 또는 부하 조정을 검토하세요.</p>`;
+  else{
+    const ef=genEff(G,pole),PS=G*P.pf/(ef.v/100)/.736,I=G*1000/(Math.sqrt(3)*V),Ib=I*num('g_cb'),lv=V<=1000;
+    const at=pick([...AT,...ACB],Ib),cb=at?(at>800?`ACB ${at}A`:`MCCB ${at}AT`):'6300A 초과 — 별도 검토',Sst=gov[1].L?Math.max(...gov[1].cand.map(c=>c.start)):0,vd=x/100*Sst/(G+x/100*Sst)*100;
+    Object.assign(LAST,{PS,I,at,vd,eff:ef.v});
+    tail=`<p class="sel">→ 발전기 선정: ${G}kVA / ${f(G*P.pf,0)}kW, 3φ ${V}V 60Hz, 역률 ${P.pf} (필요 용량 대비 여유 ${f((G/need-1)*100,1)}%)</p>
+    ${tbl&&Sst?D(`\\Delta V = \\frac{X''_d \\times S_{st}}{GP + X''_d \\times S_{st}} = \\frac{${x/100} \\times ${f(Sst,1)}}{${G} + ${x/100} \\times ${f(Sst,1)}} = ${f(vd,1)}${U('\\%')} \\;${vd<=dv+1e-9?'\\le':'>'}\\; ${dv}${U('\\%')}`)+`<div class="note">선정 용량에서 최대 기동용량 ${f(Sst,1)}kVA 투입 시 순시 전압강하 (참고 — k 계수의 원식에서 역산)</div>`:''}
+    <h3>6. 원동기 출력</h3>
+    ${D(`P_{E} \\ge \\frac{GP \\times \\cos\\theta_g}{\\eta_g} \\times \\frac{1}{0.736} = \\frac{${G} \\times ${P.pf}}{${(ef.v/100).toFixed(3)}} \\times \\frac{1}{0.736} = ${f(PS,0)}${U('PS')}\\ (${f(PS*.736,0)}${U('kW')})`)}
+    <div class="note">발전기 효율 ${ef.v}% : KESC 표 220-22 ${pole?'10극 이상':'4~8극'}${ef.ex?'':` <span class="tag warn">표에 없는 용량 — ${ef.at}kVA 값 적용</span>`}. 표고·주위온도에 따른 엔진 출력 보정은 제조사 사양으로 확인.</div>
+    <h3>7. 정격전류 · 주차단기</h3>
+    ${D(`I_n = \\frac{${G} \\times 1000}{\\sqrt{3} \\times ${V}} = ${f(I,1)}${U('A')}${lv?`, \\qquad I_n \\times ${num('g_cb')} = ${f(Ib,1)}${U('A')} \\;\\Rightarrow\\; ${TX(cb)}`:''}`)}
+    ${tbl?D(`I_s'' = \\frac{I_n}{X''_d} = \\frac{${f(I,1)}}{${x/100}} = ${f(I/(x/100)/1000,2)}${U('kA')}`):''}
+    <div class="note">${lv?`차단기 정격은 정격전류 × ${num('g_cb')} 기준(800A 초과는 ACB). 장시간 트립 설정은 발전기 정격전류에 맞춥니다.`:'고압 발전기는 VCB를 따로 선정하세요.'}${tbl?' I″s는 발전기 단자 3상 단락 초기 대칭전류(전동기 기여 제외).':''}</div>`;
+    const kw=G*P.pf,Vt=vent(kw),sp=Vt.sp,fl=k=>sp.f[k]==='DB'?'':` <span class="tag ${sp.f[k]==='입력'?'':'warn'}">${sp.f[k]}</span>`,mm=(a)=>a.map(x=>f(x,0)).join(' × ');
+    const Fu=(()=>{const e=$('f_lph'),b=num('f_b'),rho=num('f_rho')||0.84,calcq=b*PS/rho,dbq=sp.model?(GDB.find(d=>d[1]===sp.model)||[])[12]:null;
+      let q,src;if(e.value.trim()!==''&&isFinite(+e.value)){q=+e.value;src='in';}else if(dbq){q=dbq;src='db';}else{q=calcq;src='calc';}e.placeholder=f(dbq||calcq,1);
+      const h=num('f_h'),lf=num('f_lf')||100,mg=num('f_mg')||1,V=q*lf/100*h*mg,T=pick($('f_list').value.split(/[,\s]+/).map(Number).filter(v=>v>0).sort((a,b)=>a-b),V);return{q,src,b,rho,h,lf,mg,V,T};})();
+    LAST.fuel={q:Fu.q,src:Fu.src,V:Fu.V,T:Fu.T};
+    LAST.vent={model:sp.model,Qin:Vt.Qin,Qex:Vt.Qex,Ain:Vt.Ain,Agr:Vt.Agr,Aex:Vt.Aex,pipe:Vt.pp&&Vt.pp.a,dp:Vt.pp&&Vt.pp.dp,v:Vt.pp&&Vt.pp.v,dTr:Vt.dTr};
+    tail+=`<div class="kec-pagebreak"></div><h3>8. 발전기실 급기 · 배기 · 배기가스관 (참고)</h3>
+    <table><tr><th style="width:30%">기준 장비</th><td colspan="2">${sp.model?`커민스 ${sp.model} (60Hz, Standby) — ${esc(sp.src)}`:`${f(kw,0)}kWe 추정식 (커민스 60Hz 데이터시트 값으로 맞춘 근사식)`} · ${Vt.set?'라디에이터 일체형':'원격 라디에이터'}</td></tr>
+    <tr><th>외형 L × W × H (개방형)</th><td>${f(sp.l,0)} × ${f(sp.w,0)} × ${f(sp.h,0)} mm${fl('l')}</td><td>중량 ${f(sp.kg,0)} kg${fl('kg')}</td></tr>
+    <tr><th>연소 공기량</th><td>${f(sp.comb,1)} m³/min${fl('comb')}</td><td>라디에이터 냉각 풍량 ${f(sp.rad,0)} m³/min${fl('rad')}</td></tr>
+    <tr><th>배기가스량 / 온도</th><td>${f(sp.exh,1)} m³/min${fl('exh')} / ${f(sp.ext,0)} ℃${fl('ext')}</td><td>허용 배압 ${f(sp.bp,1)} kPa${fl('bp')}</td></tr>
+    <tr><th>실내 방열량</th><td colspan="2">${f(sp.heat,1)} kW${fl('heat')} (엔진·발전기에서 실내로 나오는 열)</td></tr></table>
+    <div class="note">'추정' 표시 값은 데이터시트 값이 아닙니다. 선정 모델의 제조사 데이터시트 값으로 바꿔 넣으세요.</div>
+    ${Vt.set?D(`Q_{${TX('배기')}} = Q_{${TX('라디에이터')}} = ${f(Vt.Qex,0)}${U('m^3/min')}, \\qquad Q_{${TX('급기')}} = Q_{${TX('라디에이터')}} + Q_{${TX('연소')}} = ${f(sp.rad,0)} + ${f(sp.comb,1)} = ${f(Vt.Qin,0)}${U('m^3/min')}`)
+      +D(`\\Delta T_{${TX('실')}} = \\frac{H \\times 60}{\\rho\\, c_p\\, Q_{${TX('급기')}}} = \\frac{${f(sp.heat,1)} \\times 60}{1.2 \\times 1.005 \\times ${f(Vt.Qin,0)}} = ${f(Vt.dTr,1)}^{\\circ}\\mathrm{C} \\;${Vt.dTr<=Vt.dT+1e-9?'\\le':'>'}\\; ${f(Vt.dT,0)}^{\\circ}\\mathrm{C}`)
+      :D(`Q_{${TX('환기')}} = \\frac{H \\times 60}{\\rho\\, c_p\\, \\Delta T} = \\frac{${f(sp.heat,1)} \\times 60}{1.2 \\times 1.005 \\times ${f(Vt.dT,0)}} = ${f(Vt.Qv,0)}${U('m^3/min')}, \\qquad Q_{${TX('급기')}} = Q_{${TX('환기')}} + Q_{${TX('연소')}} = ${f(Vt.Qin,0)}${U('m^3/min')}`)}
+    <table><tr><th>구분</th><th>풍량 [m³/min]</th><th>풍속 [m/s]</th><th>유효 면적 [m²]</th><th>루버 전면적 [m²]<br>(개구율 ${Vt.op})</th><th>크기 예 W × H [mm]</th></tr>
+    <tr><td>급기 (루버·덕트)</td><td class="n">${f(Vt.Qin,0)}</td><td class="n">${f(Vt.vin,1)}</td><td class="n">${f(Vt.Ain,2)}</td><td class="n">${f(Vt.Agr,2)}</td><td class="n">${mm(Vt.rin)}</td></tr>
+    <tr><td>배기 (${Vt.set?'라디에이터 덕트':'환기 덕트'})</td><td class="n">${f(Vt.Qex,0)}</td><td class="n">${f(Vt.vex,1)}</td><td class="n">${f(Vt.Aex,2)}</td><td class="n">${f(Vt.Aexg,2)}</td><td class="n">${mm(Vt.rex)}</td></tr></table>
+    <div class="note">유효 면적 = 풍량 ÷ 풍속, 루버 전면적 = 유효 면적 ÷ 개구율. 크기 예는 루버 전면적을 정사각형에 가깝게 50mm 단위로 올린 값입니다.${Vt.set?' 라디에이터 배기 덕트는 라디에이터 코어 면적 이상으로 하고, 덕트 플랜지 연결은 제조사 외형도로 확인하세요.':''}</div>
+    ${D(`\\rho_g = 1.293 \\times \\frac{273}{273 + ${f(sp.ext,0)}} = ${f(Vt.rg,3)}${U('kg/m^3')}, \\qquad \\Delta P = \\left(f\\frac{L}{D} + n K_e + 1\\right)\\frac{\\rho_g v^2}{2} + \\Delta P_{${TX('소음기')}} \\le ${f(sp.bp,1)}${U('kPa')}`)}
+    <table><tr><th>배기관 호칭</th><th>내경 [mm]</th><th>유속 [m/s]</th><th>배압 [kPa]</th><th>판정</th></tr>
+    ${Vt.pipes.filter((p,i)=>p.v<120&&(!Vt.pp||i<=Vt.pipes.indexOf(Vt.pp)+2)).map(p=>`<tr${Vt.pp&&p.a===Vt.pp.a?' class="hl"':''}><td>${p.a}A</td><td class="n">${f(p.id,1)}</td><td class="n">${f(p.v,1)}</td><td class="n">${f(p.dp,2)}</td><td>${p.dp>sp.bp+1e-9?'배압 초과':p.v>Vt.vmax+1e-9?'유속 초과':'적합'}</td></tr>`).join('')}</table>
+    <div class="note">배기가스량 ${f(sp.exh,1)} m³/min(배기 온도 기준), 관 길이 ${Vt.L} m, 엘보 ${Vt.ne}개(K = ${Vt.Ke}), 마찰계수 f = ${Vt.fr}, 소음기 손실 ${Vt.muf} kPa, 최대 유속 ${Vt.vmax} m/s. 배압과 유속을 모두 만족하는 가장 작은 관을 고릅니다. 내경은 Sch40 강관 근사값이며 f·K·소음기 손실은 가정값입니다.</div>
+    <p class="sel">→ 급기 유효 ${f(Vt.Ain,2)} m² (루버 ${f(Vt.Agr,2)} m²), 배기 유효 ${f(Vt.Aex,2)} m² (루버 ${f(Vt.Aexg,2)} m²), 배기가스관 ${Vt.pp?`${Vt.pp.a}A (배압 ${f(Vt.pp.dp,2)} kPa)`:'<span class="err">표의 최대 관경으로도 허용 배압 또는 유속 초과 — 관 길이·소음기 재검토</span>'}</p>
+    <h3>9. 연료탱크</h3>
+    ${D(Fu.src==='calc'?`q = \\frac{b \\times P_E}{\\rho_f} = \\frac{${Fu.b} \\times ${f(PS,0)}}{${Fu.rho}} = ${f(Fu.q,1)}${U('L/h')}`:`q = ${f(Fu.q,1)}${U('L/h')}\\ (${TX(Fu.src==='db'?'데이터시트 '+sp.model:'입력값')})`)}
+    ${D(`V = q \\times \\frac{${TX('부하율')}}{100} \\times t \\times ${TX('여유율')} = ${f(Fu.q,1)} \\times ${f(Fu.lf/100,2)} \\times ${Fu.h} \\times ${Fu.mg} = ${f(Fu.V,0)}${U('L')} \\;\\Rightarrow\\; ${Fu.T?Fu.T+U('L'):TX('목록 초과')}`)}
+    <table><tr><th style="width:30%">소방 최소 (20분 / 40분 / 60분)</th><td>${[20,40,60].map(m=>f(Fu.q*m/60,0)+' L').join(' / ')} (전부하 기준)</td></tr>
+    <tr><th>위험물 구분 (경유, 지정수량 1,000 L)</th><td>${Fu.T==null?'—':Fu.T<200?'지정수량 1/5 미만 — 위험물 규제 대상 아님':Fu.T<1000?'소량위험물 (지정수량 1/5 이상 ~ 미만) — 시·도 조례 기준 (방유턱, 표지 등)':`지정수량 ${f(Fu.T/1000,1)}배 — 위험물 저장·취급소 허가 대상. 일일탱크(지정수량 미만)와 주탱크로 나누는 방안 검토`}</td></tr></table>
+    <div class="note">경유 지정수량 1,000 L(제2석유류 비수용성)와 소량위험물 기준은 위험물안전관리법 시행령과 시·도 조례를 따릅니다(확인 필요). 탱크 용량은 연료량에 넣을 수 없는 바닥 잔량을 고려해 제조사와 확인하세요.</div>
+    <p class="sel">→ 연료 ${f(Fu.V,0)} L 필요 (${f(Fu.q,1)} L/h × ${Fu.h} h) ⇒ 탱크 ${Fu.T?Fu.T.toLocaleString()+' L':'목록 초과 — 직접 지정'}</p></p>`;
+  }
+  const col=(fn,d=2)=>C.map(c=>`<td class="n">${f(fn(c[1]),d)}</td>`).join('');
+  const R=(t,fn,d)=>`<tr><td>${t}</td>${col(fn,d)}</tr>`;
+  const hl=c=>{const m=c.req;return m===c.gp?'GP':m===c.run?'운전 부하':'유효전력';};
+  $('rep').innerHTML=`<h2>비상용 예비발전설비 용량 계산서</h2>
+  <h3>1. 설계 조건</h3>
+  <table>${$('g_prj').value.trim()?`<tr><th style="width:24%">공사명</th><td>${esc($('g_prj').value)}</td></tr>`:''}
+  <tr><th style="width:24%">적용 기준</th><td>KDS 32 20 20 : 2024 (GP법), KESC 2026 220.3.2 · 220.3.3</td></tr>
+  <tr><th>발전기 방식</th><td>${sum?'합산형 — 동시에 운전될 수 있는 모든 부하의 합계 기준':'소방전원 보존형 — 화재 시 부하와 정전 시 부하 중 큰 쪽 기준'}</td></tr>
+  <tr><th>계수</th><td>a = ${P.a==='ind'?'전동기별 1 ÷ (효율 × 역률)':P.a} · k = ${f(P.k,2)} (${tbl?`X″d ${x}%, 허용 전압강하 ${dv}%`:'직접 입력'}) · UPS 충전용량 ${f(P.chg*100,0)}%</td></tr>
+  <tr><th>수용률</th><td>소방·비상부하 100%, 정전 시 필요부하는 설계값</td></tr></table>
+  <h3>2. 화재 시 부하 (소방부하 + 비상부하)</h3>
+  <div class="note">가. 전동기 부하</div>${motorTbl(fire)}<div class="note">나. 전동기 이외의 부하 (인버터 전동기 포함)</div>${etcTbl(fire,P.chg)}
+  <h3>3. 정전 시 부하 (정전 시 필요부하 + 비상부하)</h3>
+  <div class="note">가. 전동기 부하</div>${motorTbl(out)}<div class="note">나. 전동기 이외의 부하 (인버터 전동기 포함)</div>${etcTbl(out,P.chg)}
+  <h3>4. 부하 집계표</h3>
+  <table><tr><th>구분</th>${C.map(c=>`<th>${c[0]}</th>`).join('')}</tr>
+  ${R('1. 전동기 이외 부하 입력용량 합계 ΣP [kVA]',c=>c.sp)}${R('&nbsp;&nbsp;가. 고조파 발생부하 제외',c=>c.n)}${R('&nbsp;&nbsp;나. ① UPS',c=>c.u)}${R('&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;② 인버터 제어 전동기',c=>c.v)}${R('&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;③ LED 등 고조파 발생부하',c=>c.h)}
+  ${R('2. 전동기 부하용량 합계 ΣPm [kW]',c=>c.pm,1)}${R('3. 최대 기동 전동기(군) PL [kW]',c=>c.L?c.L.pl:0,1)}</table>
+  <h3>5. 발전기 용량</h3>
+  ${D(`GP \\ge \\left[\\Sigma P + (\\Sigma P_m - P_L) \\times a + (P_L \\times a \\times c)\\right] \\times k`)}
+  ${C.map(c=>gpEq(c[0],c[1],P)).join('')}
+  <table><tr><th>용량 조건 [kVA]</th>${C.map(c=>`<th>${c[0]}</th>`).join('')}</tr>
+  ${R('① GP (기동 조건)',c=>c.gp,1)}${R('② 운전 부하 합계 ΣP + ΣPm × a',c=>c.run,1)}${R('③ 유효전력 ÷ 발전기 역률',c=>c.kwS,1)}
+  <tr class="hl">${'<td>필요 용량 (①~③ 중 최대)</td>'}${C.map(c=>`<td class="n">${f(c[1].req,1)} <span class="note">(${hl(c[1])})</span></td>`).join('')}</tr></table>
+  ${D(`GP_{${TX('필요')}} = ${f(gov[1].req,1)}${mg!==1?` \\times ${f(mg,2)} = ${f(need,1)}`:''}${U('kVA')}\\ (${TX(gov[0]+' 기준')}) \\;\\Rightarrow\\; ${G?G+U('kVA'):TX('목록 초과')}`)}
+  ${tail}`;
+  REP=$('rep').innerHTML; TS($('rep'));
+}
+/* ---------- 인쇄 (KEC_print.html + print_engine_cc.js) ---------- */
+function printRep(){
+  if(document.querySelector('.nav-b.on').dataset.p==='db'){window.print();return;}
+  if(!REP){alert('입력값을 먼저 확인해 주세요.');return;}
+  const box=document.createElement('div');box.innerHTML=REP;
+  box.querySelectorAll('.scr,h2').forEach(e=>e.remove());
+  box.querySelectorAll('th,td').forEach(e=>{e.style.padding='4px 5px';e.style.lineHeight='1.4';});
+  box.querySelectorAll('tr.hl td').forEach(e=>e.style.fontWeight='700');
+  box.querySelectorAll('td.n').forEach(e=>e.style.textAlign='right');
+  box.querySelectorAll('h3').forEach(e=>e.style.margin='12px 0 5px');
+  box.querySelectorAll('.eq').forEach(e=>e.style.margin='4px 0');
+  box.querySelectorAll('.sel').forEach(e=>{e.style.margin='6px 0';e.style.fontWeight='700';});
+  box.querySelectorAll('.note').forEach(e=>{e.style.margin='4px 0';e.style.fontSize='10px';});
+  const title='비상용 예비발전설비 용량 계산서';
+  const data={tabNo:1,orientation:'portrait',title:'KEC-GEN  —  '+title,subtitle:'',date:$('tb-date').textContent,fileTitle:title,html:box.innerHTML};
+  try{sessionStorage.setItem('kec_print_data',JSON.stringify(data));}catch(e){window.print();return;}
+  const w=window.open('KEC_print.html?tab=1','_blank','width=1000,height=800');
+  if(!w)alert('새 창이 차단되었습니다. 팝업 차단을 해제해 주세요. (KEC_print.html이 같은 폴더에 있어야 합니다)');
+}
+/* ---------- 저장·열기 ---------- */
+const IDS=['f_lph','f_b','f_rho','f_h','f_lf','f_mg','f_list','v_vmax','v_cool','v_src','v_comb','v_rad','v_exh','v_ext','v_bp','v_heat','v_l','v_w','v_h','v_kg','v_to','v_ti','v_vin','v_vex','v_open','v_len','v_elb','v_muf','g_prj','g_mode','g_v','g_pf','g_pole','g_mg','g_list','g_a','g_kmode','g_x','g_dv','g_k','g_chg','g_lam','g_cb'],KEY='kec_gen_v1';
+const state=()=>({app:'KEC-GEN',ver:1,cond:Object.fromEntries(IDS.map(i=>[i,$(i).value])),loads:[...$('ld').rows].map(rowVals)});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state()));}catch(e){}}
+function load(s){if(!s||s.app!=='KEC-GEN'||!Array.isArray(s.loads))return false;
+  IDS.forEach(i=>{if(s.cond&&s.cond[i]!=null)$(i).value=s.cond[i];});$('ld').innerHTML='';s.loads.forEach(r=>addRow(r));return true;}
+function dbView(){
+  const st=EFF.map(e=>`<tr><td class="n">${e[0]}</td><td class="n">${e[0]*.8}</td><td class="n">${f(e[1],1)}</td><td class="n">${e[2]?f(e[2],1):'—'}</td></tr>`).join('');
+  $('db').innerHTML=`<h3>THD 가중값 λ (표 220-19)</h3><table><tr><th>대표적인 기기</th><th>대표적인 THD</th><th>가중계수 Wj</th><th>λ = Wj + 1.0</th></tr>${THD.map(t=>`<tr><td>${t[0]}</td><td>${t[1]}</td><td class="n">${f(t[2],1)}</td><td class="n">${f(t[2]+1,1)}</td></tr>`).join('')}</table>
+  <div class="note">비고 1: 계산식에는 Wj에 1.0을 더한 값을 적용. 비고 2: 특성을 모르면 가중값 2.5, 고조파 저감장치를 시설하면 조정 가능. 이 계산서는 비고 2의 2.5를 λ 값 자체로 해석했습니다 (표 제목이 'THD 가중값 λ'). 검토 기관 확인 필요.</div>
+  <h3>기동계수 c (표 220-20)</h3><table><tr>${ST.map(s=>`<th>${s[0]}</th>`).join('')}</tr><tr>${ST.map(s=>`<td class="n">${+s[1].toFixed(2)}</td>`).join('')}</tr></table>
+  <div class="note">범위: 직입 5~7, Y-Δ 2~3. 콘돌퍼 = (탭/100)² × 직입 6. 인버터 전동기는 ΣP에 넣으므로 c를 쓰지 않습니다.</div>
+  <h3>허용전압강하계수 k (표 220-21)</h3><table><tr><th>전압강하율 \\ X″d</th>${KX.map(x=>`<th>${x}%</th>`).join('')}</tr>${Object.entries(KT).map(([d,v])=>`<tr><td>${d}%</td>${v.map(k=>`<td class="n">${f(k,2)}</td>`).join('')}</tr>`).join('')}</table>
+  <div class="note">원식 k = X″d × (1 − ΔV) ÷ ΔV. 명확하지 않으면 1.07~1.13.</div>
+  <h3>동기발전기 규약 효율 (표 220-22)</h3><table><tr><th>kVA</th><th>kW (역률 0.8)</th><th>4~8극 [%]</th><th>10극 이상 [%]</th></tr>${st}</table>
+  <div class="note">원문 625kVA 행은 600kW로 적혀 있으나 역률 0.8이면 500kW이므로 오기로 보고 500으로 표시했습니다.</div>
+  <h3>발전기 사양 DB (커민스 60Hz 디젤, Standby)</h3><table><tr><th>kWe</th><th>모델</th><th>연소공기<br>m³/min</th><th>배기가스<br>m³/min</th><th>배기온도<br>℃</th><th>허용배압<br>kPa</th><th>냉각풍량<br>m³/min</th><th>외형 L×W×H<br>mm (개방형)</th><th>건조중량<br>kg</th><th>연료<br>L/h</th><th>출처</th></tr>
+  ${GDB.map(d=>`<tr><td class="n">${d[0]}</td><td>${d[1]}</td>${[2,3,4,5,6].map(i=>`<td class="n">${d[i]??'—'}</td>`).join('')}<td class="n">${d[7]?`${d[7]}×${d[8]}×${d[9]}`:'—'}</td><td class="n">${d[10]??'—'}</td><td class="n">${d[12]??'—'}</td><td style="font-size:11px">${esc(d[11])}</td></tr>`).join('')}</table>
+  <div class="note">공개 데이터시트에서 확인한 값만 넣었고, '—'은 원문을 찾지 못한 값입니다. 빈 값과 DB에 없는 용량은 아래 추정식을 씁니다 (Claude가 위 값으로 맞춘 근사식, 검증 필요):<br>
+  연소공기 ≈ 0.10 × kWe, 배기가스 ≈ 0.23 × kWe (m³/min, 배기 온도 기준), 배기온도 500℃, 허용배압 10.2 kPa (1500kWe 이상 6.7), 냉각풍량 ≈ 4.63 × kWe<sup>0.814</sup> m³/min, 실내 방열량 ≈ 0.09 × kWe (가정), 외형·중량은 135·500·603·1000·2000kWe 값 사이 보간.<br>
+  DB 모델은 선정 kWe 이상 1.25배 이내일 때만 씁니다. 국내 패키지 업체(같은 엔진 사용)도 값이 비슷하지만, 실제 설계에는 선정 제조사 데이터시트를 쓰세요.</div>`;
+}
+/* ---------- 초기화 ---------- */
+$('b_add').onclick=()=>{addRow(['','부하','N','M','3φ 380V',1,1,100,.9,.85,$('g_lam').value,'직입',6,1,'']);calc();};
+$('b_def').onclick=()=>{if($('ld').rows.length&&!confirm('지금 부하 표를 지우고 예시로 바꿀까요?'))return;$('ld').innerHTML='';DEF.forEach(r=>addRow(r));calc();};
+$('b_clr').onclick=()=>{if(!confirm('부하 표를 모두 지울까요?'))return;$('ld').innerHTML='';calc();};
+$('b_lam').onclick=()=>{[...$('ld').rows].forEach(tr=>{const e=tr.querySelector('[data-k=lam]');if(!e.disabled)e.value=$('g_lam').value;});calc();};
+$('b_save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state(),null,1)],{type:'application/json'}));a.download=`발전기계산서_${$('tb-date').textContent}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
+$('b_open').onclick=()=>$('b_file').click();
+$('b_file').onchange=async e=>{const F=e.target.files[0];e.target.value='';if(!F)return;try{if(!load(JSON.parse(await F.text())))throw 0;calc();}catch(_){alert('KEC-GEN 저장 파일이 아닙니다.');}};
+['input','change'].forEach(t=>$('p-gen').addEventListener(t,calc));
+document.querySelectorAll('.nav-b').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.nav-b').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.p));});
+{const d=new Date();$('tb-date').textContent=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+let ok=false;try{ok=load(JSON.parse(localStorage.getItem(KEY)));}catch(e){}
+if(!ok)DEF.forEach(r=>addRow(r));
+dbView();calc();
+</script>
+</body>
+</html>

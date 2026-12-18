@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>α 축전지 계산서 (초안) — 충전기+축전지 / UPS+축전지</title>
+<style>
+/* KEC 계산서 — 제도판(Drafting) 테마 (KEC-EDC와 같은 스타일) */
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css');
+:root{
+  --app:#1c2024;--app2:#22272c;--app3:#2a3036;--app-line:#363d44;--app-line2:#4a535c;--app-text:#cdd3d8;--app-muted:#7f8992;
+  --bg:#ffffff;--paper:#f7f8f6;--surface:#fcfdfb;--surface2:#eef1ee;--border:#cfd6df;--border2:#9aa5b1;--frame:#2b3137;
+  --text:#1b1f23;--ink2:#454e57;--muted:#6b757e;
+  --accent:#c9780c;--accent-dark:#9a5a06;--accent-light:#f5ead8;
+  --ok:#2e7d4f;--ok-bg:#e5efe8;--warn:#8f6512;--warn-bg:#f3ecdc;--err:#b33a3a;--err-bg:#f4e2e0;
+  --sans:'Pretendard','Nanum Gothic','Malgun Gothic',sans-serif;
+  --num:'Arial Narrow','Liberation Sans Narrow','Pretendard','Nanum Gothic','Malgun Gothic','맑은 고딕',sans-serif;
+  --tbl-head:#2b3137;--tbl-row:#fcfdfb;--tbl-row-alt:#f5f7f4;--tbl-hover:#f3ede1;
+}
+@font-face{font-family:'Liberation Sans Narrow';font-style:normal;font-weight:400;font-display:swap;src:local('Liberation Sans Narrow'),local('LiberationSansNarrow-Regular'),url('fonts/LiberationSansNarrow-Regular.woff2') format('woff2');}
+@font-face{font-family:'Liberation Sans Narrow';font-style:normal;font-weight:700;font-display:swap;src:local('Liberation Sans Narrow Bold'),local('LiberationSansNarrow-Bold'),url('fonts/LiberationSansNarrow-Bold.woff2') format('woff2');}
+table,table th,table td,table input,table select{font-family:var(--num)!important;}
+*{box-sizing:border-box;margin:0;padding:0}
+*,*::before,*::after{border-radius:0!important}
+html{background:var(--app)}
+body{font-family:var(--sans);background:var(--app);color:var(--text);font-size:12px;line-height:1.45;letter-spacing:-0.01em;-webkit-font-smoothing:antialiased}
+input,select,button{font-family:inherit;letter-spacing:inherit}
+/* 타이틀블록 */
+.page-header{display:flex;align-items:stretch;background:var(--app);color:var(--app-text);border-bottom:1px solid var(--app-line2);min-height:58px}
+.tb-cell{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:7px 14px;border-right:1px solid var(--app-line);min-width:0}
+.tb-cell:last-child{border-right:none}
+.tb-k{font-size:10px;font-weight:500;color:var(--app-muted);white-space:nowrap}
+.tb-v{font-size:12px;font-weight:500;color:#e8ecef;white-space:nowrap}
+.page-header h1{font-size:14px;font-weight:700;letter-spacing:-0.025em;color:#fff;white-space:nowrap}
+.tb-mark{flex:0 0 auto;flex-direction:row;align-items:center;gap:10px;padding:0 16px;background:var(--app2)}
+.tb-mark-sym{width:26px;height:26px;border:1.5px solid var(--accent);position:relative;flex:0 0 auto}
+.tb-mark-sym::before{content:'';position:absolute;left:50%;top:-6px;bottom:-6px;border-left:1.5px solid var(--accent)}
+.tb-mark-sym::after{content:'';position:absolute;left:6px;right:6px;top:50%;border-top:1.5px solid var(--accent);transform:rotate(-35deg)}
+.tb-mark b{font-size:15px;font-weight:700;color:#fff;letter-spacing:.02em;line-height:1}
+.tb-mark small{display:block;font-size:10px;color:var(--app-muted);margin-top:3px}
+.tb-title{flex:1 1 auto}
+.tb-act{flex:0 0 auto;flex-direction:row;align-items:center;justify-content:center;padding:0 12px;gap:6px}
+.tb-act .hb{width:48px;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:transparent;color:var(--app-text);border:1px solid var(--app-line2);cursor:pointer}
+.tb-act .hb:hover{background:var(--app3);color:#fff;border-color:#6a747d}
+.tb-act .hb .hi{font-size:20px;line-height:1}.tb-act .hb .hl{font-size:9.5px;line-height:1;white-space:nowrap}
+/* 조작 바 */
+.tab-bar-actions{display:flex;align-items:center;flex-wrap:wrap;background:var(--app2);border-bottom:1px solid var(--app-line2);min-height:36px}
+.act-grp{display:flex;align-items:center;gap:6px;padding:5px 12px;border-right:1px solid var(--app-line);align-self:stretch}
+.act-k{font-size:10.5px;color:var(--app-muted);margin-right:2px;white-space:nowrap}
+.act-spacer{flex:1}
+.btn{font-family:var(--sans);font-size:11.5px;font-weight:500;padding:5px 12px;border:1px solid var(--border2);background:var(--surface);color:var(--text);cursor:pointer;display:inline-flex;align-items:center;gap:6px;line-height:1.2;white-space:nowrap}
+.btn:hover{background:#fff;border-color:var(--frame)}
+.tab-bar-actions .btn{background:transparent;color:var(--app-text);border:1px solid var(--app-line2);font-size:11px;padding:3px 10px;height:24px}
+.tab-bar-actions .btn:hover{background:var(--app3);border-color:#6a747d;color:#fff}
+.tab-bar-actions .btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+/* 작업영역 */
+main{background:var(--paper);min-height:calc(100vh - 95px);padding:16px 20px 28px;display:grid;grid-template-columns:minmax(430px,1fr) minmax(470px,1.15fr);gap:16px;align-items:start}
+section.pane{display:none}section.pane.on{display:contents}
+.inp{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--surface);border:1px solid var(--frame);padding:0 14px 14px}
+.card>h2{display:flex;align-items:center;gap:10px;min-height:34px;margin:0 -14px 12px;padding:0 14px 0 0;background:var(--surface2);border-bottom:1px solid var(--frame);font-size:12.5px;font-weight:700;letter-spacing:-0.02em}
+.card>h2::before{content:'';flex:0 0 34px;align-self:stretch;border-right:1px solid var(--frame);background:radial-gradient(var(--accent-light) 0 0) center/9px 9px no-repeat;box-shadow:none;position:relative}
+.card>h2::before{background:linear-gradient(var(--accent-light),var(--accent-light)) center/7px 7px no-repeat,linear-gradient(var(--accent),var(--accent)) center/10px 10px no-repeat}
+.grid{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center}
+.grid label{white-space:nowrap;font-size:11px;font-weight:500;color:var(--ink2)}
+.grid .u{color:var(--muted);font-size:10.5px}
+input,select{font-size:12px;border:1px solid var(--border2);padding:4px 8px;background:var(--bg);color:var(--text);outline:none;height:28px;width:100%}
+input:focus,select:focus{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+input[type=number]{text-align:right}
+table{border-collapse:collapse;width:100%;font-size:11.5px}
+th{background:var(--tbl-head);color:#eef1f3;border:1px solid #485058;padding:6px 8px;font-weight:500;font-size:11px;text-align:center;vertical-align:middle;line-height:1.3;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+td{border:1px solid var(--border);padding:6px 8px;background:var(--tbl-row);vertical-align:middle;line-height:1.5}
+tbody tr:nth-child(even) td,table tr:nth-child(even) td{background:var(--tbl-row-alt)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.ld td{padding:1px 2px}
+.ld td input,.ld td select{border:1px solid transparent;background:transparent;height:26px;padding:2px 4px}
+.ld td input:focus,.ld td select:focus{background:#fffaf1;border-color:var(--accent);box-shadow:none}
+.note{color:var(--muted);font-size:11px;margin-top:6px;line-height:1.6}
+.warn{color:var(--warn)}.err{color:var(--err);font-weight:700}.ok{color:var(--ok);font-weight:700}
+.rep{font-size:12.5px}
+.rep>h2{font-size:12.5px}
+.rep h3{font-size:12.5px;margin:16px 0 6px;padding-bottom:3px;border-bottom:1.5px solid var(--frame);font-weight:700}
+.rep .eq{overflow-x:auto;margin:4px 0}
+.rep .sel{font-weight:700;margin:6px 0;color:var(--accent-dark)}
+.spec tr.hl td{background:var(--accent-light);font-weight:700}
+.spec tr.avg td{background:var(--surface2);font-weight:700}
+.tag{display:inline-block;font-size:10.5px;border:1px solid currentColor;padding:0 4px;margin-left:4px}
+.kec-pagebreak{display:none}
+@media print{@page{size:A4;margin:14mm}html,body,main{background:#fff}.page-header,.tab-bar-actions,.inp,.btn,.scr{display:none!important}main{display:block;padding:0}.card{border:none;padding:0}.card>h2{display:none}.rep h3{break-after:avoid}.rep table,.eq{break-inside:avoid}.kec-pagebreak{display:block;break-before:page}th{background:#e4e8e4!important;color:#000!important;border:1px solid #777!important}td{border:1px solid #999!important}}
+</style>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]},chtml:{scale:1.0}};</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+</head>
+<body>
+<header class="page-header">
+  <div class="tb-cell tb-mark"><span class="tb-mark-sym"></span><div><b>KEC-α</b><small>Battery · Charger · UPS <span id="rev">rev 2612161420</span></small></div></div>
+  <div class="tb-cell tb-title"><span class="tb-k">계산서명</span><h1>충전기 · UPS · 축전지 용량 계산서 (초안)</h1></div>
+  <div class="tb-cell"><span class="tb-k">적용 기준</span><span class="tb-v">KDS 31 60 20 · 제조사 카탈로그</span></div>
+  <div class="tb-cell"><span class="tb-k">작성일</span><span class="tb-v" id="tb-date"></span></div>
+  <div class="tb-cell tb-act"><button class="hb" onclick="printRep()" title="현재 화면 인쇄 (KEC-FCC·EDC와 같은 인쇄 양식)"><span class="hi">🖨</span><span class="hl">인쇄</span></button></div>
+</header>
+<div class="tab-bar-actions">
+  <div class="act-grp"><span class="act-k">이동</span>
+    <button class="btn nav-b on" data-p="chg">충전기 + 축전지</button><button class="btn nav-b" data-p="ups">UPS + 축전지</button><button class="btn nav-b" data-p="db">축전지 DB</button></div>
+  <span class="act-spacer"></span>
+  <div class="act-grp" style="border-right:none;border-left:1px solid var(--app-line)"><button class="btn" onclick="printRep()">현재화면 인쇄</button></div>
+</div>
+<main>
+
+<!-- ================= 충전기 + 축전지 ================= -->
+<section class="pane on" id="p-chg">
+<div class="inp">
+ <div class="card"><h2>1. 축전지 조건</h2>
+  <div class="grid">
+   <label>축전지 형식</label><select id="c_type"></select><span></span>
+   <label>계통 공칭전압</label><input type="number" id="c_vn" value="110"><span class="u">V DC</span>
+   <label>단위 전압 / 개수</label><div style="display:flex;gap:4px"><input type="number" id="c_vb" value="12" title="블록(단위) 전압"><input type="number" id="c_n" value="9" title="직렬 개수"></div><span class="u">V × 개</span>
+   <label>부동충전 전압</label><input type="number" id="c_vf" value="13.32" step="0.01"><span class="u">V/단위</span>
+   <label>회복충전 전압</label><input type="number" id="c_vc" value="13.32" step="0.01"><span class="u">V/단위</span>
+   <label>허용 전압 범위</label><div style="display:flex;gap:4px"><input type="number" id="c_vlo" value="15" title="하한 %"><input type="number" id="c_vhi" value="10" title="상한 %"></div><span class="u">−% / +%</span>
+   <label>방전종지 전압</label><select id="c_fv"><option value="auto">자동 (허용 하한 ÷ 셀수 이상 최소값)</option><option>1.67</option><option>1.75</option><option>1.80</option><option>1.83</option><option>1.87</option><option>1.90</option></select><span class="u">V/셀 (VGS)</span>
+   <label>방전시간 T</label><input type="number" id="c_t" value="60"><span class="u">분</span>
+   <label>보수율 L</label><input type="number" id="c_l" value="0.8" step="0.05"><span></span>
+   <label>최저 온도 / Kt</label><div style="display:flex;gap:4px"><input type="number" id="c_temp" value="5"><input type="number" id="c_kt" value="0.90" step="0.01"></div><span class="u">℃ / 보정계수</span>
+  </div>
+  <div class="note">Kt: 세방 카탈로그 '온도에 따른 용량 변화' 그래프 판독 — 저율(0.1C) 5℃ ≈ 0.90, 0℃ ≈ 0.88, −10℃ ≈ 0.77 (추정치)</div>
+ </div>
+ <div class="card"><h2>2. 부하</h2>
+  <table class="ld"><thead><tr><th>부하명</th><th style="width:48px">수량</th><th style="width:60px">단위[A]</th><th style="width:70px">구분</th><th style="width:56px">시간[분]</th><th style="width:62px">위치</th><th style="width:22px"></th></tr></thead><tbody id="c_ld"></tbody></table>
+  <div style="margin-top:4px;display:flex;gap:6px"><button class="btn" id="c_add">+ 부하</button><button class="btn" id="c_def">예시 (정거장 전기실)</button></div>
+  <div class="note">상시: 방전시간 전체 · 순시: 지정 시간만 (차단기 투입·트립 등). 위치 '끝'이 일반적(최악), '처음'은 정전 직후 동작.</div>
+ </div>
+ <div class="card"><h2>3. 충전기 · 정류기</h2>
+  <div class="grid">
+   <label>충전시간 (C/h)</label><input type="number" id="c_hc" value="10"><span class="u">h</span>
+   <label>충전기 표준 정격</label><input id="c_rlist" value="5,10,15,20,30,40,50,75,100,150,200,300"><span class="u">A</span>
+   <label>여유율 α</label><input type="number" id="c_a" value="1.25" step="0.05"><span></span>
+   <label>역률 / 효율</label><div style="display:flex;gap:4px"><input type="number" id="c_pf" value="0.8" step="0.01"><input type="number" id="c_eff" value="0.85" step="0.01"></div><span></span>
+   <label>교류 입력</label><div style="display:flex;gap:4px"><select id="c_ph"><option value="3">3상</option><option value="1">단상</option></select><input type="number" id="c_vac" value="380"></div><span class="u">V</span>
+   <label>변압기 표준 용량</label><input id="c_trlist" value="1,2,3,5,7.5,10,15,20,30,50,75,100"><span class="u">kVA</span>
+  </div>
+  <div class="note">충전기 정격 계열은 가정값 — 제조사 표준 정격으로 바꿔 쓰세요.</div>
+ </div>
+</div>
+<div class="card rep" id="c_rep"></div>
+</section>
+
+<!-- ================= UPS + 축전지 ================= -->
+<section class="pane" id="p-ups">
+<div class="inp">
+ <div class="card"><h2>1. UPS 부하</h2>
+  <table class="ld"><thead><tr><th>부하명</th><th style="width:100px">상</th><th style="width:44px">수량</th><th style="width:66px">단위[VA]</th><th style="width:50px">역률</th><th style="width:22px"></th></tr></thead><tbody id="u_ld"></tbody></table>
+  <div style="margin-top:4px;display:flex;gap:6px"><button class="btn" id="u_add">+ 부하</button><button class="btn" id="u_def">예시 (정거장 신호·통신)</button></div>
+  <div class="note">기본 단상 220V. 3상 부하가 하나라도 있으면 UPS 출력을 3상 4선 380/220V로 봅니다. 예시 부하는 가정값입니다.</div>
+ </div>
+ <div class="card"><h2>2. UPS 조건</h2>
+  <div class="grid">
+   <label>증설 여유</label><input type="number" id="u_mg" value="20"><span class="u">%</span>
+   <label>UPS 출력 역률</label><input type="number" id="u_upf" value="0.9" step="0.01"><span class="u">정격</span>
+   <label>UPS 표준 용량</label><input id="u_rlist" value="1,2,3,5,7.5,10,15,20,30,40,50,60,75,80,100,120,150,200,250,300"><span class="u">kVA</span>
+   <label>인버터 효율</label><input type="number" id="u_eff" value="0.92" step="0.01"><span class="u">DC→AC</span>
+   <label>축전지 산정 기준</label><select id="u_basis"><option value="rated">UPS 정격 출력 (kVA × 출력 역률)</option><option value="load">부하 합계 (kW)</option></select><span></span>
+   <label>백업시간 T</label><input type="number" id="u_t" value="30"><span class="u">분</span>
+  </div>
+  <div class="note">출력 역률·인버터 효율·표준 용량 계열은 가정값 — UPS 제조사 사양으로 바꿔 쓰세요.</div>
+ </div>
+ <div class="card"><h2>3. 축전지 조건</h2>
+  <div class="grid">
+   <label>축전지 형식</label><select id="u_type"></select><span></span>
+   <label>단위 전압 / 개수</label><div style="display:flex;gap:4px"><input type="number" id="u_vb" value="2"><input type="number" id="u_n" value="192"></div><span class="u">V × 개</span>
+   <label>방전종지 전압</label><input type="number" id="u_ve" value="1.75" step="0.01"><span class="u" id="u_veu">V/셀</span>
+   <label>보수율 L</label><input type="number" id="u_l" value="0.8" step="0.05"><span></span>
+   <label>최저 온도 / Kt</label><div style="display:flex;gap:4px"><input type="number" id="u_temp" value="5"><input type="number" id="u_kt" value="0.85" step="0.01"></div><span class="u">℃ / 보정계수</span>
+   <label>병렬 최대</label><input type="number" id="u_pmax" value="4"><span class="u">스트링</span>
+  </div>
+  <div class="note">셀 수(직류 전압)는 UPS 제조사 사양에 맞춰 입력하세요 (기본 192셀은 가정값). 직류 전류는 방전종지 전압 기준(안전측).</div>
+ </div>
+</div>
+<div class="card rep" id="u_rep"></div>
+</section>
+
+<!-- ================= DB ================= -->
+<section class="pane" id="p-db">
+<div class="card" style="grid-column:1/-1"><h2>축전지 DB (용량환산시간 K)</h2><div id="db_rep"></div></div>
+</section>
+</main>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id), num=id=>parseFloat($(id).value)||0;
+const f=(x,d=2)=>isFinite(x)?(+x).toFixed(d):'—';
+/* ---------- 축전지 DB ---------- */
+// 세방 ESP (12V, 6셀) 카탈로그: 10HR(1.8)/5HR(1.7)/3HR(1.67)/1HR(1.6)/0.5HR(1.6) 용량 Ah
+const ESP_H=[10,5,3,1,0.5], ESP_VE=[1.8,1.7,1.67,1.6,1.6];
+const ESP=[['ESP 40-12',40,34.0,30.8,24,20],['ESP 65-12',65,55.3,50.1,39,33],['ESP 100H-12',93,85,77.1,60,46.5],
+ ['ESP 100-12',100,92,83,65,50],['ESP 120-12',120,110,100,78,60],['ESP 130-12',130,119,108,85,65],
+ ['ESP 150-12',150,137,124,98,75],['ESP 200-12',200,183,166,130,100]];
+// 표준 용량환산시간 표 (한국전기기술인협회 협회지 표1) — 분: K
+const STD_T=[0.1,1,5,10,20,30,60,120];
+const STD={
+ HS180:{nm:'연축전지 HS형 (2V) 1.80V/셀',cell:2,cells:1,vf:2.15,ve:1.80,k:[0.85,0.88,0.95,1.05,1.30,1.55,2.20,3.40]},
+ HS170:{nm:'연축전지 HS형 (2V) 1.70V/셀',cell:2,cells:1,vf:2.15,ve:1.70,k:[0.56,0.58,0.65,0.75,1.00,1.24,1.90,3.05]},
+ HS160:{nm:'연축전지 HS형 (2V) 1.60V/셀',cell:2,cells:1,vf:2.15,ve:1.60,k:[0.44,0.47,0.53,0.63,0.87,1.10,1.75,2.90]},
+ AMH110:{nm:'알칼리 AMH형 (1.2V) 1.10V/셀',cell:1.2,cells:1,vf:1.40,ve:1.10,k:[0.67,0.84,1.00,1.10,1.23,1.37,1.90,3.00]},
+ AMH106:{nm:'알칼리 AMH형 (1.2V) 1.06V/셀',cell:1.2,cells:1,vf:1.40,ve:1.06,k:[0.57,0.71,0.85,0.93,1.11,1.15,1.65,2.70]},
+ AMH100:{nm:'알칼리 AMH형 (1.2V) 1.00V/셀',cell:1.2,cells:1,vf:1.40,ve:1.00,k:[0.46,0.58,0.69,0.75,0.84,0.96,1.40,2.40]}};
+const STD_AH=[30,50,75,100,150,200,250,300,400,500,600,800,1000,1200,1500,2000,2500,3000];
+const VGS_T=[15,30,60,120,180,240,300,480,600], VGS_FV=[1.67,1.75,1.80,1.83,1.87,1.90];
+// 세방 VGS 정전류 방전표 (20℃, 단위 A) — 열: 15분~10시간, 키: 종지전압 V/셀
+const VGS={
+ 160:{'1.67':[199,137,85,56,41,33,29,21,18],'1.75':[181,131,84,51,39,31,27,19,17],'1.80':[159,122,81,50,36,30,24,18,16],'1.83':[145,114,78,50,37,30,25,18,15],'1.87':[121,97,71,46,35,29,25,17,14],'1.90':[103,84,62,43,35,29,25,17,14]},
+ 200:{'1.67':[249,190,106,66,50,46,39,28,22],'1.75':[230,171,116,74,55,46,38,27,22],'1.80':[199,153,108,71,54,45,37,25,22],'1.83':[181,142,101,68,52,44,36,25,21],'1.87':[152,122,89,61,47,40,34,24,20],'1.90':[129,105,78,53,44,36,31,21,18]},
+ 250:{'1.67':[323,231,133,83,62,58,49,33,28],'1.75':[271,206,143,92,62,58,48,33,28],'1.80':[234,184,132,88,67,56,46,32,27],'1.83':[210,168,122,83,64,54,45,31,27],'1.87':[177,143,111,76,58,50,42,30,25],'1.90':[142,123,95,64,55,45,38,28,22]},
+ 300:{'1.67':[346,274,159,113,75,70,58,40,33],'1.75':[307,240,169,109,75,68,57,39,33],'1.80':[262,211,153,104,80,68,56,39,33],'1.83':[263,213,147,94,76,65,54,38,32],'1.87':[196,163,123,88,70,59,50,36,30],'1.90':[153,139,106,77,63,51,45,32,27]},
+ 350:{'1.67':[364,292,190,125,91,75,62,45,37],'1.75':[322,255,181,118,88,74,61,42,36],'1.80':[276,222,166,111,85,72,60,41,35],'1.83':[277,225,175,113,85,70,60,43,36],'1.87':[205,171,131,93,74,63,55,41,34],'1.90':[161,146,112,81,64,55,47,33,28]},
+ 400:{'1.67':[434,337,230,150,109,89,75,55,45],'1.75':[359,289,217,140,106,87,74,53,44],'1.80':[305,252,190,136,102,86,73,52,40],'1.83':[290,248,189,135,101,84,72,51,39],'1.87':[217,191,157,109,88,76,65,48,38],'1.90':[168,159,134,93,77,65,54,41,37]},
+ 420:{'1.67':[436,339,232,152,111,91,77,56,46],'1.75':[361,291,219,142,108,89,75,55,45],'1.80':[307,254,192,138,104,88,74,54,42],'1.83':[292,250,191,137,103,86,73,53,41],'1.87':[219,193,159,111,90,78,66,50,39],'1.90':[170,161,136,95,79,67,55,42,38]},
+ 490:{'1.67':[471,377,265,171,126,103,87,62,53],'1.75':[385,319,253,163,124,103,85,59,52],'1.80':[327,275,221,151,119,100,84,59,49],'1.83':[305,251,195,140,114,95,80,58,48],'1.87':[226,208,175,123,102,88,75,57,46],'1.90':[174,170,150,105,89,73,63,45,39]},
+ 500:{'1.67':[474,381,267,175,129,105,88,64,54],'1.75':[392,364,258,166,126,105,86,60,53],'1.80':[333,280,225,154,120,102,85,60,50],'1.83':[312,267,205,142,117,96,81,59,49],'1.87':[230,226,178,125,104,89,76,58,47],'1.90':[177,185,153,113,90,74,64,49,40]},
+ 600:{'1.67':[543,450,330,214,160,132,109,78,63],'1.75':[440,375,291,203,155,128,106,73,63],'1.80':[380,321,255,186,148,126,105,73,62],'1.83':[317,295,232,184,144,120,101,74,61],'1.87':[245,241,196,149,129,108,96,67,59],'1.90':[190,188,167,128,104,92,77,57,49]},
+ 800:{'1.67':[852,676,416,288,213,178,148,102,84],'1.75':[695,581,423,277,206,177,144,99,84],'1.80':[591,501,381,262,200,170,141,96,83],'1.83':[515,448,350,246,192,164,137,94,82],'1.87':[398,377,300,25,173,149,129,91,77],'1.90':[310,302,257,186,150,130,112,81,67]},
+ 1000:{'1.67':[1007,805,520,358,268,220,183,125,105],'1.75':[886,680,529,344,258,220,180,126,105],'1.80':[702,587,453,320,250,212,176,122,102],'1.83':[623,527,414,298,240,202,169,120,100],'1.87':[478,444,353,259,216,187,161,112,95],'1.90':[372,359,304,224,180,157,133,99,83]},
+ 1200:{'1.67':[1037,917,665,428,321,260,219,149,126],'1.75':[905,765,590,407,309,260,216,146,126],'1.80':[765,656,519,374,296,253,210,144,120],'1.83':[658,590,470,346,288,239,201,142,118],'1.87':[507,492,399,299,249,219,186,134,117],'1.90':[393,388,341,257,211,182,156,118,98]},
+ 1400:{'1.67':[1071,919,715,488,373,308,254,173,142],'1.75':[929,807,646,462,361,300,252,171,141],'1.80':[797,687,561,418,326,288,242,166,140],'1.83':[666,615,506,384,311,270,230,160,134],'1.87':[509,498,426,326,269,235,204,151,126],'1.90':[395,392,361,280,225,200,175,137,111]},
+ 1500:{'1.67':[1235,985,767,531,400,330,276,188,158],'1.75':[996,965,693,497,387,327,270,184,157],'1.80':[814,737,602,448,359,309,260,180,153],'1.83':[696,659,543,412,334,290,247,183,156],'1.87':[538,537,457,350,289,252,220,162,138],'1.90':[419,418,387,301,249,219,188,147,119]},
+ 1600:{'1.67':[1243,1050,830,557,433,352,295,198,165],'1.75':[1079,937,750,536,419,349,292,196,164],'1.80':[881,786,652,477,379,329,281,189,160],'1.83':[754,702,588,439,361,309,267,183,156],'1.87':[582,572,495,373,313,268,237,172,146],'1.90':[452,445,419,321,269,233,203,156,128]},
+ 1800:{'1.67':[1377,1181,919,585,479,396,326,223,183],'1.75':[1195,1037,831,594,464,391,324,221,181],'1.80':[976,884,721,537,419,371,311,214,180],'1.83':[835,790,651,493,400,347,296,206,172],'1.87':[645,643,548,420,346,304,262,193,162],'1.90':[503,496,464,362,298,261,225,170,142]},
+ 2000:{'1.67':[1530,1402,1022,655,533,441,368,250,210],'1.75':[1328,1153,924,661,476,436,360,246,209],'1.80':[1085,973,803,597,479,413,346,240,204],'1.83':[928,878,724,548,445,386,330,238,201],'1.87':[717,716,609,467,385,338,292,215,184],'1.90':[559,558,516,403,332,291,251,189,160]},
+ 2200:{'1.67':[1626,1444,1086,720,566,474,386,263,216],'1.75':[1411,1225,981,701,548,456,382,261,215],'1.80':[1153,1081,852,656,495,443,368,253,220],'1.83':[986,965,769,602,473,424,349,243,204],'1.87':[762,753,647,545,409,374,310,236,191],'1.90':[592,585,548,444,352,312,266,208,168]},
+ 2400:{'1.67':[1836,1600,1226,760,639,529,435,285,244],'1.75':[1593,1383,1108,792,619,522,432,294,242],'1.80':[1301,1180,962,717,559,494,415,286,240],'1.83':[1113,1054,868,655,533,463,394,274,230],'1.87':[860,856,730,579,461,408,350,257,216],'1.90':[668,659,619,481,398,350,300,223,190]},
+ 2500:{'1.67':[1913,1641,1278,885,666,552,460,313,263],'1.75':[1660,1442,1155,827,620,545,450,307,263],'1.80':[1357,1230,1003,747,583,515,433,300,255],'1.83':[1160,1098,902,683,556,483,411,297,249],'1.87':[896,895,761,585,481,425,367,268,230],'1.90':[700,697,645,502,415,365,313,233,199]},
+ 2600:{'1.67':[1989,1706,1329,906,692,573,473,322,265],'1.75':[1726,1498,1201,858,670,565,468,319,266],'1.80':[1411,1279,1043,776,606,535,450,309,260],'1.83':[1206,1141,941,710,578,502,427,298,252],'1.87':[896,895,761,585,481,425,367,268,230],'1.90':[723,715,680,522,431,379,325,242,205]},
+ 2800:{'1.67':[2142,1838,1430,975,742,616,509,347,285],'1.75':[1859,1614,1293,924,722,602,504,342,283],'1.80':[1519,1375,1123,835,653,577,484,333,280],'1.83':[1299,1228,1013,765,623,541,461,320,268],'1.87':[1004,999,853,653,539,476,408,300,252],'1.90':[780,773,722,562,464,406,350,260,222]},
+ 3000:{'1.67':[2469,2104,1533,1062,799,661,552,374,315],'1.75':[1992,1730,1386,991,744,645,540,367,341],'1.80':[1628,1474,1204,895,718,619,519,360,306],'1.83':[1392,1316,1086,820,668,580,494,357,302],'1.87':[1076,1074,915,700,578,510,438,322,276],'1.90':[837,836,775,603,498,435,376,279,239]},
+};
+// 외형·중량 (카탈로그): ESP [L,W,H,TH,kg] / VGS [1HR Ah(1.67V), L,W,H,TH,kg]
+const ESP_SP={'ESP 40-12':[197,165,174,174,12.0],'ESP 65-12':[325,165,174,174,19.0],'ESP 100H-12':[345,170,229,229,26.0],'ESP 100-12':[442,168,198,237,30.0],
+ 'ESP 120-12':[550,168,198,237,34.0],'ESP 130-12':[550,168,198,237,36.0],'ESP 150-12':[520,224,198,237,46.0],'ESP 200-12':[520,269,198,237,59.0]};
+const VGS_SP={160:[85,103,206,355,387,16],200:[106,103,206,355,387,20],250:[133,124,206,355,387,24],300:[159,145,206,355,387,29],350:[190,124,206,471,503,30],
+ 400:[214,145,206,471,503,36],420:[230,145,206,471,503,37],490:[265,166,206,471,503,42],500:[267,166,206,471,503,43],600:[330,145,206,647,679,50],
+ 800:[416,210,191,647,679,68],1000:[520,210,233,647,679,82],1200:[665,210,275,647,679,97],1400:[715,210,275,797,829,120],1500:[767,210,275,797,829,125],
+ 1600:[830,215,397,772,804,140],1800:[919,215,397,772,804,155],2000:[1022,215,397,772,804,160],2200:[1086,215,397,772,804,176],2400:[1226,212,487,772,804,200],
+ 2500:[1278,212,487,772,804,202],2600:[1329,212,487,772,804,205],2800:[1430,212,576,772,804,230],3000:[1533,212,576,772,804,240]};
+// 선정 축전지 사양 — 용량환산시간 K (선정 모델 위아래 2개씩)
+function specTable(type,b,T,fv,N){
+  if(!b||!b.model)return '';
+  let rows=[],idx,tm,src;
+  if(type==='ESP'){idx=ESP.findIndex(m=>m[0]===b.model);tm=[180,60,30];
+    rows=ESP.map(m=>({nm:m[0],c:m[1],I:[m[3]/3,m[4],m[5]/0.5]}));
+    src='세방 ESP 카탈로그 — 방전전류 = 방전율별 용량(Ah) ÷ 시간';}
+  else if(type==='VGS'){idx=VGS_M.indexOf(b.C10);tm=[180,60,30,15];
+    const a=fv.toFixed(2);rows=VGS_M.map(m=>({nm:'VGS '+m,c:m,I:[VGS[m][a][4],VGS[m][a][2],VGS[m][a][1],VGS[m][a][0]]}));
+    src=`세방 VGS 정전류 방전표 (종지전압 ${a}V/셀, 20℃)`;}
+  else return `<h3>선정 축전지 사양</h3><div class="note">표준 K표 형식은 제품 사양이 없습니다.</div>`;
+  const lo=Math.max(0,idx-2),hi=Math.min(rows.length-1,idx+2),sh=rows.slice(lo,hi+1);
+  const lab=t=>t>=60?(t/60)+'시간':t+'분',K=(x,i)=>x.c/x.I[i];
+  const avg=tm.map((t,i)=>sh.reduce((s,x)=>s+K(x,i),0)/sh.length);
+  return `<h3>선정 축전지 사양 — 용량환산시간 K</h3>
+  <table class="spec"><thead><tr><th rowspan="2">형식</th><th>C<sub>10</sub></th><th colspan="${tm.length}">방전전류 [A]</th><th colspan="${tm.length}">용량환산시간 K</th></tr>
+  <tr><th>Ah</th>${tm.map(t=>`<th>${lab(t)}</th>`).join('')}${tm.map(t=>`<th>${lab(t)}</th>`).join('')}</tr></thead><tbody>
+  ${sh.map((x,i)=>`<tr${lo+i===idx?' class="hl"':''}><td>${x.nm}${lo+i===idx?' (선정)':''}</td><td class="n">${x.c}</td>${x.I.map(v=>`<td class="n">${f(v,1)}</td>`).join('')}${tm.map((t,j)=>`<td class="n">${f(K(x,j),2)}</td>`).join('')}</tr>`).join('')}
+  <tr class="avg"><td>평균</td><td></td>${tm.map(()=>'<td></td>').join('')}${avg.map(v=>`<td class="n">${f(v,2)}</td>`).join('')}</tr></tbody></table>
+  <div class="note">출처: ${src} · K = C<sub>10</sub> ÷ 방전전류</div>`;
+}
+const VGS_M=Object.keys(VGS).map(Number).sort((a,b)=>a-b);
+// K = C10 ÷ I. 시간이 길수록 전류가 커지는 점(카탈로그 오기 추정)은 제외
+function vgsPts(m,fv){const a=VGS[m][(+fv).toFixed(2)],pts=[],drop=[];
+  for(let i=0;i<a.length;i++){if(i<a.length-1&&a[i]<a[i+1]){drop.push(VGS_T[i]);continue;}pts.push([VGS_T[i],m/a[i]]);}
+  return {pts,drop};}
+// 카탈로그 온도특성 (% of capacity, 20℃ 기준): 방전시간별 -20/0/20/50℃
+function vgsKt(temp,Tmin){const row=Tmin<=60?[27,80,100,105]:Tmin<=180?[43,85,100,105]:[48,87,100,104],tt=[-20,0,20,50];
+  if(temp<=tt[0])return row[0]/100;for(let i=1;i<4;i++)if(temp<=tt[i])return (row[i-1]+(row[i]-row[i-1])*(temp-tt[i-1])/(tt[i]-tt[i-1]))/100;return row[3]/100;}
+function vgsFv(sel,vminCell){if(sel!=='auto')return +sel;return VGS_FV.find(v=>v>=vminCell-1e-9)??1.90;}
+const TYPES=[['ESP','세방 ESP 12V (카탈로그)'],['VGS','세방 VGS 2V 겔 OPzV (카탈로그 방전표)'],...Object.keys(STD).map(k=>[k,STD[k].nm+' (표준표)'])];
+// log-log 보간. pts=[[분,K]...] 오름차순. 범위 밖: 짧은쪽은 최소점 K(안전측), 긴쪽은 기울기 연장
+function kInterp(pts,tm){
+  if(tm<=pts[0][0]) return {k:pts[0][1],flag:pts[0][0]>tm?'short':''};
+  for(let i=1;i<pts.length;i++) if(tm<=pts[i][0]){const [a,ka]=pts[i-1],[b,kb]=pts[i];
+    const r=Math.log(tm/a)/Math.log(b/a); return {k:Math.exp(Math.log(ka)+r*(Math.log(kb)-Math.log(ka))),flag:''};}
+  const n=pts.length,[a,ka]=pts[n-2],[b,kb]=pts[n-1];const r=Math.log(tm/a)/Math.log(b/a);
+  return {k:Math.exp(Math.log(ka)+r*(Math.log(kb)-Math.log(ka))),flag:'long'};
+}
+function espPts(m){return ESP_H.map((h,i)=>[h*60,m[1]*h/m[1+i]]).reverse();}       // K = C10 ÷ (Ah/h)
+function stdPts(t){return STD_T.map((m,i)=>[m,STD[t].k[i]]);}
+function espVe(tm){const h=tm/60;return h<=1?1.6:h<=3?1.67:h<=5?1.7:1.8;}
+/* ---------- 부하 프로파일 → 구간 ---------- */
+function profile(loads,T){
+  const ev=new Set([0,T]);const iv=loads.map(l=>{const I=l.q*l.a;
+    if(l.k==='상시')return{s:0,e:T,I};const d=Math.min(l.d,T);return l.p==='처음'?{s:0,e:d,I}:{s:T-d,e:T,I};});
+  iv.forEach(x=>{ev.add(x.s);ev.add(x.e);});const ts=[...ev].sort((a,b)=>a-b);const seg=[];
+  for(let i=0;i<ts.length-1;i++){const a=ts[i],b=ts[i+1];if(b-a<=1e-9)continue;
+    const I=iv.filter(x=>x.s<=a+1e-9&&x.e>=b-1e-9).reduce((s,x)=>s+x.I,0);
+    if(seg.length&&Math.abs(seg[seg.length-1].I-I)<1e-9)seg[seg.length-1].d+=b-a;else seg.push({I,d:b-a});}
+  return seg;
+}
+// 구간별 반복 산정 (협회지 식 일반형 / IEEE 485 구간법): C_s = 1/(L·Kt) Σ_{j≤s} K(t_j→s)(I_j−I_{j−1})
+function sizeC(seg,kf,L,Kt){
+  let best=null;
+  for(let s=0;s<seg.length;s++){let sum=0,terms=[],tEnd=seg.slice(0,s+1).reduce((a,x)=>a+x.d,0),t0=0;
+    for(let j=0;j<=s;j++){const dI=seg[j].I-(j?seg[j-1].I:0);const tm=tEnd-t0;const K=kf(tm);
+      terms.push({tm,K:K.k,flag:K.flag,dI});sum+=K.k*dI;t0+=seg[j].d;}
+    const C=sum/(L*Kt);if(!best||C>best.C)best={C,s,terms,sum};}
+  return best;
+}
+function pick(list,x){return list.find(v=>v>=x-1e-9);}
+function mccb(I){const at=[15,20,30,40,50,60,75,100,125,150,175,200,225,250,300,350,400,500,600,630,700,800];
+  const r=pick(at,I);const af=r<=50?50:r<=100?100:r<=225?225:r<=400?400:r<=630?630:800;return r?r+'AT / '+af+'AF':'800A 초과';}
+const lst=id=>$(id).value.split(/[,\s]+/).map(Number).filter(x=>x>0).sort((a,b)=>a-b);
+
+/* ---------- 충전기 + 축전지 ---------- */
+const DEF=[['특고압반 제어',2,0.5,'상시',0,'끝'],['저압반 제어',6,0.2,'상시',0,'끝'],['CU / RTU',1,0.2,'상시',0,'끝'],['차단기 투입 (VCB·ACB)',2,3,'순시',1,'끝']];
+function ldRow(r){const tr=document.createElement('tr');
+  tr.innerHTML=`<td><input value="${r[0]}"></td><td><input type="number" value="${r[1]}"></td><td><input type="number" step="0.1" value="${r[2]}"></td>
+  <td><select><option${r[3]==='상시'?' selected':''}>상시</option><option${r[3]==='순시'?' selected':''}>순시</option></select></td>
+  <td><input type="number" value="${r[4]}"></td><td><select><option${r[5]==='끝'?' selected':''}>끝</option><option${r[5]==='처음'?' selected':''}>처음</option></select></td>
+  <td><button class="btn" style="padding:0 5px">×</button></td>`;
+  tr.querySelector('button').onclick=()=>{tr.remove();calcC();};$('c_ld').appendChild(tr);}
+function loads(){return [...$('c_ld').rows].map(tr=>{const v=[...tr.querySelectorAll('input,select')].map(e=>e.value);
+  return{nm:v[0],q:+v[1]||0,a:+v[2]||0,k:v[3],d:+v[4]||0,p:v[5]};}).filter(l=>l.q*l.a>0);}
+function typeDefaults(pre){const t=$(pre+'_type').value,vold=num(pre+'_vb')*num(pre+'_n');
+  if(t==='ESP'){$(pre+'_vb').value=12; if(pre==='c'){$('c_vf').value=13.32;$('c_vc').value=13.32;} if(pre==='u'){$('u_ve').value=10.5;$('u_veu').textContent='V/대';}}
+  else if(t==='VGS'){$(pre+'_vb').value=2; if(pre==='c'){$('c_vf').value=2.23;$('c_vc').value=2.23;} if(pre==='u'){$('u_ve').value=1.75;$('u_veu').textContent='V/셀';}}
+  else{const s=STD[t];$(pre+'_vb').value=s.cell; if(pre==='c'){$('c_vf').value=s.vf;$('c_vc').value=s.vf;} if(pre==='u'){$('u_ve').value=s.ve;$('u_veu').textContent='V/셀';}}
+  const n=pre==='c'?Math.round(num('c_vn')/num(pre+'_vb')):Math.round(vold/num(pre+'_vb')); $(pre+'_n').value=n;}
+
+function selectBattery(type,seg,L,Kt,maxPar,fv){
+  if(type==='VGS'){let last=null;for(let p=1;p<=maxPar;p++)for(const m of VGS_M){const P=vgsPts(m,fv);const kf=tm=>kInterp(P.pts,tm);
+      const r=sizeC(seg.map(x=>({I:x.I/p,d:x.d})),kf,L,Kt);last=r;
+      if(m>=r.C-1e-9)return{model:'VGS '+m,C10:m,par:p,r,kname:`VGS ${m} 정전류 방전표 ${fv.toFixed(2)}V/셀 (20℃)`,drop:P.drop};}
+    return{model:null,r:last,kname:'VGS 3000'};}
+  // ESP: 모델별 K로 산정 → C10 ≥ 필요 용량인 가장 작은 모델. 부족하면 병렬.
+  if(type==='ESP'){for(let p=1;p<=maxPar;p++)for(const m of ESP){const kf=tm=>kInterp(espPts(m),tm);
+      const segp=seg.map(x=>({I:x.I/p,d:x.d}));const r=sizeC(segp,kf,L,Kt);
+      if(m[1]>=r.C-1e-9)return{model:m[0],C10:m[1],par:p,r,kname:m[0]+' 카탈로그'};}
+    const m=ESP[ESP.length-1];const r=sizeC(seg,tm=>kInterp(espPts(m),tm),L,Kt);return{model:null,r,kname:m[0]};}
+  const r=sizeC(seg,tm=>kInterp(stdPts(type),tm),L,Kt);const C10=pick(STD_AH,r.C);
+  return{model:C10?C10+'Ah':'3000Ah 초과',C10,par:1,r,kname:STD[type].nm};
+}
+const REP={c:'',u:''};
+// 인쇄: KEC-FCC·EDC와 같은 인쇄 양식(KEC_print.html + print_engine_cc.js). 없으면 브라우저 인쇄.
+function printRep(){
+  const p=document.querySelector('.nav-b.on').dataset.p;
+  if(p==='db'){window.print();return;}
+  const k=p==='chg'?'c':'u';
+  const box=document.createElement('div');box.innerHTML=REP[k]||'';
+  box.querySelectorAll('.scr,h2').forEach(e=>e.remove());
+  box.querySelectorAll('th,td').forEach(e=>{e.style.padding='5px 6px';e.style.lineHeight='1.5';});
+  box.querySelectorAll('tr.hl td').forEach(e=>e.style.fontWeight='700');
+  box.querySelectorAll('td.n').forEach(e=>e.style.textAlign='right');
+  box.querySelectorAll('h3').forEach(e=>e.style.margin='12px 0 5px');
+  box.querySelectorAll('.eq').forEach(e=>e.style.margin='4px 0');
+  box.querySelectorAll('.sel').forEach(e=>{e.style.margin='6px 0';e.style.fontWeight='700';});
+  box.querySelectorAll('.note').forEach(e=>{e.style.margin='4px 0';e.style.fontSize='10px';});
+  const d=new Date(),ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const title=k==='c'?'충전기 및 축전지 용량 계산서':'UPS 및 축전지 용량 계산서';
+  const data={tabNo:1,orientation:'portrait',title:'KEC-α  —  '+title,subtitle:'',date:ds,fileTitle:title,html:box.innerHTML};
+  try{sessionStorage.setItem('kec_print_data',JSON.stringify(data));}catch(e){window.print();return;}
+  const w=window.open('KEC_print.html?tab=1','_blank','width=1000,height=800');
+  if(!w){alert('새 창이 차단되었습니다. 팝업 차단을 해제해 주세요. (KEC_print.html이 같은 폴더에 있어야 합니다)');}
+}
+const D=x=>`<div class="eq">\\[${x}\\]</div>`, M=x=>`\\(${x}\\)`, U=u=>`\\,\\mathrm{${u}}`, TX=t=>`\\text{${t}}`;
+function TS(el){const MJ=window.MathJax;if(!MJ||!MJ.typesetPromise)return;try{MJ.typesetClear&&MJ.typesetClear([el]);}catch(e){}MJ.typesetPromise([el]).catch(()=>{});}
+function termsTxt(r,L,Kt){const tt=r.terms.map((t,i)=>{const neg=t.dI<0;return `${i?(neg?' - ':' + '):(neg?'-':'')}${f(t.K,3)} \\times ${f(Math.abs(t.dI),2)}`;}).join('');
+  return `C = \\frac{1}{${L} \\times ${f(Kt,2)}}\\left[${tt}\\right] = \\frac{${f(r.sum,3)}}{${f(L*Kt,3)}} = ${f(r.C,2)}${U('Ah')}`;}
+function kNotes(r){return r.terms.map(t=>`${M(`K(${f(t.tm,1)}${TX('분')}) = ${f(t.K,3)}`)}${t.flag==='short'?' <span class="tag warn">자료 최단시간 값 적용(안전측)</span>':t.flag==='long'?' <span class="tag warn">자료 범위 밖 연장</span>':''}`).join('<br>');}
+
+function calcC(){
+  const type=$('c_type').value,Vn=num('c_vn'),vb=num('c_vb'),N=num('c_n'),T=num('c_t'),L=num('c_l'),Kt=num('c_kt');
+  const cellsPer=type==='ESP'?6:1,cells=N*cellsPer,ld=loads(),seg=profile(ld,T);
+  const Vmin=Vn*(1-num('c_vlo')/100),fv=type==='VGS'?vgsFv($('c_fv').value,Vmin/cells):null;
+  if(!seg.length||!ld.length){$('c_rep').innerHTML='<p>부하를 입력하세요.</p>';return;}
+  const I1=ld.filter(l=>l.k==='상시').reduce((s,l)=>s+l.q*l.a,0),Imax=Math.max(...seg.map(s=>s.I));
+  const b=selectBattery(type,seg,L,Kt,4,fv),r=b.r;
+  const Csel=b.C10?b.C10*(b.par||1):NaN;
+  // 전압 확인
+  const ve=type==='ESP'?espVe(T):type==='VGS'?fv:STD[type].ve,Vend=cells*ve,Vfl=N*num('c_vf'),Vmax=Vn*(1+num('c_vhi')/100),Vch=N*num('c_vc');
+  // 충전기
+  const hc=num('c_hc'),Id=I1+Csel/hc,Ir=pick(lst('c_rlist'),Id),a=num('c_a'),pf=num('c_pf'),eff=num('c_eff');
+  const Vd=Math.max(Vfl,Vch),Pac=Ir*Vd*a/(pf*eff)/1000,tr=pick(lst('c_trlist'),Pac),ph=+$('c_ph').value,Vac=num('c_vac');
+  const Iac=Pac*1000/((ph===3?Math.sqrt(3):1)*Vac),Idc=Ir*a;
+  const segTxt=seg.map((s,i)=>`I_{${i+1}} = ${f(s.I,2)}${U('A')}\\ (${f(s.d,1)}${TX('분')})`).join(' \\;\\rightarrow\\; ');
+  $('c_rep').innerHTML=`
+  <h2>충전기 및 축전지 용량 계산서</h2>
+  <h3>1. 설계 조건</h3>
+  <table><tr><th>축전지</th><td>${$('c_type').selectedOptions[0].text} · ${vb}V × ${N}개 (${cells}셀)</td></tr>
+  <tr><th>계통 전압</th><td>DC ${Vn}V (허용 ${f(Vmin,1)} ~ ${f(Vmax,1)}V)</td></tr>
+  <tr><th>방전시간 / 온도</th><td>${T}분 / 최저 ${num('c_temp')}℃ (Kt = ${Kt})</td></tr>
+  <tr><th>보수율 L</th><td>${L}</td></tr></table>
+  <h3>2. 부하 및 방전 패턴</h3>
+  <table><tr><th>부하명</th><th>수량</th><th>단위[A]</th><th>합계[A]</th><th>구분</th></tr>
+  ${ld.map(l=>`<tr><td>${l.nm}</td><td class="n">${l.q}</td><td class="n">${f(l.a,2)}</td><td class="n">${f(l.q*l.a,2)}</td><td>${l.k}${l.k==='순시'?` ${l.d}분 (${l.p})`:''}</td></tr>`).join('')}
+  <tr><th colspan="3">상시 부하 I1 / 최대 부하</th><td class="n">${f(I1,2)} / ${f(Imax,2)}</td><td></td></tr></table>
+  ${D(segTxt)}
+  <h3>3. 축전지 용량</h3>
+  ${D(`C = \\frac{1}{L \\cdot K_t}\\sum_{j=1}^{s} K_j\\,(I_j - I_{j-1})`)}<div class="note">구간 ${r.s+1}까지 산정한 값이 최대 → 적용</div>
+  <div class="note">K 출처: ${b.kname}<br>${kNotes(r)}${b.drop&&b.drop.length?`<br><span class="tag warn">카탈로그 방전표 이상값 제외: ${b.drop.join(', ')}분 (시간이 길수록 전류가 커지는 값)</span>`:''}</div>
+  ${D(termsTxt(r,L,Kt))}
+  <p class="sel">→ 선정: ${b.model?`${b.model}${b.par>1?` × ${b.par}병렬`:''} (${type==='ESP'?Csel+'Ah, ':''}${N}개 직렬)`:'<span class="err">ESP 200-12 × 4병렬 초과 — 형식 변경 필요</span>'}</p>
+  <h3>4. 전압 확인</h3>
+  <table><tr><th>방전종지</th><td>${M(`${N} \\times ${f(ve*cellsPer,2)} = ${f(Vend,1)}${U('V')}`)} <span class="note">(${cellsPer>1?`${f(ve*cellsPer,2)}V/대 = ${ve}V/셀 × 6`:`${ve}V/셀`})</span></td><td>${Vend>=Vmin-1e-9?'<span class="ok">적합</span>':`<span class="err">하한 ${f(Vmin,1)}V 미달</span>`}</td></tr>
+  <tr><th>부동충전</th><td>${M(`${N} \\times ${num('c_vf')} = ${f(Vfl,1)}${U('V')}`)}</td><td>${Vfl<=Vmax+1e-9?'<span class="ok">적합</span>':`<span class="err">상한 ${f(Vmax,1)}V 초과</span>`}</td></tr>
+  <tr><th>회복충전</th><td>${M(`${N} \\times ${num('c_vc')} = ${f(Vch,1)}${U('V')}`)}</td><td>${Vch<=Vmax+1e-9?'<span class="ok">적합</span>':`<span class="warn">상한 ${f(Vmax,1)}V 초과 — 부하 분리·드롭 다이오드 검토</span>`}</td></tr></table>
+  ${type==='VGS'?`<div class="note">VGS 종지전압 ${fv.toFixed(2)}V/셀 ${$('c_fv').value==='auto'?`(자동: 허용 하한 ${f(Vmin,1)}V ÷ ${cells}셀 = ${f(Vmin/cells,3)}V/셀 이상 중 최소)`:'(직접 지정)'} · 온도 보정은 카탈로그 온도특성(20℃ 기준) 값</div>`:''}
+  ${type==='ESP'&&Vend<Vmin?'<div class="note warn scr">카탈로그 1시간율 이하는 9.6V/대 (1.6V/셀) 기준입니다. 10.5~10.8V/대 (1.75~1.8V/셀) 방전표를 받아 K를 다시 구하세요.</div>':''}
+  <h3>5. 충전기</h3>
+  ${D(`I_d = I_1 + \\frac{C}{${hc}} = ${f(I1,2)} + \\frac{${Csel}}{${hc}} = ${f(Id,2)}${U('A')} \\;\\Rightarrow\\; ${TX('정격 ')}${Ir??TX('목록 초과')}${U('A')}`)}
+  <div class="kec-pagebreak"></div><h3>6. 정류기 입력 · 차단기</h3>
+  ${D(`P_{ac} = \\frac{I_d \\times V_d \\times \\alpha}{\\cos\\theta \\times \\eta} = \\frac{${Ir} \\times ${f(Vd,1)} \\times ${a}}{${pf} \\times ${eff}} = ${f(Pac,2)}${U('kVA')} \\;\\Rightarrow\\; ${TX('변압기 ')}${tr??TX('목록 초과')}${U('kVA')}`)}
+  ${D(`I_{ac} = \\frac{P_{ac}}{${ph===3?'\\sqrt{3} \\times ':''}V} = \\frac{${f(Pac*1000,0)}}{${ph===3?'\\sqrt{3} \\times ':''}${Vac}} = ${f(Iac,2)}${U('A')} \\;\\Rightarrow\\; ${TX('입력측 '+mccb(Iac))}`)}
+  ${D(`I_{dc} = I_d \\times \\alpha = ${Ir} \\times ${a} = ${f(Idc,2)}${U('A')} \\;\\Rightarrow\\; ${TX('출력측 '+mccb(Idc))}`)}
+  <div class="note">Vd = max(부동, 회복충전 전압). 직류 출력에는 역률·효율을 적용하지 않습니다.</div>
+  ${specTable(type,b,T,fv,N).replace('<h3>선정 축전지 사양','<h3>7. 선정 축전지 사양')}`;
+  REP.c=$('c_rep').innerHTML;
+  TS($('c_rep'));
+}
+
+/* ---------- UPS + 축전지 ---------- */
+const UDEF=[['신호 제어설비','1φ',1,3000,0.9],['통신설비 (전송·전화)','1φ',1,2000,0.9],['CCTV·방송','1φ',1,1500,0.9]];
+function uRow(r){const tr=document.createElement('tr');
+  tr.innerHTML=`<td><input value="${r[0]}"></td><td><select><option value="1φ"${r[1]==='1φ'?' selected':''}>단상 220V</option><option value="3φ"${r[1]==='3φ'?' selected':''}>3상 380V</option></select></td>
+  <td><input type="number" value="${r[2]}"></td><td><input type="number" value="${r[3]}"></td><td><input type="number" step="0.01" value="${r[4]}"></td>
+  <td><button class="btn" style="padding:0 5px">×</button></td>`;
+  tr.querySelector('button').onclick=()=>{tr.remove();calcU();};$('u_ld').appendChild(tr);}
+function uLoads(){return [...$('u_ld').rows].map(tr=>{const v=[...tr.querySelectorAll('input,select')].map(e=>e.value);
+  return{nm:v[0],ph:v[1],q:+v[2]||0,va:+v[3]||0,pf:+v[4]||0};}).filter(l=>l.q*l.va>0);}
+function calcU(){
+  const ld=uLoads(),type=$('u_type').value,mg=num('u_mg')/100,upf=num('u_upf'),eff=num('u_eff'),T=num('u_t'),basis=$('u_basis').value;
+  const vb=num('u_vb'),N=num('u_n'),ve=num('u_ve'),L=num('u_l'),Kt=num('u_kt');
+  if(!ld.length){$('u_rep').innerHTML='<p>UPS 부하를 입력하세요.</p>';return;}
+  const S1=ld.filter(l=>l.ph==='1φ').reduce((a,l)=>a+l.q*l.va,0),S3=ld.filter(l=>l.ph==='3φ').reduce((a,l)=>a+l.q*l.va,0);
+  const S=S1+S3,P=ld.reduce((a,l)=>a+l.q*l.va*l.pf,0),three=S3>0;
+  const Sreq=Math.max(S,P/upf)*(1+mg)/1000,Ups=pick(lst('u_rlist'),Sreq);
+  const Iout=Ups?Ups*1000/(three?Math.sqrt(3)*380:220):NaN;
+  const Pout=basis==='rated'?(Ups||Sreq)*upf*1000:P;
+  const cellsPer=type==='ESP'?6:1,cells=N*cellsPer,veCell=ve/cellsPer,Pdc=Pout/eff,Vend=N*ve,Idc=Pdc/Vend,seg=[{I:Idc,d:T}];
+  const fvU=type==='VGS'?vgsFv('auto',veCell):null;
+  const b=selectBattery(type,seg,L,Kt,Math.max(1,num('u_pmax')),fvU),r=b.r,Csel=b.C10?b.C10*(b.par||1):NaN;
+  const espVeT=espVe(T);
+  $('u_rep').innerHTML=`
+  <h2>UPS 및 축전지 용량 계산서</h2>
+  <h3>1. 설계 조건</h3>
+  <table><tr><th>UPS 출력</th><td>${three?'3상 4선 380/220V (3상 부하 있음)':'단상 2선 220V'} · 출력 역률 ${upf} · 인버터 효율 ${eff} · 증설 여유 ${f(mg*100,0)}%</td></tr>
+  <tr><th>축전지</th><td>${$('u_type').selectedOptions[0].text} · ${vb}V × ${N}개 (${cells}셀, 공칭 ${f(vb*N,0)}V)</td></tr>
+  <tr><th>백업 / 온도</th><td>${T}분 / 최저 ${num('u_temp')}℃ (Kt = ${Kt}) · 보수율 L = ${L}</td></tr></table>
+  <h3>2. 부하</h3>
+  <table><tr><th>부하명</th><th>상</th><th>수량</th><th>단위[VA]</th><th>역률</th><th>합계[kVA]</th><th>합계[kW]</th></tr>
+  ${ld.map(l=>`<tr><td>${l.nm}</td><td>${l.ph==='1φ'?'단상 220V':'3상 380V'}</td><td class="n">${l.q}</td><td class="n">${l.va}</td><td class="n">${l.pf}</td><td class="n">${f(l.q*l.va/1000,2)}</td><td class="n">${f(l.q*l.va*l.pf/1000,2)}</td></tr>`).join('')}
+  <tr><th colspan="5">합계 (단상 ${f(S1/1000,2)} + 3상 ${f(S3/1000,2)} kVA)</th><td class="n">${f(S/1000,2)}</td><td class="n">${f(P/1000,2)}</td></tr></table>
+  <h3>3. UPS 용량</h3>
+  ${D(`S_{UPS} \\ge \\max\\left(S,\\ \\frac{P}{\\cos\\theta_{UPS}}\\right)\\times(1+k_m) = \\max\\left(${f(S/1000,2)},\\ \\frac{${f(P/1000,2)}}{${upf}}\\right)\\times ${f(1+mg,2)} = ${f(Sreq,2)}${U('kVA')} \\;\\Rightarrow\\; ${Ups??TX('목록 초과')}${U('kVA')}`)}
+  ${Ups?D(`I_{out} = \\frac{${Ups}\\times 1000}{${three?'\\sqrt{3}\\times 380':'220'}} = ${f(Iout,1)}${U('A')}`):''}
+  ${three&&S1>0?`<div class="note">3상 UPS에 단상 부하 ${f(S1/1000,2)}kVA — 상별로 고르게 배분 (한 상 최대 ${f(Ups/3,2)}kVA 이하).</div>`:''}
+  <h3>4. 직류 방전전류</h3>
+  ${D(basis==='rated'?`P_{dc} = \\frac{S_{UPS}\\times\\cos\\theta_{UPS}}{\\eta} = \\frac{${Ups??f(Sreq,2)} \\times ${upf}}{${eff}} = ${f(Pdc/1000,2)}${U('kW')}`:`P_{dc} = \\frac{P}{\\eta} = \\frac{${f(P/1000,2)}}{${eff}} = ${f(Pdc/1000,2)}${U('kW')}`)}
+  ${D(`I_{dc} = \\frac{P_{dc}}{N \\times V_{e}} = \\frac{${f(Pdc,0)}}{${N} \\times ${ve}} = ${f(Idc,2)}${U('A')}`)}<div class="note">축전지 산정 기준: ${basis==='rated'?'UPS 정격 출력':'부하 합계'} · V_e: 방전종지 전압 ${ve}${cellsPer>1?'V/대':'V/셀'} (안전측)</div>
+  <h3>5. 축전지 용량</h3>
+  <div class="note">K 출처: ${b.kname}<br>${kNotes(r)}${b.drop&&b.drop.length?`<br><span class="tag warn">카탈로그 방전표 이상값 제외: ${b.drop.join(', ')}분</span>`:''}</div>
+  ${D(termsTxt(r,L,Kt))}${b.par>1?`<div class="note">스트링당 전류 ${f(Idc/b.par,2)}A 기준</div>`:''}
+  <p class="sel">→ 선정: ${b.model?`${b.model}${b.par>1?` × ${b.par}병렬`:''} (${Csel}Ah, ${N}개 직렬)`:'<span class="err">병렬 한도 초과 — 형식·셀수 변경 필요</span>'}</p>
+  ${type==='VGS'?`<div class="note">VGS 방전표 종지전압 ${fvU.toFixed(2)}V/셀 적용 (설정 ${ve}V/셀 이상 중 가장 가까운 값)</div>`:''}
+  ${type==='ESP'&&veCell>espVeT+1e-9?`<div class="note warn scr">설정 종지전압 ${ve}V/대 (${f(veCell,3)}V/셀)보다 카탈로그 ${T}분 값의 종지전압 ${f(espVeT*6,1)}V/대 (${espVeT}V/셀)가 낮습니다. 제조사 방전표로 확인하세요.</div>`:''}
+  ${D(`I_{ch} \\approx 0.1\\,C = ${f(Csel*0.1,1)}${U('A')}, \\qquad ${TX('방전율')} = \\frac{I_{dc}}{C} = ${f(Idc/(Csel||1),2)}${U('C')}`)}
+  <div class="kec-pagebreak"></div>${specTable(type,b,T,fvU,N).replace('<h3>선정 축전지 사양','<h3>6. 선정 축전지 사양')}
+  <div class="note scr">2V 셀 UPS: 형식을 '세방 VGS'(카탈로그 방전표) 또는 'HS형' 표준표로 두고 개수를 셀 수로 입력하세요. (이 안내는 인쇄되지 않습니다)</div>`;
+  REP.u=$('u_rep').innerHTML;
+  TS($('u_rep'));
+}
+
+/* ---------- DB 화면 ---------- */
+function dbView(){
+  let h='<h3 style="font-size:13px">세방 ESP 12V — 카탈로그 용량 [Ah] → K = C10 ÷ (Ah ÷ h)</h3><table><tr><th>모델</th>'+ESP_H.map((x,i)=>`<th>${x}HR<br>${f(ESP_VE[i]*6,2)}V/대<br>(${ESP_VE[i]}V/셀)</th>`).join('')+ESP_H.map(x=>`<th>K ${x*60}분</th>`).join('')+'</tr>';
+  ESP.forEach(m=>{h+=`<tr><td>${m[0]}</td>`+m.slice(1).map(v=>`<td class="n">${v}</td>`).join('')+ESP_H.map((x,i)=>`<td class="n">${f(m[1]*x/m[1+i],3)}</td>`).join('')+'</tr>';});
+  h+='</table><div class="note">출처: 세방전지 ES Series 카탈로그 (ESP 제원표). 0.5HR보다 짧은 시간은 0.5HR K를 적용(안전측).</div>';
+  h+='<h3 style="font-size:13px">표준 용량환산시간 K (25℃)</h3><table><tr><th>형식</th>'+STD_T.map(t=>`<th>${t}분</th>`).join('')+'</tr>';
+  Object.values(STD).forEach(s=>{h+=`<tr><td>${s.nm}</td>`+s.k.map(v=>`<td class="n">${v}</td>`).join('')+'</tr>';});
+  h+='</table><div class="note">출처: 한국전기기술인협회 협회지 「축전지의 설치목적과 축전지 용량 산정 방식」 표1.</div>';
+  h+=`<h3 style="font-size:13px">세방 VGS 2V (겔 OPzV) — 정전류 방전표(20℃) → K = C10 ÷ I &nbsp; 종지전압 <select id="db_fv" style="width:auto">${VGS_FV.map(v=>`<option${v===1.80?' selected':''}>${v.toFixed(2)}</option>`).join('')}</select></h3><div id="db_vgs"></div>
+  <div class="note">출처: 세방전지 VGS Series 카탈로그. 노란 칸 = 시간이 길수록 전류가 커지는 값(오기 추정, 계산에서 제외). VGS 100은 방전표가 없어 제외. 부동충전 2.23V/셀(20℃, ±3mV/℃/셀 보정).<br>
+  카탈로그 표 사이 불일치도 있음: 예) VGS 200 1시간 1.67V 106A < 1.75V 116A (종지전압이 낮으면 전류가 커야 함), VGS 2600 1.87V 행 = VGS 2500 행과 같음 — 제조사 확인 필요.</div>`;
+  $('db_rep').innerHTML=h;
+  const vg=()=>{const fv=$('db_fv').value;let t='<table><tr><th>모델</th>'+VGS_T.map(x=>`<th>${x<60?x+'분':x/60+'h'}</th>`).join('')+'<th></th>'+VGS_T.map(x=>`<th>K ${x<60?x+'분':x/60+'h'}</th>`).join('')+'</tr>';
+    VGS_M.forEach(m=>{const a=VGS[m][fv],P=vgsPts(m,fv);t+=`<tr><td>VGS ${m}</td>`+a.map((v,i)=>`<td class="n"${P.drop.includes(VGS_T[i])?' style="background:#fde68a"':''}>${v}</td>`).join('')+'<td></td>'+a.map((v,i)=>`<td class="n">${P.drop.includes(VGS_T[i])?'—':f(m/v,3)}</td>`).join('')+'</tr>';});
+    $('db_vgs').innerHTML=t+'</table>';};
+  $('db_fv').onchange=vg;vg();
+}
+
+/* ---------- 초기화 ---------- */
+['c_type','u_type'].forEach(id=>{$(id).innerHTML=TYPES.map(t=>`<option value="${t[0]}">${t[1]}</option>`).join('');});
+DEF.forEach(ldRow);UDEF.forEach(uRow);
+$('u_add').onclick=()=>{uRow(['부하','1φ',1,1000,0.9]);calcU();};
+$('u_def').onclick=()=>{$('u_ld').innerHTML='';UDEF.forEach(uRow);calcU();};
+$('c_add').onclick=()=>{ldRow(['부하',1,1,'상시',1,'끝']);calcC();};
+$('c_def').onclick=()=>{$('c_ld').innerHTML='';DEF.forEach(ldRow);calcC();};
+function ktAuto(pre){if($(pre+'_type').value!=='VGS')return;$(pre+'_kt').value=vgsKt(num(pre+'_temp'),num(pre+'_t')).toFixed(3);}
+$('c_type').onchange=()=>{typeDefaults('c');ktAuto('c');calcC();};
+['c_temp','c_t'].forEach(id=>$(id).addEventListener('input',()=>ktAuto('c'),true));
+['u_temp','u_t'].forEach(id=>$(id).addEventListener('input',()=>ktAuto('u'),true));
+$('u_type').onchange=()=>{typeDefaults('u');ktAuto('u');calcU();};
+document.querySelector('#p-chg .inp').addEventListener('input',calcC);
+document.querySelector('#p-ups .inp').addEventListener('input',calcU);
+document.querySelectorAll('.nav-b').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.nav-b').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.p));});
+$('u_type').value='VGS';
+{const d=new Date();$('tb-date').textContent=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+calcC();calcU();dbView();
+</script>
+</body>
+</html>
